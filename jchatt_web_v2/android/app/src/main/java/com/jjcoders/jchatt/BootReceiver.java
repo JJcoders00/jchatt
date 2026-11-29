@@ -23,13 +23,22 @@ public class BootReceiver extends BroadcastReceiver {
                 String uid = prefs.getString("sync_uid", null);
                 String token = prefs.getString("sync_token", null);
                 if (uid != null && !uid.trim().isEmpty()) {
-                    Intent serviceIntent = new Intent(context, JChattSyncService.class);
-                    serviceIntent.putExtra("sync_uid", uid.trim());
-                    if (token != null) serviceIntent.putExtra("sync_token", token.trim());
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        ContextCompat.startForegroundService(context, serviceIntent);
-                    } else {
-                        context.startService(serviceIntent);
+                    // Always guarantee Android 12-16 JobScheduler wake even if ForegroundService from bg is throttled
+                    JChattSyncEngine.schedulePeriodicSyncJob(context);
+                    JChattSyncEngine.scheduleCatchupSyncJob(context, 800L);
+
+                    try {
+                        Intent serviceIntent = new Intent(context, JChattSyncService.class);
+                        serviceIntent.putExtra("sync_uid", uid.trim());
+                        if (token != null) serviceIntent.putExtra("sync_token", token.trim());
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            ContextCompat.startForegroundService(context, serviceIntent);
+                        } else {
+                            context.startService(serviceIntent);
+                        }
+                    } catch (Exception ignored) {
+                        // Android 12+ may restrict startForegroundService from background intents;
+                        // JChattSyncJobService handles background delta sync & notifications cleanly.
                     }
                 }
             } catch (Exception ignored) {}

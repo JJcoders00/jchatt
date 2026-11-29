@@ -212,8 +212,19 @@
         var sub = curChat.kind === 'group'
           ? (Object.keys(curChat.members || {}).length + ' members')
           : (pres && pres.online ? 'online now' : (curChat.handle || 'E2EE verified'));
+        var wst = JFE.getSyncStatus ? JFE.getSyncStatus() : { online: true, connected: JFE.connected, pendingCount: 0, syncing: false };
+        var wsBanner = '';
+        if (!wst.online || !wst.connected) {
+          wsBanner = '<div class="wbanner"><span class="spin"></span><span style="flex:1">'
+            + (wst.pendingCount > 0 ? ('Offline · ' + wst.pendingCount + ' queued message' + (wst.pendingCount > 1 ? 's' : '') + ' saved locally') : 'Reconnecting to sync relay...')
+            + '</span><button class="pill" data-act="syncnow">Retry</button></div>';
+        } else if (wst.pendingCount > 0 || wst.syncing) {
+          wsBanner = '<div class="wbanner" style="background:#e2f4d0;color:#244708"><span class="spin"></span><span style="flex:1">'
+            + (wst.pendingCount > 0 ? ('Syncing ' + wst.pendingCount + ' queued message' + (wst.pendingCount > 1 ? 's' : '') + '...') : 'Catching up messages...')
+            + '</span></div>';
+        }
         mainCol = '<div class="wmain">'
-          + (!JFE.connected ? '<div class="wbanner"><span class="spin"></span> Reconnecting to Firebase RTDB...</div>' : '')
+          + wsBanner
           + JCS.hdr(
             E(curChat.name || curChat.handle),
             sub,
@@ -222,6 +233,7 @@
             + '<button class="rb o" data-act="winfo" title="Toggle info pane">' + I('info', 19) + '</button>'
           )
           + '<div class="msgs" id="chat-msgs">' + JCS.renderMessagesList(curChat.id) + '</div>'
+          + '<button id="jump-bottom-btn" class="jump-bot" data-act="jumpbottom" aria-label="Scroll to latest">' + I('chevronDown', 18) + '</button>'
           + JCS.renderComposer(curChat, true)
           + '</div>';
 
@@ -401,7 +413,7 @@
     }
     updateCallTicker();
 
-    // Auto-scroll active chat messages when new message arrives or opened
+    // Auto-scroll active chat messages & toggle floating jump-to-bottom pill
     var newMsgBox = document.getElementById('chat-msgs');
     if (newMsgBox) {
       var count = LV.curChatId ? JFE.getChatMessages(LV.curChatId).length : 0;
@@ -409,6 +421,15 @@
       prevMsgCountByChat[LV.curChatId] = count;
       if (forceScrollBottom || grew || prevScrollBottom) {
         newMsgBox.scrollTop = newMsgBox.scrollHeight;
+      }
+      var jumpBtn = document.getElementById('jump-bottom-btn');
+      if (jumpBtn) {
+        var syncJumpBtn = function () {
+          var dist = newMsgBox.scrollHeight - newMsgBox.scrollTop - newMsgBox.clientHeight;
+          jumpBtn.classList.toggle('on', dist > 120);
+        };
+        newMsgBox.onscroll = syncJumpBtn;
+        syncJumpBtn();
       }
     }
   }
@@ -474,8 +495,21 @@
         LV.settings.appLock = true;
       }
       LV.save();
+      syncDisguiseToNative();
       if (global.JCSOUND && global.JCSOUND.playTap) global.JCSOUND.playTap();
       render();
+    },
+    syncnow: function () {
+      if (JFE && JFE.onAppResume) JFE.onAppResume();
+      toast('Syncing messages...');
+    },
+    jumpbottom: function () {
+      var msgEl = document.getElementById('chat-msgs');
+      if (msgEl) {
+        msgEl.scrollTo({ top: msgEl.scrollHeight, behavior: 'smooth' });
+      }
+      var btn = document.getElementById('jump-bottom-btn');
+      if (btn) btn.classList.remove('on');
     },
     pickcreateav: function (el) {
       LV.draftCreate.avatar = el.getAttribute('data-v') || '';
@@ -1406,11 +1440,11 @@
       LV.settings.disguise = v;
       LV.save();
       try {
-        if (window.AndroidSync) {
-          if (window.AndroidSync.setLauncherDisguise) window.AndroidSync.setLauncherDisguise(v);
-          if (window.AndroidSync.setDisguiseSettings) window.AndroidSync.setDisguiseSettings(v, LV.settings.notifPreset || 'default');
+        if (window.AndroidSync && window.AndroidSync.setLauncherDisguise) {
+          window.AndroidSync.setLauncherDisguise(v);
         }
       } catch (e) {}
+      syncDisguiseToNative();
       toast('Disguise set: ' + v);
       render();
     },
@@ -1418,11 +1452,7 @@
       var v = el.getAttribute('data-v');
       LV.settings.notifPreset = v;
       LV.save();
-      try {
-        if (window.AndroidSync && window.AndroidSync.setDisguiseSettings) {
-          window.AndroidSync.setDisguiseSettings(LV.settings.disguise || 'default', v);
-        }
-      } catch (e) {}
+      syncDisguiseToNative();
       toast('Notification disguise saved');
       render();
     },
@@ -1497,6 +1527,7 @@
         tryBiometricUnlock();
       }
       LV.save();
+      if (k === 'notifHidePreview') syncDisguiseToNative();
       applyRootTheme();
       render();
     },
@@ -1846,13 +1877,20 @@
     }
   }
 
-  function boot() {
-    applyRootTheme();
+  function syncDisguiseToNative() {
     try {
+      var d = LV.settings.disguise || 'default';
+      var np = LV.settings.notifPreset || 'neutral';
+      var hp = !!LV.settings.notifHidePreview;
       if (window.AndroidSync && window.AndroidSync.setDisguiseSettings) {
-        window.AndroidSync.setDisguiseSettings(LV.settings.disguise || 'default', LV.settings.notifPreset || 'default');
+        window.AndroidSync.setDisguiseSettings(d, np, hp);
       }
     } catch (e) {}
+  }
+
+  function boot() {
+    applyRootTheme();
+    syncDisguiseToNative();
     try {
       var Cap = global.Capacitor;
       var Plugins = (Cap && Cap.Plugins) || global.Plugins;
@@ -1870,6 +1908,7 @@
               LV.locked = true;
             }
           } else {
+            if (JFE && JFE.onAppResume) JFE.onAppResume();
             if (LV.locked && (LV.settings.appLock || LV.settings.biometric)) {
               go('lockscreen', 'tab');
               if (LV.settings.biometric) setTimeout(tryBiometricUnlock, 350);
@@ -1892,9 +1931,28 @@
       }
     } catch (e) {}
     try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.periodicSync && reg.periodicSync.register) {
+            reg.periodicSync.register('jchatt-delta-sync', { minInterval: 15 * 60 * 1000 }).catch(function () {});
+          }
+        }).catch(function () {});
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+        navigator.serviceWorker.addEventListener('message', function (ev) {
+          if (ev && ev.data && ev.data.type === 'OPEN_CHAT' && ev.data.chatId && JFE.uid) {
+            LV.curChatId = ev.data.chatId;
+            JFE.openChat(ev.data.chatId);
+            go('chat', 'tab');
+          }
+        });
+      }
+    } catch (e) {}
+    try {
       var sp = new URLSearchParams(global.location.search || '');
       var inv = sp.get('invite');
       var pair = sp.get('pair');
+      var openChatParam = sp.get('chatId');
       if (inv) {
         LV.pendingInviteToken = inv;
         JFE.peekInvite(inv).then(function (p) {
@@ -1902,6 +1960,10 @@
         }).catch(function () {});
       }
       if (pair) LV.pendingPairCode = pair;
+      if (openChatParam && JFE.uid) {
+        LV.curChatId = openChatParam;
+        JFE.openChat(openChatParam);
+      }
     } catch (e) {}
 
     render();
@@ -1971,8 +2033,10 @@
       if (user) {
         await JFE.ensureProfile(user.uid).catch(function () {});
         try {
-          if (global.AndroidSync && global.AndroidSync.setSyncUser) {
-            global.AndroidSync.setSyncUser(user.uid);
+          if (global.AndroidSync && global.AndroidSync.setSyncUser && user.getIdToken) {
+            user.getIdToken().then(function (tok) {
+              global.AndroidSync.setSyncUser(user.uid, tok || '');
+            }).catch(function () {});
           }
         } catch (e) {}
       }
@@ -1984,6 +2048,15 @@
           go('chats', 'tab');
         }
       }
+      try {
+        var sp2 = new URLSearchParams(global.location.search || '');
+        var cidParam = sp2.get('chatId');
+        if (user && cidParam) {
+          LV.curChatId = cidParam;
+          JFE.openChat(cidParam);
+          go('chat', 'tab');
+        }
+      } catch (e) {}
     });
   }
 

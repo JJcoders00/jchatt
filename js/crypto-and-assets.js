@@ -876,7 +876,8 @@
     cloud: '<path d="M17.5 19H7a5 5 0 0 1-.4-9.98A7 7 0 0 1 20 11.2 4.5 4.5 0 0 1 17.5 19Z"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
     bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01M9 17h6"/>',
-    filter: '<polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/>'
+    filter: '<polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/>',
+    chevronDown: '<path d="m6 9 6 6 6-6"/>'
   };
 
   function ic(name, size) {

@@ -65,6 +65,95 @@
     return null;
   })();
 
+  var _idbPromise = null;
+  function getIdb() {
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    if (_idbPromise) return _idbPromise;
+    _idbPromise = new Promise(function (resolve) {
+      try {
+        var req = indexedDB.open('JChattDB_v2', 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = function () {
+          var db = req.result;
+          db.onclose = function () { _idbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return _idbPromise;
+  }
+
+  function idbPut(key, val) {
+    return getIdb().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(['kv'], 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+
+  function idbGet(key) {
+    return getIdb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(['kv'], 'readonly');
+          var req = tx.objectStore('kv').get(key);
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+
+  function loadOutboxMirror() {
+    try { return JSON.parse(localStorage.getItem('jchatt_outbox_v1') || '{}'); } catch (e) { return {}; }
+  }
+
+  function saveOutboxMirror(obj) {
+    try { localStorage.setItem('jchatt_outbox_v1', JSON.stringify(obj || {})); } catch (e) {}
+    idbPut('outbox', obj || {}).catch(function () {});
+  }
+
+  var _savedOutbox = loadOutboxMirror();
+  var _initialPending = {};
+  Object.keys(_savedOutbox).forEach(function (mid) {
+    var ent = _savedOutbox[mid];
+    if (ent && ent.chatId && ent.record) {
+      if (!_initialPending[ent.chatId]) _initialPending[ent.chatId] = {};
+      _initialPending[ent.chatId][mid] = Object.assign({}, ent.record, { _optimistic: true, _queued: true });
+    }
+  });
+
+  var _syncChannel = (typeof BroadcastChannel !== 'undefined') ? (function () {
+    try { return new BroadcastChannel('jchatt_sync_bus'); } catch (e) { return null; }
+  })() : null;
+
+  function broadcastSync(kind, detail) {
+    if (!_syncChannel) return;
+    try { _syncChannel.postMessage(Object.assign({ kind: kind, ts: Date.now() }, detail || {})); } catch (e) {}
+  }
+
+  function notifySwCredentials(uid, token) {
+    try {
+      var hidePrev = !!(global.JCS && global.JCS.LV && global.JCS.LV.settings && global.JCS.LV.settings.notifHidePreview);
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: 'SYNC_CREDENTIALS', uid: uid || '', token: token || '', hidePreview: hidePrev });
+      } else {
+        idbPut('syncMeta', { uid: uid || '', token: token || '', hidePreview: hidePrev, savedAt: Date.now() }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   var Engine = {
     app: null,
     auth: null,
@@ -76,16 +165,19 @@
     })(),
     connected: (typeof navigator !== 'undefined' && navigator.onLine) ? true : false,
     ready: false,
+    syncing: false,
+    lastSyncAt: 0,
     listeners: new Set(),
 
-    // Live reactive mirrors synced from /v2/ (pre-warmed from local Telegram-style cache for 0ms startup)
+    // Live reactive mirrors synced from /v2/ (pre-warmed from local cache + IndexedDB for 0ms startup)
     chats: (function () {
       try { return JSON.parse(localStorage.getItem('jchatt_cache_chats') || '{}'); } catch (e) { return {}; }
     })(),
     messagesByChat: (function () {
       try { return JSON.parse(localStorage.getItem('jchatt_cache_msgs') || '{}'); } catch (e) { return {}; }
     })(),
-    pendingByChat: {},  // chatId -> { msgId -> optimistic msgObj }
+    pendingByChat: _initialPending,  // chatId -> { msgId -> optimistic msgObj }
+    outboxByMsgId: _savedOutbox,     // msgId -> { msgId, chatId, record, restPatch, recipients }
     typingByChat: {},   // chatId -> { uid -> { name, ts } }
     peerPresence: {},   // uid -> { online, lastSeen, name, handle, avatar, bio }
     statuses: {},       // statusId -> statusObj
@@ -110,7 +202,11 @@
     _localStream: null,
     _remoteStream: null,
     _vanishTimer: null,
+    _syncWatchdog: null,
+    _flushingOutbox: false,
+    _lifecycleBound: false,
     _authUnsub: null,
+    _idTokenUnsub: null,
 
     init: function () {
       if (Engine.ready) return true;
@@ -121,6 +217,27 @@
       Engine.auth = firebase.auth();
       Engine.db = firebase.database();
       Engine.ready = true;
+
+      // Hydrate from IndexedDB asynchronously in case localStorage quota evicted older entries
+      idbGet('outbox').then(function (idbOut) {
+        if (idbOut && typeof idbOut === 'object') {
+          var merged = false;
+          Object.keys(idbOut).forEach(function (mid) {
+            if (!Engine.outboxByMsgId[mid] && idbOut[mid]) {
+              Engine.outboxByMsgId[mid] = idbOut[mid];
+              var cId = idbOut[mid].chatId;
+              if (cId && idbOut[mid].record) {
+                if (!Engine.pendingByChat[cId]) Engine.pendingByChat[cId] = {};
+                Engine.pendingByChat[cId][mid] = Object.assign({}, idbOut[mid].record, { _optimistic: true, _queued: true });
+              }
+              merged = true;
+            }
+          });
+          if (merged) Engine._emit('messages');
+        }
+      }).catch(function () {});
+
+      Engine.drainNativeSyncCache();
 
       Engine._connRef = Engine.db.ref('.info/connected');
       Engine._connRef.on('value', function (snap) {
@@ -135,9 +252,83 @@
             online: true,
             lastSeen: firebase.database.ServerValue.TIMESTAMP
           }).catch(function () {});
+          Engine.syncDeltaNow('connected');
         }
         Engine._emit('connection');
       });
+
+      if (!Engine._lifecycleBound && typeof global.addEventListener === 'function') {
+        Engine._lifecycleBound = true;
+        global.addEventListener('online', function () {
+          try { if (Engine.db) Engine.db.goOnline(); } catch (e) {}
+          Engine.connected = true;
+          Engine._emit('connection');
+          Engine.syncDeltaNow('online');
+        });
+        global.addEventListener('offline', function () {
+          Engine.connected = false;
+          Engine._emit('connection');
+        });
+        if (typeof document !== 'undefined') {
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) Engine.onAppResume();
+          });
+        }
+        global.addEventListener('focus', function () {
+          Engine.onAppResume();
+        });
+        if (_syncChannel) {
+          _syncChannel.onmessage = function (ev) {
+            var d = ev && ev.data;
+            if (!d) return;
+            if (d.kind === 'outbox_flushed') {
+              Engine.outboxByMsgId = loadOutboxMirror();
+              Engine.pendingByChat = {};
+              Object.keys(Engine.outboxByMsgId).forEach(function (mid) {
+                var ent = Engine.outboxByMsgId[mid];
+                if (ent && ent.chatId && ent.record) {
+                  if (!Engine.pendingByChat[ent.chatId]) Engine.pendingByChat[ent.chatId] = {};
+                  Engine.pendingByChat[ent.chatId][mid] = Object.assign({}, ent.record, { _optimistic: true, _queued: true });
+                }
+              });
+              Engine.syncDeltaNow('tab_sync');
+              Engine._emit('messages');
+            } else if (d.kind === 'chat_cache_updated') {
+              try {
+                Engine.chats = JSON.parse(localStorage.getItem('jchatt_cache_chats') || '{}');
+                Engine.messagesByChat = JSON.parse(localStorage.getItem('jchatt_cache_msgs') || '{}');
+                Engine._emit('chats');
+                Engine._emit('messages');
+              } catch (e) {}
+            }
+          };
+        }
+        if (typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+          navigator.serviceWorker.addEventListener('message', function (ev) {
+            var m = ev && ev.data;
+            if (!m) return;
+            if (m.type === 'OUTBOX_FLUSHED') {
+              Engine.outboxByMsgId = loadOutboxMirror();
+              Engine.syncDeltaNow('sw_flushed');
+            }
+          });
+        }
+      }
+
+      if (!Engine._syncWatchdog) {
+        Engine._syncWatchdog = setInterval(function () {
+          if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+          if (!Engine.uid) return;
+          if (Engine.getOutboxCount() > 0) {
+            if (!Engine.connected && Engine.db) {
+              try { Engine.db.goOffline(); Engine.db.goOnline(); } catch (e) {}
+            }
+            Engine.flushOutbox();
+          } else if (Engine.connected && (Date.now() - Engine.lastSyncAt > 45000)) {
+            Engine.syncDeltaNow('watchdog');
+          }
+        }, 12000);
+      }
 
       if (!Engine._vanishTimer) {
         Engine._vanishTimer = setInterval(Engine._sweepExpiredMessages.bind(Engine), 1000);
@@ -150,6 +341,212 @@
         }, 80);
       }
       return true;
+    },
+
+    getOutboxCount: function () {
+      return Object.keys(Engine.outboxByMsgId || {}).length;
+    },
+
+    getSyncStatus: function () {
+      var online = (typeof navigator === 'undefined') || navigator.onLine !== false;
+      return {
+        online: online,
+        connected: !!Engine.connected,
+        syncing: !!Engine.syncing,
+        pendingCount: Engine.getOutboxCount(),
+        lastSyncAt: Engine.lastSyncAt || 0
+      };
+    },
+
+    onAppResume: function () {
+      Engine.drainNativeSyncCache();
+      if (typeof navigator !== 'undefined' && navigator.onLine !== false && Engine.db) {
+        if (!Engine.connected) {
+          try { Engine.db.goOffline(); Engine.db.goOnline(); } catch (e) {}
+        }
+        Engine.syncDeltaNow('resume');
+      }
+      try {
+        if (global.AndroidSync && global.AndroidSync.triggerNativeSyncNow) {
+          global.AndroidSync.triggerNativeSyncNow();
+        }
+      } catch (e) {}
+    },
+
+    drainNativeSyncCache: function () {
+      try {
+        if (!global.AndroidSync || !global.AndroidSync.drainNativeSyncCache) return;
+        var raw = global.AndroidSync.drainNativeSyncCache();
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        var changed = false;
+        if (data && data.chats && typeof data.chats === 'object') {
+          Object.keys(data.chats).forEach(function (cid) {
+            var ch = data.chats[cid];
+            if (ch && (!Engine.chats[cid] || (ch.lastTs || 0) >= (Engine.chats[cid].lastTs || 0))) {
+              Engine.chats[cid] = Object.assign({}, Engine.chats[cid] || {}, ch);
+              changed = true;
+            }
+          });
+        }
+        if (data && data.messages && typeof data.messages === 'object') {
+          Object.keys(data.messages).forEach(function (cid) {
+            if (!Engine.messagesByChat[cid]) Engine.messagesByChat[cid] = {};
+            var box = data.messages[cid];
+            Object.keys(box).forEach(function (mid) {
+              var m = box[mid];
+              if (m && !Engine.messagesByChat[cid][mid]) {
+                Engine.messagesByChat[cid][mid] = m;
+                changed = true;
+              }
+            });
+          });
+        }
+        if (changed) {
+          try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(Engine.chats)); } catch (e) {}
+          Engine._saveMsgsCache();
+          Engine._emit('chats');
+          Engine._emit('messages');
+        }
+      } catch (e) {}
+    },
+
+    flushOutbox: async function () {
+      if (Engine._flushingOutbox || !Engine.uid || !Engine.db) return;
+      var ids = Object.keys(Engine.outboxByMsgId || {});
+      if (!ids.length) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      Engine._flushingOutbox = true;
+      Engine.syncing = true;
+      Engine._emit('sync_state');
+      try {
+        ids.sort(function (a, b) {
+          return ((Engine.outboxByMsgId[a] && Engine.outboxByMsgId[a].createdAt) || 0)
+            - ((Engine.outboxByMsgId[b] && Engine.outboxByMsgId[b].createdAt) || 0);
+        });
+        for (var i = 0; i < ids.length; i++) {
+          var mid = ids[i];
+          var ent = Engine.outboxByMsgId[mid];
+          if (!ent || !ent.sdkPatch) {
+            delete Engine.outboxByMsgId[mid];
+            continue;
+          }
+          try {
+            var up = Object.assign({}, ent.sdkPatch);
+            var msgPath = 'v2/messages/' + ent.chatId + '/' + mid + '/ts';
+            if (up['v2/messages/' + ent.chatId + '/' + mid]) {
+              up['v2/messages/' + ent.chatId + '/' + mid] = Object.assign({}, up['v2/messages/' + ent.chatId + '/' + mid], {
+                ts: firebase.database.ServerValue.TIMESTAMP
+              });
+            }
+            up['v2/userChats/' + Engine.uid + '/' + ent.chatId + '/lastTs'] = firebase.database.ServerValue.TIMESTAMP;
+            (ent.recipients || []).forEach(function (rUid) {
+              up['v2/userChats/' + rUid + '/' + ent.chatId + '/lastTs'] = firebase.database.ServerValue.TIMESTAMP;
+              up['v2/userChats/' + rUid + '/' + ent.chatId + '/unread'] = firebase.database.ServerValue.increment(1);
+            });
+            await Promise.race([
+              Engine.db.ref().update(up),
+              new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 5000); })
+            ]);
+            if (Engine.pendingByChat[ent.chatId]) delete Engine.pendingByChat[ent.chatId][mid];
+            if (ent.record) {
+              if (!Engine.messagesByChat[ent.chatId]) Engine.messagesByChat[ent.chatId] = {};
+              Engine.messagesByChat[ent.chatId][mid] = ent.record;
+              Engine._saveMsgsCache();
+            }
+            delete Engine.outboxByMsgId[mid];
+            saveOutboxMirror(Engine.outboxByMsgId);
+            try {
+              if (global.AndroidSync && global.AndroidSync.removeOutbox) global.AndroidSync.removeOutbox(mid);
+            } catch (e) {}
+            broadcastSync('outbox_flushed', { chatId: ent.chatId, msgId: mid });
+          } catch (err) {
+            break;
+          }
+        }
+      } finally {
+        Engine._flushingOutbox = false;
+        Engine.syncing = false;
+        Engine._emit('messages');
+        Engine._emit('sync_state');
+      }
+    },
+
+    syncDeltaNow: async function (reason) {
+      if (!Engine.uid || !Engine.db) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      Engine.syncing = true;
+      Engine._emit('sync_state');
+      try {
+        await Engine.flushOutbox();
+        var chatsSnap = await Promise.race([
+          Engine.db.ref('v2/userChats/' + Engine.uid).once('value'),
+          new Promise(function (_, rej) { setTimeout(function () { rej(new Error('sync_timeout')); }, 6000); })
+        ]);
+        var allChats = (chatsSnap && chatsSnap.val()) || {};
+        var changedIds = [];
+        for (var cid of Object.keys(allChats)) {
+          var ch = allChats[cid];
+          if (!ch) continue;
+          if (ch.lastCipher && global.JCA && global.JCA.decryptMessagePayload) {
+            try {
+              var decPrev = await global.JCA.decryptMessagePayload(ch.lastCipher, Engine.getChatKey(cid, ch));
+              if (decPrev && typeof decPrev === 'object' && (decPrev.text || decPrev.kind)) {
+                ch.lastText = Engine._msgPreview(decPrev);
+              }
+            } catch (e) {}
+          }
+          var localBox = Engine.messagesByChat[cid] || {};
+          if (ch.lastMsgId && !localBox[ch.lastMsgId]) {
+            changedIds.push(cid);
+          }
+          if (ch.lastMsgId && ch.lastFrom && ch.lastFrom !== Engine.uid) {
+            Engine.db.ref('v2/messages/' + cid + '/' + ch.lastMsgId + '/deliveredTo/' + Engine.uid).set(true).catch(function () {});
+          }
+        }
+        Engine.chats = allChats;
+        try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(allChats)); } catch (e) {}
+        idbPut('chats', allChats).catch(function () {});
+
+        // Fetch missed message bodies in background even for chats user hasn't tapped open yet!
+        for (var j = 0; j < changedIds.length; j++) {
+          var cId = changedIds[j];
+          try {
+            var mSnap = await Engine.db.ref('v2/messages/' + cId).orderByChild('ts').limitToLast(40).once('value');
+            var mVal = (mSnap && mSnap.val()) || {};
+            if (!Engine.messagesByChat[cId]) Engine.messagesByChat[cId] = {};
+            var k = Engine.getChatKey(cId, allChats[cId]);
+            var mKeys = Object.keys(mVal);
+            for (var x = 0; x < mKeys.length; x++) {
+              var mid = mKeys[x];
+              var mv = mVal[mid];
+              if (!mv) continue;
+              mv.id = mv.id || mid;
+              if (mv.cipher && global.JCA && global.JCA.decryptMessagePayload) {
+                try {
+                  var d = await global.JCA.decryptMessagePayload(mv.cipher, k);
+                  if (d && typeof d === 'object') Object.assign(mv, d);
+                } catch (e) {}
+              }
+              if (mv.from !== Engine.uid && (!mv.deliveredTo || !mv.deliveredTo[Engine.uid])) {
+                Engine.db.ref('v2/messages/' + cId + '/' + mv.id + '/deliveredTo/' + Engine.uid).set(true).catch(function () {});
+              }
+              Engine.messagesByChat[cId][mv.id] = mv;
+            }
+          } catch (e) {}
+        }
+        if (changedIds.length) {
+          Engine._saveMsgsCache();
+          broadcastSync('chat_cache_updated', { reason: reason });
+          Engine._emit('messages');
+        }
+        Engine.lastSyncAt = Date.now();
+        Engine._emit('chats');
+      } catch (e) {
+      } finally {
+        Engine.syncing = false;
+        Engine._emit('sync_state');
+      }
     },
 
     onChange: function (fn) {
@@ -166,17 +563,32 @@
     watchAuth: function (cb) {
       Engine.init();
       if (Engine._authUnsub) Engine._authUnsub();
+      if (Engine._idTokenUnsub) Engine._idTokenUnsub();
+      Engine._idTokenUnsub = Engine.auth.onIdTokenChanged(function (user) {
+        if (!user) return;
+        user.getIdToken().then(function (tok) {
+          notifySwCredentials(user.uid, tok);
+          try {
+            if (global.AndroidSync && global.AndroidSync.setSyncUser) {
+              global.AndroidSync.setSyncUser(user.uid, tok);
+            }
+          } catch (e) {}
+        }).catch(function () {});
+      });
       Engine._authUnsub = Engine.auth.onAuthStateChanged(function (user) {
         if (user) {
           Engine.uid = user.uid;
           Engine._attachGlobalListeners(user.uid);
+          Engine.syncDeltaNow('auth_ready');
           user.getIdToken().then(function (tok) {
+            notifySwCredentials(user.uid, tok);
             try {
               if (global.AndroidSync && global.AndroidSync.setSyncUser) {
                 global.AndroidSync.setSyncUser(user.uid, tok);
               }
             } catch (e) {}
           }).catch(function () {
+            notifySwCredentials(user.uid, '');
             try {
               if (global.AndroidSync && global.AndroidSync.setSyncUser) {
                 global.AndroidSync.setSyncUser(user.uid, '');
@@ -940,13 +1352,18 @@
       if (payload && payload.doc) record.doc = payload.doc;
       if (payload && payload.viewOnce) record.viewOnce = true;
 
-      // 1. Optimistic instant UI render (clock state)
+      // 1. Persist locally BEFORE network so closing app or losing signal never drops the message!
       if (!Engine.pendingByChat[chatId]) Engine.pendingByChat[chatId] = {};
-      Engine.pendingByChat[chatId][msgId] = Object.assign({}, record, { _optimistic: true });
+      Engine.pendingByChat[chatId][msgId] = Object.assign({}, record, { _optimistic: true, _queued: true });
+      chat.lastText = preview;
+      chat.lastTs = now;
+      chat.lastFrom = Engine.uid;
+      chat.lastMsgId = msgId;
       Engine.setTyping(chatId, false);
       Engine._emit('messages');
+      Engine._emit('chats');
 
-      // 2. Persist to Firebase RTDB: ONLY ciphertext sent to server!
+      // 2. Build both SDK multi-path update & REST-compatible patch (for Android native SQLite / SW Background Sync)
       var serverRecord = {
         id: msgId,
         from: Engine.uid,
@@ -999,9 +1416,70 @@
         up['v2/userChats/' + rUid + '/' + chatId + '/unread'] = firebase.database.ServerValue.increment(1);
       });
 
-      await Engine.db.ref().update(up);
-      if (Engine.pendingByChat[chatId]) delete Engine.pendingByChat[chatId][msgId];
-      Engine._emit('messages');
+      var svTs = { '.sv': 'timestamp' };
+      var svInc = { '.sv': { increment: 1 } };
+      var restPatch = {};
+      Object.keys(up).forEach(function (k) {
+        var shortK = k.indexOf('v2/') === 0 ? k.slice(3) : k;
+        var v = up[k];
+        if (v === firebase.database.ServerValue.TIMESTAMP) v = svTs;
+        else if (v && typeof v === 'object' && v['.sv'] && typeof v['.sv'] === 'object') v = svInc;
+        else if (shortK.indexOf('messages/') === 0 && v && typeof v === 'object') {
+          v = Object.assign({}, v, { ts: svTs });
+        }
+        restPatch[shortK] = v;
+      });
+
+      Engine.outboxByMsgId[msgId] = {
+        msgId: msgId,
+        chatId: chatId,
+        record: record,
+        sdkPatch: up,
+        restPatch: restPatch,
+        recipients: recipients,
+        createdAt: now
+      };
+      saveOutboxMirror(Engine.outboxByMsgId);
+      Engine._emit('sync_state');
+      try {
+        if (global.AndroidSync && global.AndroidSync.enqueueOutbox) {
+          global.AndroidSync.enqueueOutbox(msgId, chatId, JSON.stringify(restPatch));
+        }
+      } catch (e) {}
+
+      // Notify SW immediately in case user closes tab mid-flight
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(function (reg) {
+            if (reg && reg.sync && reg.sync.register) reg.sync.register('jchatt-outbox-sync').catch(function () {});
+          }).catch(function () {});
+        }
+      } catch (e) {}
+
+      var isOfflineNow = (typeof navigator !== 'undefined' && navigator.onLine === false) || !Engine.connected;
+      if (!isOfflineNow) {
+        try {
+          await Promise.race([
+            Engine.db.ref().update(up),
+            new Promise(function (_, rej) { setTimeout(function () { rej(new Error('send_timeout')); }, 4500); })
+          ]);
+          if (Engine.pendingByChat[chatId]) delete Engine.pendingByChat[chatId][msgId];
+          if (!Engine.messagesByChat[chatId]) Engine.messagesByChat[chatId] = {};
+          Engine.messagesByChat[chatId][msgId] = record;
+          Engine._saveMsgsCache();
+          delete Engine.outboxByMsgId[msgId];
+          saveOutboxMirror(Engine.outboxByMsgId);
+          try {
+            if (global.AndroidSync && global.AndroidSync.removeOutbox) global.AndroidSync.removeOutbox(msgId);
+          } catch (e) {}
+          broadcastSync('outbox_flushed', { chatId: chatId, msgId: msgId });
+          Engine._emit('messages');
+          Engine._emit('sync_state');
+          return msgId;
+        } catch (sendErr) {
+          // Retain safely in durable outbox until connection resumes
+        }
+      }
       return msgId;
     },
 
@@ -1460,41 +1938,8 @@
             handle: call.peer.handle || '',
             avatar: call.peer.avatar || '',
             video: !!call.video,
-            incoming: !call.outgoing,
-            durSec: durSec,
-            ts: firebase.database.ServerValue.TIMESTAMP
-          }).catch(function () {});
-        }
-      }
-      if (Engine._callSignalRef) { Engine._callSignalRef.off(); Engine._callSignalRef = null; }
-      if (Engine._pc) { try { Engine._pc.close(); } catch (e) {} Engine._pc = null; }
-      if (Engine._localStream) {
-        Engine._localStream.getTracks().forEach(function (t) { t.stop(); });
-        Engine._localStream = null;
-      }
-      Engine._remoteStream = null;
-      Engine.activeCall = null;
-      Engine._emit('call');
-    },
-
-    endCall: async function (fromRemote) {
-      var call = Engine.activeCall;
-      if (call) {
-        var targetUid = call.outgoing ? call.peer.uid : Engine.uid;
-        if (!fromRemote && targetUid) {
-          Engine.db.ref('v2/calls/' + targetUid + '/' + call.callId).update({ status: 'ended' }).catch(function () {});
-        }
-        var durSec = call.connectedAt ? Math.max(1, Math.round((Date.now() - call.connectedAt) / 1000)) : 0;
-        if (Engine.uid) {
-          var logId = 'clog_' + uidShort();
-          Engine.db.ref('v2/callLogs/' + Engine.uid + '/' + logId).set({
-            id: logId,
-            peerUid: call.peer.uid,
-            name: call.peer.name || call.peer.handle,
-            handle: call.peer.handle || '',
-            avatar: call.peer.avatar || '',
-            video: !!call.video,
             dir: call.outgoing ? 'out' : 'in',
+            incoming: !call.outgoing,
             durSec: durSec,
             missed: !call.connectedAt && !call.outgoing,
             ts: firebase.database.ServerValue.TIMESTAMP
@@ -1561,40 +2006,62 @@
       Engine._userChatsRef.on('value', function (snap) {
         var oldChats = Engine.chats || {};
         var newChats = snap.val() || {};
-        // Auto-deliver all pending messages across all chats when app is active!
+        var needCatchup = false;
+
         Object.keys(newChats).forEach(function (cId) {
           var ch = newChats[cId];
-          // Decrypt inbox preview if encrypted cipher exists
-          if (ch && ch.lastCipher && global.JCA && global.JCA.decryptMessagePayload) {
+          if (!ch) return;
+          var prevChat = oldChats[cId];
+          var isNewMsg = _hasLoadedInitialChats && ch.lastMsgId && (!prevChat || prevChat.lastMsgId !== ch.lastMsgId) && ch.lastFrom && ch.lastFrom !== uid;
+          var localBox = Engine.messagesByChat[cId] || {};
+          if (ch.lastMsgId && !localBox[ch.lastMsgId] && Engine._activeChatId !== cId) {
+            needCatchup = true;
+          }
+
+          var notifyWithText = function (bodyText) {
+            if (!isNewMsg || ch.muted) return;
+            var sName = ch.name || ch.handle || 'New Message';
+            var hidePrev = !!(global.JCS && global.JCS.LV && global.JCS.LV.settings && global.JCS.LV.settings.notifHidePreview);
+            var sBody = hidePrev ? 'New encrypted message' : (bodyText || 'New encrypted message');
+            if (global.JCSOUND) {
+              global.JCSOUND.sendNotification(sName, sBody);
+              global.JCSOUND.playMsgReceived();
+            }
+          };
+
+          if (ch.lastCipher && global.JCA && global.JCA.decryptMessagePayload) {
             var k = Engine.getChatKey(cId, ch);
             global.JCA.decryptMessagePayload(ch.lastCipher, k).then(function (dec) {
               if (dec && typeof dec === 'object' && (dec.text || dec.kind)) {
                 ch.lastText = Engine._msgPreview(dec);
+                try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(Engine.chats)); } catch (e) {}
                 Engine._emit('chats');
+                notifyWithText(ch.lastText);
+              } else {
+                notifyWithText(ch.lastText);
               }
-            }).catch(function () {});
+            }).catch(function () { notifyWithText(ch.lastText); });
+          } else {
+            notifyWithText(ch.lastText);
           }
-          if (ch && ch.lastMsgId && ch.lastFrom && ch.lastFrom !== uid) {
+
+          if (ch.lastMsgId && ch.lastFrom && ch.lastFrom !== uid) {
             Engine.db.ref('v2/messages/' + cId + '/' + ch.lastMsgId + '/deliveredTo/' + uid).set(true).catch(function () {});
-            // Notify if new message arrived
-            var prevChat = oldChats[cId];
-            var isNewMsg = _hasLoadedInitialChats && (!prevChat || prevChat.lastMsgId !== ch.lastMsgId);
-            if (isNewMsg) {
-              var sName = ch.name || ch.handle || 'New Message';
-              var sBody = ch.lastText || 'New encrypted message';
-              if (global.JCSOUND) {
-                global.JCSOUND.sendNotification(sName, sBody);
-                global.JCSOUND.playMsgReceived();
-              }
-            }
           }
         });
+
         _hasLoadedInitialChats = true;
         Engine.chats = newChats;
+        Engine.lastSyncAt = Date.now();
         try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(newChats)); } catch (e) {}
+        idbPut('chats', newChats).catch(function () {});
+        broadcastSync('chat_cache_updated', { reason: 'value' });
         if (Engine._activeChatId && Engine.chats[Engine._activeChatId] && Engine.chats[Engine._activeChatId].unread > 0) {
           Engine.chats[Engine._activeChatId].unread = 0;
           Engine.db.ref('v2/userChats/' + uid + '/' + Engine._activeChatId + '/unread').set(0).catch(function () {});
+        }
+        if (needCatchup) {
+          setTimeout(function () { Engine.syncDeltaNow('bg_chat_delta'); }, 120);
         }
         Engine._emit('chats');
       });
@@ -1642,6 +2109,7 @@
       try {
         localStorage.setItem('jchatt_cache_msgs', JSON.stringify(Engine.messagesByChat));
       } catch (e) {}
+      idbPut('messages', Engine.messagesByChat).catch(function () {});
     },
 
     _resetMirrors: function () {
@@ -1649,10 +2117,15 @@
         localStorage.removeItem('jchatt_cache_chats');
         localStorage.removeItem('jchatt_cache_msgs');
         localStorage.removeItem('jchatt_cache_me');
+        localStorage.removeItem('jchatt_outbox_v1');
       } catch (e) {}
+      idbPut('chats', {}).catch(function () {});
+      idbPut('messages', {}).catch(function () {});
+      idbPut('outbox', {}).catch(function () {});
       Engine.chats = {};
       Engine.messagesByChat = {};
       Engine.pendingByChat = {};
+      Engine.outboxByMsgId = {};
       Engine.typingByChat = {};
       Engine.peerPresence = {};
       Engine.statuses = {};

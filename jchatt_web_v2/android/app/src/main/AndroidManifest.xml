@@ -118,13 +118,18 @@
             android:stopWithTask="false"
             android:exported="false" />
 
-        <!-- Telegram-Grade JChatt Background Sync & VoIP Service -->
+        <!-- Telegram-Grade JChatt Background Sync & VoIP Service (Unified Process) -->
         <service
             android:name=".JChattSyncService"
-            android:process=":sync"
             android:foregroundServiceType="dataSync|phoneCall|remoteMessaging"
             android:stopWithTask="false"
             android:exported="false" />
+
+        <!-- Android 12-16 Persisted JobScheduler Delta Catchup Service -->
+        <service
+            android:name=".JChattSyncJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
 
         <!-- Boot & Keepalive Broadcast Receiver -->
         <receiver
@@ -141,10 +146,9 @@
             </intent-filter>
         </receiver>
 
-        <!-- Inline Reply, Mark Read, and Call Action Receiver -->
+        <!-- Inline Reply, Mark Read, and Call Action Receiver (Unified Process) -->
         <receiver
             android:name=".NotificationActionReceiver"
-            android:process=":sync"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
@@ -175,5 +179,6 @@
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 </manifest>

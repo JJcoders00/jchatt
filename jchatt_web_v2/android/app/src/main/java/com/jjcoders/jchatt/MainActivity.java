@@ -107,8 +107,10 @@ public class MainActivity extends BridgeActivity {
                             SharedPreferences.Editor ed = p.edit().putString("sync_uid", uid.trim());
                             if (token != null && !token.trim().isEmpty()) {
                                 ed.putString("sync_token", token.trim());
+                                ed.putLong("sync_token_ts", System.currentTimeMillis());
                             }
                             ed.commit();
+                            JChattSyncEngine.schedulePeriodicSyncJob(MainActivity.this);
                             startSyncService();
                         }
                     }
@@ -116,7 +118,35 @@ public class MainActivity extends BridgeActivity {
                     @android.webkit.JavascriptInterface
                     public void clearSyncUser() {
                         SharedPreferences p = getSharedPreferences("jchatt_prefs", Context.MODE_PRIVATE);
-                        p.edit().remove("sync_uid").remove("sync_token").commit();
+                        p.edit().remove("sync_uid").remove("sync_token").remove("sync_token_ts").commit();
+                        JChattSyncDb.get(MainActivity.this).clearAll();
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public String drainNativeSyncCache() {
+                        return JChattSyncDb.get(MainActivity.this).drainPendingForWebView();
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public void enqueueOutbox(String msgId, String chatId, String patchJson) {
+                        JChattSyncDb.get(MainActivity.this).enqueueOutbox(msgId, chatId, patchJson);
+                        JChattSyncEngine.scheduleCatchupSyncJob(MainActivity.this, 1200L);
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public void removeOutbox(String msgId) {
+                        JChattSyncDb.get(MainActivity.this).removeOutbox(msgId);
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public int getNativeOutboxCount() {
+                        return JChattSyncDb.get(MainActivity.this).getOutboxCount();
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public void triggerNativeSyncNow() {
+                        JChattSyncEngine.schedulePeriodicSyncJob(MainActivity.this);
+                        new Thread(() -> JChattSyncEngine.runDeltaSyncPass(getApplicationContext()), "JChatt-BridgeSync").start();
                     }
 
                     @android.webkit.JavascriptInterface
@@ -137,15 +167,22 @@ public class MainActivity extends BridgeActivity {
                     public void clearSavedAccount() {
                         SharedPreferences p = getSharedPreferences("jchatt_prefs", Context.MODE_PRIVATE);
                         p.edit().remove("saved_account_json").commit();
+                        JChattSyncDb.get(MainActivity.this).clearAll();
                     }
 
                     @android.webkit.JavascriptInterface
                     public void setDisguiseSettings(String disguise, String notifPreset) {
+                        setDisguiseSettings(disguise, notifPreset, false);
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public void setDisguiseSettings(String disguise, String notifPreset, boolean hidePreview) {
                         try {
                             SharedPreferences p = getSharedPreferences("jchatt_prefs", Context.MODE_PRIVATE);
                             p.edit()
                              .putString("disguise_mode", disguise != null ? disguise : "default")
-                             .putString("notif_preset", notifPreset != null ? notifPreset : "default")
+                             .putString("notif_preset", notifPreset != null ? notifPreset : "neutral")
+                             .putBoolean("notif_hide_preview", hidePreview)
                              .commit();
                         } catch (Exception ignored) {}
                     }
@@ -310,6 +347,12 @@ public class MainActivity extends BridgeActivity {
                 wakeLock.release();
             }
             processIncomingIntent(getIntent());
+            if (bridge != null && bridge.getWebView() != null) {
+                bridge.getWebView().evaluateJavascript(
+                    "(function(){try{if(window.JFE&&window.JFE.onAppResume)window.JFE.onAppResume();}catch(e){}})()",
+                    null
+                );
+            }
         } catch (Exception ignored) {}
     }
 

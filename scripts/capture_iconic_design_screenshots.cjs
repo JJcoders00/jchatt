@@ -95,12 +95,19 @@ async function capture() {
           lastText: 'Shared offline safety checklist PDF.'
         }
       };
+      Engine.uid = 'demo_me';
       Engine.messagesByChat = {
         demo_nora: {
-          m1: { id: 'm1', sender: 'peer', text: 'Rotated our Double Ratchet keypair locally.', ts: now - 120000 }
+          m0: { id: 'm0', from: 'demo_me', sender: 'me', text: 'Did the backup ratchet key rotate cleanly after close?', ts: now - 240000, deliveredTo: { peer: true }, seenBy: { peer: true } },
+          m1: { id: 'm1', from: 'nora', sender: 'peer', text: 'Rotated our Double Ratchet keypair locally.', ts: now - 120000 }
         },
         demo_kai: {
-          m2: { id: 'm2', sender: 'peer', text: 'Forward ratchet check completed on both devices.', ts: now - 900000 }
+          m2: { id: 'm2', from: 'kai', sender: 'peer', text: 'Forward ratchet check completed on both devices.', ts: now - 900000 }
+        }
+      };
+      Engine.pendingByChat = {
+        demo_nora: {
+          m_q1: { id: 'm_q1', from: 'demo_me', text: 'Queued offline — syncs automatically on reconnect.', ts: now - 10000, _optimistic: true, _queued: true }
         }
       };
     }
@@ -111,6 +118,33 @@ async function capture() {
   });
   await new Promise(r => setTimeout(r, 450));
   await page.screenshot({ path: path.join(ARTIFACT_DIR, 'chats_inbox_clean.png'), fullPage: false });
+
+  await page.evaluate(() => {
+    if (window.JCHATT && window.JCHATT.go) {
+      window.JCHATT.LV.curChatId = 'demo_nora';
+      window.JCHATT.go('chat');
+    }
+  });
+  await new Promise(r => setTimeout(r, 450));
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'chat_thread_sync.png'), fullPage: false });
+
+  await page.evaluate(() => {
+    if (window.JCHATT && window.JCHATT.go) {
+      window.JCHATT.LV.draftRestore.tab = 'code';
+      window.JCHATT.go('restore-account');
+    }
+  });
+  await new Promise(r => setTimeout(r, 350));
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'restore_device_handoff.png'), fullPage: false });
+
+  await page.evaluate(() => {
+    if (window.JCHATT && window.JCHATT.go) {
+      window.JFE.pendingByChat = {};
+      window.JCHATT.LV.curChatId = null;
+      window.JCHATT.go('chats');
+    }
+  });
+  await new Promise(r => setTimeout(r, 200));
 
   await page.evaluate(() => {
     if (window.JCHATT && window.JCHATT.go) {

@@ -366,7 +366,7 @@
       var tick = Engine.computeTick(m);
       var tickHtml = '';
       if (isMe) {
-        if (tick === 0) tickHtml = '<span class="tk">' + I('clock', 11) + '</span>';
+        if (tick === 0) tickHtml = '<span class="tk" title="Saved locally; sends when connected">' + I('clock', 11) + (m._queued ? ' Queued' : '') + '</span>';
         else if (tick === 1) tickHtml = '<span class="tk">&#10003;</span>';
         else if (tick === 2) tickHtml = '<span class="tk">&#10003;&#10003;</span>';
         else tickHtml = '<span class="tk r">&#10003;&#10003;</span>';
@@ -660,7 +660,13 @@
             + '<textarea id="res-phrase" rows="3" style="width:100%;border-radius:16px;padding:12px;border:1px solid var(--line);font:inherit;background:#fff;color:var(--text)" placeholder="Enter all 12 words separated by spaces...">' + E(r.phrase) + '</textarea>'
           : '<div class="sec" style="padding-left:0">One-Time Device Code</div>'
             + '<div class="inw" style="margin-bottom:10px"><input id="res-code" type="text" value="' + E(r.code) + '" placeholder="ABCD-EF23" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"/></div>'
-            + '<p style="font-size:12px;color:var(--mute)">Open JChatt on your other phone or browser -> Shield -> Linked Devices -> Link a device.</p>'
+            + '<div class="handoff-card">'
+            + '<b style="font-size:13px">Link your existing JChatt account</b>'
+            + '<div class="handoff-steps">'
+            + '<div class="handoff-step"><span class="handoff-num">1</span><span>Open JChatt on your primary phone or browser</span></div>'
+            + '<div class="handoff-step"><span class="handoff-num">2</span><span>Open <b>Shield &rarr; Linked Devices &rarr; Link a device</b></span></div>'
+            + '<div class="handoff-step"><span class="handoff-num">3</span><span>Enter the 8-character code above or scan the QR</span></div>'
+            + '</div></div>'
         )
         + (r.error ? '<div class="err-inline" style="margin:10px 0">' + E(r.error) + '</div>' : '')
         + '<div style="margin-top:16px">' + btn(r.busy ? 'Verifying with Firebase...' : (r.tab === 'phrase' ? 'Restore my account' : 'Link this device'), '', 'data-act="dorestore"') + '</div>'
@@ -807,9 +813,20 @@
         }
       }
 
-      var statusBanner = (typeof navigator !== 'undefined' && !navigator.onLine)
-        ? '<div class="banner" style="background:#475569;color:#fff;padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600"><span class="spin"></span><span>Waiting for network...</span></div>'
-        : '';
+      var sst = Engine.getSyncStatus ? Engine.getSyncStatus() : { online: true, connected: true, pendingCount: 0, syncing: false };
+      var statusBanner = '';
+      if (!sst.online || (!sst.connected && sst.pendingCount > 0)) {
+        statusBanner = '<div class="sync-bar">'
+          + '<span style="display:flex;align-items:center;gap:8px"><span class="spin"></span>'
+          + (sst.pendingCount > 0 ? ('Waiting for network · ' + sst.pendingCount + ' queued') : 'Waiting for network...')
+          + '</span>'
+          + '<button class="pill" data-act="syncnow">Retry</button></div>';
+      } else if (sst.pendingCount > 0 || sst.syncing) {
+        statusBanner = '<div class="sync-bar" style="background:#e2f4d0;border-color:#bfe39f;color:#244708">'
+          + '<span style="display:flex;align-items:center;gap:8px"><span class="spin"></span>'
+          + (sst.pendingCount > 0 ? ('Syncing ' + sst.pendingCount + ' queued message' + (sst.pendingCount > 1 ? 's' : '') + '...') : 'Updating messages...')
+          + '</span></div>';
+      }
 
       var notifBanner = '';
       if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
@@ -951,12 +968,16 @@
         + '<span style="font-size:11px;color:var(--mute)">' + (LV.shieldExpanded ? 'Hide' : 'Details') + '</span>'
         + '</button>'
         + (LV.shieldExpanded
-          ? '<div class="ndisclose-grid">'
-            + '<div class="ndisclose-stat"><span>Message cipher</span><b>AES-256-GCM</b></div>'
-            + '<div class="ndisclose-stat"><span>Session ratchet</span><b>Forward v3</b></div>'
-            + '<div class="ndisclose-stat"><span>Screenshot guard</span><b>' + (s.blockScreenshots ? 'Armed' : 'Off') + '</b></div>'
-            + '<div class="ndisclose-stat"><span>Recovery backup</span><b>' + (s.phraseBackedUp ? 'Verified' : 'Pending') + '</b></div>'
-            + '</div>'
+          ? (function () {
+              var sst = (global.JFE && global.JFE.getSyncStatus) ? global.JFE.getSyncStatus() : { pendingCount: 0, online: true };
+              var syncLabel = sst.pendingCount > 0 ? (sst.pendingCount + ' queued') : (sst.online ? 'All synced' : 'Offline ready');
+              return '<div class="ndisclose-grid">'
+                + '<div class="ndisclose-stat"><span>Message cipher</span><b>AES-256-GCM</b></div>'
+                + '<div class="ndisclose-stat"><span>Session ratchet</span><b>Forward v3</b></div>'
+                + '<div class="ndisclose-stat"><span>Offline queue</span><b>' + E(syncLabel) + '</b></div>'
+                + '<div class="ndisclose-stat"><span>Recovery backup</span><b>' + (s.phraseBackedUp ? 'Verified' : 'Pending') + '</b></div>'
+                + '</div>';
+            })()
           : '')
         + '</div>'
         + '<div class="card" style="margin:0">'
@@ -1502,6 +1523,7 @@
         right
       )
       + '<div class="msgs" id="chat-msgs">' + renderMessagesList(chatId) + '</div>'
+      + '<button id="jump-bottom-btn" class="jump-bot" data-act="jumpbottom" aria-label="Scroll to latest">' + I('chevronDown', 18) + '</button>'
       + renderComposer(chat, false)
       + '</div>';
   }

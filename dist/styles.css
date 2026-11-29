@@ -999,3 +999,99 @@ mark.q-hit { background: rgba(130, 216, 47, 0.32); color: inherit; border-radius
 .cmd-item-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cmd-item-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Floating Jump-to-Bottom Pill & Sync Status Banner */
+.jump-bot {
+  position: absolute;
+  right: 16px;
+  bottom: 106px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px rgba(10, 34, 48, 0.16);
+  display: grid;
+  place-items: center;
+  z-index: 22;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.92);
+  transition: opacity .18s ease, transform .18s var(--ease-spring);
+}
+.jump-bot.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.ui-dark .jump-bot {
+  background: #1a2d3a;
+  color: #e9f1f4;
+  border-color: #2b4454;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.sync-bar {
+  margin: 0 16px 8px;
+  padding: 8px 13px;
+  border-radius: 14px;
+  background: #eef4f6;
+  color: var(--ink);
+  border: 1px solid #d7e2e6;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ui-dark .sync-bar {
+  background: #14242e;
+  color: #e9f1f4;
+  border-color: #233846;
+}
+
+/* Linked-Device 3-Step Card */
+.handoff-card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f9fbfb;
+  border: 1px solid #dce5e7;
+}
+.ui-dark .handoff-card {
+  background: #13222d;
+  border-color: #243946;
+}
+.handoff-steps {
+  display: grid;
+  gap: 11px;
+  margin-top: 10px;
+}
+.handoff-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.handoff-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2f4d0;
+  color: #244708;
+  border: 1px solid #b8df94;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ui-dark .handoff-num {
+  background: #1d3622;
+  color: #9be06b;
+  border-color: #3a6e24;
+}
+
