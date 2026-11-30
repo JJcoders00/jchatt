@@ -222,7 +222,15 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   font-weight: 800; box-shadow: 0 4px 0 var(--lime-d); text-align: center; min-height: 48px;
   transition: transform .1s var(--ease-spring), box-shadow .1s var(--ease-spring);
 }
-.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--lime-d); }
+.btn:active, .btn.is-pressed { transform: translateY(4px); box-shadow: none !important; }
+.duo-card:active, .duo-card.is-pressed { transform: translateY(3px); box-shadow: none !important; }
+.seed-quiz-pill:active, .seed-quiz-pill.is-pressed { transform: translateY(2px); box-shadow: none !important; }
+.scr.push .duo-speech, .scr.pop .duo-speech { animation: duoSlideBounce .34s cubic-bezier(0.35, 1.8, 0.35, 0.83) both; }
+@keyframes duoSlideBounce {
+  0% { opacity: 0; transform: translate3d(28px, 0, 0); }
+  80% { opacity: 1; transform: translate3d(-4px, 0, 0); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 .btn.ink { background: var(--ink); color: #fff; box-shadow: 0 4px 0 #040e14; }
 .btn.ink:active { transform: translateY(2px); box-shadow: 0 2px 0 #040e14; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--mute); }

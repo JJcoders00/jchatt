@@ -510,7 +510,11 @@
       }
       LV.save();
       syncDisguiseToNative();
-      if (global.JCSOUND && global.JCSOUND.playTap) global.JCSOUND.playTap();
+      if (global.JCSOUND) {
+        var tierStep = v === 'vault' ? 2 : (v === 'quiet' ? 1 : 0);
+        if (global.JCSOUND.playStreakStep) global.JCSOUND.playStreakStep(tierStep);
+        else if (global.JCSOUND.playTap) global.JCSOUND.playTap();
+      }
       render();
     },
     syncnow: function () {
@@ -552,6 +556,7 @@
         var cnt = (qz.picked[tA] ? 1 : 0) + (qz.picked[tB] ? 1 : 0);
         if (global.JCSOUND) {
           if (cnt === 2 && global.JCSOUND.playSuccess) global.JCSOUND.playSuccess();
+          else if (global.JCSOUND.playStreakStep) global.JCSOUND.playStreakStep(cnt);
           else if (global.JCSOUND.playTap) global.JCSOUND.playTap();
         }
         render();
@@ -1693,17 +1698,29 @@
     document.documentElement.setAttribute('data-theme', LV.settings.darkMode ? 'dark' : 'light');
   }
 
-  // --- Global Telegram Pointer Ripple + Haptic Feedback ---
+  // --- Global Telegram Pointer Ripple + Two-Phase Tactile Press/Release Feedback ---
   document.addEventListener('pointerdown', function (ev) {
     if (ev.button && ev.button !== 0) return;
     var rpEl = ev.target && ev.target.closest ? ev.target.closest('.row, .btn, .duo-card, .tile-btn, .nav button, .chip, .pill, .search-pill, .cmd-item, .rb, .fab, .wrail button, .seed-quiz-pill') : null;
     if (!rpEl) return;
     if (JCA && JCA.triggerRipple) JCA.triggerRipple(rpEl, ev.clientX, ev.clientY);
-    if (global.JCSOUND && global.JCSOUND.haptic) {
-      var kind = (rpEl.classList.contains('btn') || rpEl.classList.contains('fab')) ? 'medium' : 'light';
-      global.JCSOUND.haptic(kind);
+    var isCta = rpEl.classList.contains('btn') || rpEl.classList.contains('duo-card') || rpEl.classList.contains('seed-quiz-pill') || rpEl.classList.contains('fab');
+    if (isCta) {
+      rpEl.classList.add('is-pressed');
+      if (global.JCSOUND && global.JCSOUND.playCtaPress) global.JCSOUND.playCtaPress();
+    } else if (global.JCSOUND && global.JCSOUND.haptic) {
+      global.JCSOUND.haptic('light');
     }
   }, { passive: true });
+
+  function releasePressed() {
+    var pressed = document.querySelectorAll('.is-pressed');
+    if (!pressed || !pressed.length) return;
+    pressed.forEach(function (el) { el.classList.remove('is-pressed'); });
+    if (global.JCSOUND && global.JCSOUND.playCtaRelease) global.JCSOUND.playCtaRelease();
+  }
+  document.addEventListener('pointerup', releasePressed, { passive: true });
+  document.addEventListener('pointercancel', releasePressed, { passive: true });
 
   // --- Global Delegated Click, Input & File Handlers ---
   document.addEventListener('click', function (ev) {

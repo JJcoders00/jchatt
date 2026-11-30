@@ -14,25 +14,25 @@
             "viewportWidth": 360,
             "scrollWidth": 360,
             "hasHorizontalOverflow": false,
-            "overflowCount": 37,
+            "overflowCount": 30,
             "overflowSample": [
               {
-                "tag": "table",
-                "className": "comparison-table",
-                "right": 665,
-                "excess": 305
+                "tag": "span",
+                "className": "cap-item",
+                "right": 528,
+                "excess": 168
               },
               {
-                "tag": "thead",
-                "className": "",
-                "right": 665,
-                "excess": 305
+                "tag": "span",
+                "className": "cap-item",
+                "right": 786,
+                "excess": 426
               },
               {
-                "tag": "tr",
-                "className": "",
-                "right": 665,
-                "excess": 305
+                "tag": "i",
+                "className": "cap-dot",
+                "right": 558,
+                "excess": 198
               }
             ],
             "smallTapTargetsCount": 0,
@@ -48,25 +48,25 @@
             "viewportWidth": 393,
             "scrollWidth": 393,
             "hasHorizontalOverflow": false,
-            "overflowCount": 36,
+            "overflowCount": 29,
             "overflowSample": [
               {
-                "tag": "table",
-                "className": "comparison-table",
-                "right": 665,
-                "excess": 272
+                "tag": "span",
+                "className": "cap-item",
+                "right": 528,
+                "excess": 135
               },
               {
-                "tag": "thead",
-                "className": "",
-                "right": 665,
-                "excess": 272
+                "tag": "span",
+                "className": "cap-item",
+                "right": 786,
+                "excess": 393
               },
               {
-                "tag": "tr",
-                "className": "",
-                "right": 665,
-                "excess": 272
+                "tag": "i",
+                "className": "cap-dot",
+                "right": 558,
+                "excess": 165
               }
             ],
             "smallTapTargetsCount": 0,
@@ -85,22 +85,22 @@
             "overflowCount": 29,
             "overflowSample": [
               {
-                "tag": "table",
-                "className": "comparison-table",
-                "right": 665,
-                "excess": 253
+                "tag": "span",
+                "className": "cap-item",
+                "right": 528,
+                "excess": 116
               },
               {
-                "tag": "thead",
-                "className": "",
-                "right": 665,
-                "excess": 253
+                "tag": "span",
+                "className": "cap-item",
+                "right": 786,
+                "excess": 374
               },
               {
-                "tag": "tr",
-                "className": "",
-                "right": 665,
-                "excess": 253
+                "tag": "i",
+                "className": "cap-dot",
+                "right": 558,
+                "excess": 146
               }
             ],
             "smallTapTargetsCount": 0,
@@ -116,8 +116,27 @@
             "viewportWidth": 768,
             "scrollWidth": 768,
             "hasHorizontalOverflow": false,
-            "overflowCount": 0,
-            "overflowSample": [],
+            "overflowCount": 5,
+            "overflowSample": [
+              {
+                "tag": "span",
+                "className": "cap-item",
+                "right": 786,
+                "excess": 18
+              },
+              {
+                "tag": "span",
+                "className": "cap-item",
+                "right": 972,
+                "excess": 204
+              },
+              {
+                "tag": "i",
+                "className": "cap-dot",
+                "right": 816,
+                "excess": 48
+              }
+            ],
             "smallTapTargetsCount": 0,
             "smallTapTargetsSample": [],
             "brokenImagesCount": 0,

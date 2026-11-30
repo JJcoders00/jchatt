@@ -387,6 +387,36 @@
     tone(c, { type: 'sine', f0: 660, f1: 420, dur: 0.028, peak: 0.055, cutoff: 1800 });
   }
 
+  // Two-phase Duolingo APK press+release feedback (inspired by cta_button_press/release .hla)
+  function playCtaPress() {
+    haptic('medium');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    tone(c, { type: 'triangle', f0: 210, f1: 120, dur: 0.026, peak: 0.09, cutoff: 950 });
+  }
+
+  function playCtaRelease() {
+    haptic('light');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    tone(c, { type: 'sine', f0: 460, f1: 690, dur: 0.038, peak: 0.075, cutoff: 2400 });
+  }
+
+  // Ascending pentatonic pitch-scaling chime per streak/quiz step
+  var STREAK_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  function playStreakStep(step) {
+    haptic('selection');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    var idx = Math.max(0, Math.min(STREAK_NOTES.length - 1, (step | 0)));
+    var f = STREAK_NOTES[idx];
+    tone(c, { type: 'sine', f0: f, dur: 0.13, peak: 0.13 });
+    tone(c, { type: 'sine', f0: f * 2, dur: 0.07, peak: 0.03 });
+  }
+
   // Tactile switch toggle detent (Apple / Telegram switch feedback)
   function playSwitch(isOn) {
     haptic('selection');
@@ -444,6 +474,9 @@
     playMsgSent: playMsgSent,
     playMsgReceived: playMsgReceived,
     playTap: playTap,
+    playCtaPress: playCtaPress,
+    playCtaRelease: playCtaRelease,
+    playStreakStep: playStreakStep,
     playSwitch: playSwitch,
     playError: playError,
     playMascotPurr: playMascotPurr,
