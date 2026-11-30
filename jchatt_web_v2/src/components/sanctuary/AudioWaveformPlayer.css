@@ -1,0 +1,78 @@
+.audio-waveform-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  padding: 8px 14px;
+  border-radius: 24px;
+  width: fit-content;
+  max-width: 270px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-block: 4px;
+}
+
+.sent-audio {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.received-audio {
+  background: #0f172a;
+}
+
+.audio-play-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.audio-play-toggle:hover {
+  transform: scale(1.08);
+}
+
+.play-icon-offset {
+  margin-left: 2px;
+}
+
+.waveform-bars-track {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  flex: 1;
+}
+
+.waveform-bar {
+  width: 3px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+  transition: height 0.1s, background-color 0.15s;
+}
+
+.waveform-bar.bar-filled {
+  background: #a855f7;
+}
+
+.bar-animating {
+  animation: pulseBar 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulseBar {
+  0% { transform: scaleY(0.7); }
+  100% { transform: scaleY(1.3); }
+}
+
+.audio-time-label {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  flex-shrink: 0;
+}

@@ -1,0 +1,236 @@
+.wallet-view-root {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  background: var(--palette-bg);
+  overflow-y: auto;
+  gap: 20px;
+}
+
+/* 1. Hero Balance Card (Screen 13) */
+.wallet-hero-card {
+  background: var(--palette-header-grad);
+  border-radius: 28px;
+  padding: 26px;
+  color: #ffffff;
+  box-shadow: var(--palette-shadow-float);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.wallet-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.vault-e2ee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.card-currency-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+}
+
+.balance-lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.balance-currency-symbol {
+  font-size: 26px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.balance-numeric {
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.balance-crypto-equiv {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-top: 4px;
+  margin-bottom: 22px;
+}
+
+/* Wallet Action Buttons */
+.wallet-actions-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.wallet-act-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s;
+}
+
+.wallet-act-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
+  transform: translateY(-2px);
+}
+
+/* 2. Currency Cards Scroll */
+.currency-cards-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.currency-mini-card {
+  min-width: 140px;
+  flex: 1;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--palette-bg-card);
+  border: 1px solid var(--palette-border);
+  box-shadow: var(--palette-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-sov {
+  border-color: var(--palette-primary);
+}
+
+.curr-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.curr-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--palette-text-secondary);
+}
+
+.curr-balance {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--palette-text-main);
+}
+
+/* 3. Transaction Ledger */
+.transactions-ledger-box {
+  background: var(--palette-bg-card);
+  border: 1px solid var(--palette-border);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--palette-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ledger-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--palette-border);
+  padding-bottom: 10px;
+}
+
+.ledger-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--palette-text-main);
+}
+
+.ledger-subtitle {
+  font-size: 11px;
+  color: var(--palette-text-muted);
+}
+
+.tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--palette-hover);
+  transition: all 0.2s;
+}
+
+.tx-row:hover {
+  background: var(--palette-active);
+}
+
+.tx-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tx-info-mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tx-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--palette-text-main);
+}
+
+.tx-desc {
+  font-size: 11px;
+  color: var(--palette-text-secondary);
+}
+
+.tx-time {
+  font-size: 10px;
+  color: var(--palette-text-muted);
+}
+
+.tx-amount {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.amount-green {
+  color: #10b981;
+}
+
+.amount-red {
+  color: #ef4444;
+}

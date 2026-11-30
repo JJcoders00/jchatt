@@ -1,0 +1,270 @@
+.calls-view-root {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  background: var(--palette-bg);
+  overflow-y: auto;
+  user-select: none;
+}
+
+.calls-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.calls-main-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--palette-text-main);
+  letter-spacing: -0.3px;
+}
+
+.calls-sub-title {
+  font-size: 11px;
+  color: var(--palette-text-muted);
+}
+
+.start-call-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: var(--palette-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(127, 181, 168, 0.35);
+  transition: all 0.2s;
+}
+
+.start-call-pill-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* Prominent Live Audio Room Card */
+.live-audio-room-card {
+  background: linear-gradient(135deg, var(--palette-bg-card) 0%, var(--palette-hover) 100%);
+  border: 1px solid var(--palette-border);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--palette-shadow);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.live-audio-room-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.room-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.live-pulse-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: liveBlink 1s infinite alternate;
+}
+
+@keyframes liveBlink {
+  0% { opacity: 0.3; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1.2); }
+}
+
+.live-pulse-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ef4444;
+}
+
+.room-participant-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--palette-text-muted);
+}
+
+.room-card-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--palette-text-main);
+  margin-bottom: 4px;
+}
+
+.room-card-desc {
+  font-size: 12px;
+  color: var(--palette-text-secondary);
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.room-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.speaker-avatar-overlap {
+  display: flex;
+  align-items: center;
+}
+
+.speaker-avatar-overlap img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--palette-bg-card);
+  margin-left: -8px;
+}
+
+.speaker-avatar-overlap img:first-child {
+  margin-left: 0;
+}
+
+.join-room-active-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: var(--palette-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(127, 181, 168, 0.4);
+  transition: all 0.2s;
+}
+
+.join-room-active-btn:hover {
+  filter: brightness(1.1);
+  transform: scale(1.03);
+}
+
+/* Filter Chips */
+.calls-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.call-chip-btn {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--palette-hover);
+  color: var(--palette-text-secondary);
+  border: 1px solid var(--palette-border);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.call-chip-btn.chip-active {
+  background: var(--palette-primary);
+  color: #ffffff;
+  border-color: var(--palette-primary);
+}
+
+/* Call History List */
+.calls-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.call-history-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--palette-bg-card);
+  border: 1px solid var(--palette-border);
+  box-shadow: var(--palette-shadow);
+  cursor: pointer;
+  transition: all 0.2s;
+  gap: 12px;
+}
+
+.call-history-row:hover {
+  background: var(--palette-hover);
+  transform: translateX(2px);
+}
+
+.call-avatar-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.call-info-middle {
+  flex: 1;
+}
+
+.call-contact-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--palette-text-main);
+  display: block;
+}
+
+.call-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.call-type-label {
+  font-size: 11px;
+  color: var(--palette-text-muted);
+}
+
+.missed-label {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.call-action-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--palette-hover);
+  color: var(--palette-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.call-action-circle-btn:hover {
+  background: var(--palette-primary);
+  color: #ffffff;
+}

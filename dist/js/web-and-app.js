@@ -27,6 +27,7 @@
   var viewOncePending = false;
   var photoTargetMode = 'chat'; // 'chat' | 'status'
   var lastRenderedHtml = '';
+  var lastCelebratedReady = false;
 
   global.JCHATT_DRAFT = '';
 
@@ -372,8 +373,12 @@
         nextHtml = renderDesktopWeb();
       } else {
         var sFn = JCS.SCREENS[LV.route] || JCS.SCREENS['splash'];
-        var phoneBg = '';
-        if (LV.route.indexOf('welcome-') === 0 || LV.route === 'create-id' || LV.route === 'secure-device' || LV.route === 'recovery-phrase' || LV.route === 'permissions' || LV.route === 'account-ready') phoneBg = 'paper';
+        var DARK_PHONE_ROUTES = {
+          'splash': 1, 'lockscreen': 1, 'fake-calc': 1, 'fake-clock': 1, 'fake-weather': 1,
+          'call-voice': 1, 'call-video': 1, 'call-group': 1, 'incoming-call': 1, 'call-ended': 1,
+          'photo-view': 1, 'status-compose': 1, 'status-view': 1
+        };
+        var phoneBg = DARK_PHONE_ROUTES[LV.route] ? '' : 'paper';
         nextHtml = '<div class="studio"><div class="proto"><div class="phone ' + phoneBg + ' ' + themeCls() + '">'
           + sFn().replace('class="scr"', 'class="scr ' + (LV.anim || '') + '"')
           + (LV.cmdOpen && JCS.renderCmdPalette ? JCS.renderCmdPalette() : '')
@@ -385,6 +390,15 @@
     if (nextHtml !== lastRenderedHtml) {
       lastRenderedHtml = nextHtml;
       root.innerHTML = nextHtml;
+      if (LV.route === 'account-ready' && !lastCelebratedReady) {
+        lastCelebratedReady = true;
+        setTimeout(function () {
+          var bear = document.querySelector('.jc-mascot');
+          if (JCA && JCA.launchConfetti) JCA.launchConfetti(bear);
+        }, 120);
+      } else if (LV.route !== 'account-ready') {
+        lastCelebratedReady = false;
+      }
     } else {
       LV.anim = '';
     }
@@ -516,6 +530,15 @@
       if (global.JCSOUND && global.JCSOUND.playTap) global.JCSOUND.playTap();
       render();
     },
+    poke_bear: function (el) {
+      if (!el) return;
+      el.classList.remove('poked');
+      void el.offsetWidth;
+      el.classList.add('poked');
+      if (global.JCSOUND && global.JCSOUND.playMascotPurr) global.JCSOUND.playMascotPurr();
+      if (JCA && JCA.launchSparkBurst) JCA.launchSparkBurst(el);
+      setTimeout(function () { if (el) el.classList.remove('poked'); }, 520);
+    },
     seedquiz: function (el) {
       var w = el.getAttribute('data-v') || '';
       var words = LV.settings.phrase || [];
@@ -531,9 +554,16 @@
           if (cnt === 2 && global.JCSOUND.playSuccess) global.JCSOUND.playSuccess();
           else if (global.JCSOUND.playTap) global.JCSOUND.playTap();
         }
+        render();
+        if (cnt === 2 && JCA && JCA.launchConfetti) {
+          var bearEl = document.querySelector('.jc-mascot');
+          setTimeout(function () { JCA.launchConfetti(bearEl); }, 60);
+        }
+        return;
       } else {
         qz.wrongWord = w;
         LV.seedQuiz = qz;
+        if (global.JCSOUND && global.JCSOUND.playError) global.JCSOUND.playError();
         toast('Check word #' + (qz.targets[0] + 1) + ' or #' + (qz.targets[1] + 1) + ' above');
       }
       render();
@@ -1527,6 +1557,7 @@
         tryBiometricUnlock();
       }
       LV.save();
+      if (global.JCSOUND && global.JCSOUND.playSwitch) global.JCSOUND.playSwitch(!!LV.settings[k]);
       if (k === 'notifHidePreview') syncDisguiseToNative();
       applyRootTheme();
       render();
@@ -1662,10 +1693,26 @@
     document.documentElement.setAttribute('data-theme', LV.settings.darkMode ? 'dark' : 'light');
   }
 
+  // --- Global Telegram Pointer Ripple + Haptic Feedback ---
+  document.addEventListener('pointerdown', function (ev) {
+    if (ev.button && ev.button !== 0) return;
+    var rpEl = ev.target && ev.target.closest ? ev.target.closest('.row, .btn, .duo-card, .tile-btn, .nav button, .chip, .pill, .search-pill, .cmd-item, .rb, .fab, .wrail button, .seed-quiz-pill') : null;
+    if (!rpEl) return;
+    if (JCA && JCA.triggerRipple) JCA.triggerRipple(rpEl, ev.clientX, ev.clientY);
+    if (global.JCSOUND && global.JCSOUND.haptic) {
+      var kind = (rpEl.classList.contains('btn') || rpEl.classList.contains('fab')) ? 'medium' : 'light';
+      global.JCSOUND.haptic(kind);
+    }
+  }, { passive: true });
+
   // --- Global Delegated Click, Input & File Handlers ---
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-act],[data-go],[data-tab],[data-back]');
     if (!el) return;
+    if (el.hasAttribute('data-tab') || el.hasAttribute('data-go') || el.hasAttribute('data-back')) {
+      var act = el.getAttribute('data-act');
+      if (!act && global.JCSOUND && global.JCSOUND.playTap) global.JCSOUND.playTap('selection');
+    }
     if (el.hasAttribute('data-act')) {
       var a = el.getAttribute('data-act');
       if (ACT[a]) ACT[a](el);

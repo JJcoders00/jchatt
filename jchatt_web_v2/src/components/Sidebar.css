@@ -163,11 +163,36 @@
   margin-bottom: 16px;
 }
 
+.app-logo-block {
+  display: flex;
+  flex-direction: column;
+}
+
 .app-logo {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: -0.3px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.logo-v2 {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  background: linear-gradient(135deg, #00e5ff, #a855f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 1px 4px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 4px;
+  margin-left: 3px;
+}
+
+.logo-jjcoders {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--accent-primary);
+  letter-spacing: 0.6px;
 }
 
 .profile-section {
@@ -413,3 +438,70 @@
 .toast-close { background: none; border: none; color: white; cursor: pointer; opacity: 0.5; padding: 4px; }
 .toast-close:hover { opacity: 1; }
 @keyframes slideDown { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
+
+/* Jchatt v2 Ultra Vault Banner & Indicators */
+.ultra-vault-banner {
+  margin: 10px 14px 4px 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.ultra-vault-banner.locked {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+.ultra-vault-banner.locked:hover {
+  background: rgba(30, 41, 59, 1);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #e2e8f0;
+}
+
+.ultra-vault-banner.unlocked {
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #60a5fa;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+}
+
+.ultra-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.ultra-banner-action {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: inherit;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ultra-chat-indicator {
+  color: #3b82f6;
+  margin-left: 6px;
+  filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.8));
+}
+
+.decoy-mode-tag {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 6px;
+}

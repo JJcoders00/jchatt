@@ -195,6 +195,8 @@ async function capture() {
     if (window.JCHATT && window.JCHATT.ACT && window.JCHATT.ACT.toggle_theme) {
       window.JCHATT.ACT.toggle_theme();
       window.JCHATT.go('settings');
+      const t = document.getElementById('toast');
+      if (t) t.classList.remove('on');
     }
   });
   await new Promise(r => setTimeout(r, 450));
@@ -216,6 +218,43 @@ async function capture() {
   console.log('Landing calc demo display:', calcResult);
   await new Promise(r => setTimeout(r, 350));
   await page.screenshot({ path: path.join(ARTIFACT_DIR, 'landing_interactive_demo.png'), fullPage: false });
+
+  // 8. Capture 1440x900 Desktop 3-Column Web Workspace
+  console.log('Capturing 1440x900 Desktop 3-Column Web Workspace...');
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
+  await page.goto(WEB_HTML, { waitUntil: 'networkidle0' });
+  await new Promise(r => setTimeout(r, 350));
+  await page.evaluate(() => {
+    const Engine = window.JFE;
+    const now = Date.now();
+    if (Engine) {
+      Engine.uid = 'demo_me';
+      Engine.me = { uid: 'demo_me', handle: '@alex.sec', name: 'Alex Rivera', bio: 'Zero-metadata messaging' };
+      Engine.chats = {
+        demo_nora: { id: 'demo_nora', name: 'Nora Lindstrom', handle: '@nora.sec', kind: 'dm', unread: 2, lastTs: now - 120000, lastText: 'Rotated our Double Ratchet keypair locally.' },
+        demo_kai: { id: 'demo_kai', name: 'Kai Sato', handle: '@kai.arch', kind: 'dm', unread: 0, lastTs: now - 900000, lastText: 'Verified the signed voice note transcript.' },
+        demo_ops: { id: 'demo_ops', name: 'Field Research Group', handle: '#field.ops', kind: 'group', unread: 0, lastTs: now - 3600000, lastText: 'Shared offline safety checklist PDF.' }
+      };
+      Engine.messagesByChat = {
+        demo_nora: {
+          m0: { id: 'm0', from: 'demo_me', sender: 'me', text: 'Did the backup ratchet key rotate cleanly after close?', ts: now - 240000, deliveredTo: { peer: true }, seenBy: { peer: true } },
+          m1: { id: 'm1', from: 'nora', sender: 'peer', text: 'Rotated our Double Ratchet keypair locally.', ts: now - 120000 }
+        }
+      };
+    }
+    if (window.JCHATT) {
+      window.JCHATT.LV.settings.darkMode = false;
+      window.JCHATT.LV.settings.onboarded = true;
+      window.JCHATT.LV.curChatId = 'demo_nora';
+      window.JCHATT.LV.wtab = 'chats';
+      window.JCHATT.LV.winfo = true;
+      document.documentElement.setAttribute('data-theme', 'light');
+      window.JCHATT.go('chats');
+      window.JCHATT.render(true);
+    }
+  });
+  await new Promise(r => setTimeout(r, 450));
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'desktop_chats_3col.png'), fullPage: false });
 
   await browser.close();
   console.log('Console errors count:', consoleErrors.length, consoleErrors);

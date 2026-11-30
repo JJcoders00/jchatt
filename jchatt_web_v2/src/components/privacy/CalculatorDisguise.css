@@ -1,0 +1,131 @@
+.calc-disguise-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100vh;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  background-color: #000000;
+  color: #ffffff;
+  padding: 18px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  user-select: none;
+}
+
+.calc-disguise-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 4px;
+  opacity: 0.35;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.calc-brand {
+  font-weight: 500;
+}
+
+.calc-discreet-hint-btn {
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.calc-hint-banner {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: #aaa;
+  font-size: 12px;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.calc-hint-banner code {
+  color: #ff9f0a;
+  font-weight: 600;
+}
+
+.calc-display-area {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 24px 8px;
+  min-height: 90px;
+  overflow-x: auto;
+}
+
+.calc-display-text {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.calc-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.calc-btn {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: none;
+  background-color: #333333;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.08s ease;
+  outline: none;
+}
+
+.calc-btn:active {
+  filter: brightness(1.35);
+  transform: scale(0.96);
+}
+
+.calc-btn-util {
+  background-color: #a5a5a5;
+  color: #000000;
+  font-weight: 500;
+}
+
+.calc-btn-op {
+  background-color: #ff9f0a;
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.calc-btn-zero {
+  grid-column: span 2;
+  aspect-ratio: auto;
+  border-radius: 40px;
+  justify-content: flex-start;
+  padding-left: 28px;
+}
+
+@media (max-width: 480px) {
+  .calc-display-text {
+    font-size: 54px;
+  }
+  .calc-keypad {
+    gap: 10px;
+  }
+  .calc-btn {
+    font-size: 24px;
+  }
+}

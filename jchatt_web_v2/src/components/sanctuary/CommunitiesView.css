@@ -1,0 +1,274 @@
+.communities-view-root {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  background: var(--palette-bg);
+  overflow: hidden;
+}
+
+/* Left Vertical Server Rail */
+.server-rail {
+  width: 64px;
+  background: var(--palette-bg-sidebar);
+  border-right: 1px solid var(--palette-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.server-rail-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--palette-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 2px solid transparent;
+}
+
+.server-rail-icon-btn:hover {
+  border-radius: 12px;
+  background: var(--palette-active);
+  transform: scale(1.05);
+}
+
+.server-rail-icon-btn.rail-active {
+  border-radius: 12px;
+  background: var(--palette-primary);
+  border-color: var(--palette-primary);
+  box-shadow: 0 4px 12px rgba(127, 181, 168, 0.4);
+}
+
+.server-rail-icon-btn.add-server-btn {
+  background: transparent;
+  border: 1px dashed var(--palette-border);
+  color: var(--palette-primary);
+}
+
+/* Channel List Sidebar */
+.channel-sidebar {
+  width: 220px;
+  background: var(--palette-bg-card);
+  border-right: 1px solid var(--palette-border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  flex-shrink: 0;
+}
+
+.comm-header-tile {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--palette-border);
+}
+
+.comm-title-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--palette-text-main);
+  letter-spacing: -0.2px;
+}
+
+.comm-members-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--palette-text-muted);
+  margin-top: 3px;
+}
+
+.channels-category-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--palette-text-muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.channels-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.channel-item-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--palette-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.channel-item-btn:hover {
+  background: var(--palette-hover);
+  color: var(--palette-text-main);
+}
+
+.channel-item-btn.ch-active {
+  background: var(--palette-hover);
+  color: var(--palette-primary);
+  font-weight: 700;
+}
+
+.ch-left-lockup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ch-unread-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: var(--palette-primary);
+  color: #ffffff;
+}
+
+/* Main Channel Feed */
+.channel-main-feed {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--palette-bg-chat-body);
+}
+
+.channel-feed-header {
+  height: 52px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--palette-bg-card);
+  border-bottom: 1px solid var(--palette-border);
+}
+
+.feed-title-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feed-title-left h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--palette-text-main);
+}
+
+.e2ee-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.channel-messages-scroll {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comm-message-row {
+  display: flex;
+  gap: 12px;
+}
+
+.comm-msg-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.comm-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.comm-author {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--palette-text-main);
+}
+
+.comm-role-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--palette-hover);
+  color: var(--palette-primary);
+  font-weight: 600;
+}
+
+.comm-time {
+  font-size: 11px;
+  color: var(--palette-text-muted);
+}
+
+.comm-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--palette-text-main);
+}
+
+.channel-input-dock {
+  padding: 14px 20px;
+  background: var(--palette-bg-card);
+  border-top: 1px solid var(--palette-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.channel-text-input {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: var(--palette-hover);
+  color: var(--palette-text-main);
+  font-size: 13px;
+}
+
+.channel-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--palette-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.channel-send-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: scale(1.05);
+}
+
+.channel-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

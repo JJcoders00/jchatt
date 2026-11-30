@@ -1,0 +1,241 @@
+/* ==========================================================================
+   JCHATT v2 — MOBILE STORY VIEWER ('MIDNIGHT CIPHER' DESIGN SYSTEM)
+   Fullscreen WhatsApp / Instagram style story viewer with auto-progress,
+   gesture tap zones, quick reaction row, and bottom reply composer.
+   ========================================================================== */
+
+.jchatt-story-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.jchatt-story-modal-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #090c13;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+}
+
+/* Background Media */
+.jchatt-story-media-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.jchatt-story-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.2) 65%, rgba(0, 0, 0, 0.85) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Top Progress Bars Container */
+.jchatt-story-top-container {
+  position: relative;
+  z-index: 20;
+  padding: 14px 16px 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jchatt-story-progress-segments {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.jchatt-story-seg-track {
+  flex: 1;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.jchatt-story-seg-fill {
+  height: 100%;
+  background: #77d8b9;
+  border-radius: 9999px;
+  transition: width 0.08s linear;
+}
+
+/* Header with Avatar and Author */
+.jchatt-story-author-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.jchatt-story-author-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jchatt-story-author-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #77d8b9;
+}
+
+.jchatt-story-author-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.jchatt-story-author-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.jchatt-story-timestamp {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.jchatt-story-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+/* Interactive Tap Zones (Left: Prev, Right: Next) */
+.jchatt-story-tap-zone-left {
+  position: absolute;
+  top: 70px;
+  bottom: 120px;
+  left: 0;
+  width: 40%;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.jchatt-story-tap-zone-right {
+  position: absolute;
+  top: 70px;
+  bottom: 120px;
+  right: 0;
+  width: 60%;
+  z-index: 10;
+  cursor: pointer;
+}
+
+/* Caption Overlay */
+.jchatt-story-caption-box {
+  position: relative;
+  z-index: 20;
+  padding: 0 20px;
+  margin-top: auto;
+  margin-bottom: 16px;
+}
+
+.jchatt-story-caption-text {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  font-weight: 500;
+  background: rgba(11, 14, 21, 0.65);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+/* Bottom Actions & Reply */
+.jchatt-story-bottom-bar {
+  position: relative;
+  z-index: 20;
+  padding: 8px 16px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jchatt-story-quick-reactions {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.jchatt-story-reaction-btn {
+  font-size: 22px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.jchatt-story-reaction-btn:hover {
+  transform: scale(1.3);
+}
+
+.jchatt-story-reply-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jchatt-story-reply-input {
+  flex: 1;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: rgba(22, 26, 35, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+  backdrop-filter: blur(10px);
+}
+
+.jchatt-story-reply-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.jchatt-story-reply-send-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #0d8267;
+  border: 1px solid rgba(119, 216, 185, 0.4);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

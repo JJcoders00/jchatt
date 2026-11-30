@@ -806,6 +806,8 @@
     close: '<path d="M18 6 6 18M6 6l12 12"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     dcheck: '<path d="m2 13 4 4L16 7"/><path d="m10 15 2 2 9-9"/>',
+    tick1: '<path d="M5 13l4.2 4.2L19 7.5"/>',
+    tick2: '<path d="M2.5 13l3.8 3.8L14.5 8"/><path d="M9.5 15l1.8 1.8L21 7"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>',
     timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/>',
@@ -936,9 +938,93 @@
 
   function mascot(mood, size, customUrl) {
     var sz = size || 88;
-    var src = customUrl || BEAR[mood] || ASSETS.mascotHero;
-    return '<img src="' + src + '" alt="JChatt mascot" width="' + sz + '" height="' + sz + '" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain;display:block;flex:none" onerror="this.style.display=\'none\'"/>';
+    var m = String(mood || 'happy').replace(/[^a-z0-9_-]/gi, '');
+    var src = customUrl || BEAR[m] || ASSETS.mascotHero;
+    return '<span class="jc-mascot m-' + m + '" data-act="poke_bear" data-mood="' + m + '" role="button" tabindex="0" aria-label="Tap JChatt mascot" style="width:' + sz + 'px;height:' + sz + 'px">'
+      + '<i class="jc-mascot-aura" aria-hidden="true"></i>'
+      + '<img class="jc-mascot-img" src="' + src + '" alt="JChatt mascot" width="' + sz + '" height="' + sz + '" onerror="this.style.display=\'none\'"/>'
+      + '<svg class="jc-mascot-sparks" viewBox="0 0 64 64" aria-hidden="true">'
+      + '<path class="sp1" d="M53 9l1.5 3.4 3.4 1.5-3.4 1.5L53 18.8l-1.5-3.4-3.4-1.5 3.4-1.5Z"/>'
+      + '<path class="sp2" d="M11 43l1.2 2.6 2.6 1.2-2.6 1.2L11 50.6 9.8 48 7.2 46.8l2.6-1.2Z"/>'
+      + '</svg>'
+      + '</span>';
   }
+
+  function bubbleTail(isMe) {
+    return '<svg class="b-tail" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true">'
+      + '<path fill="currentColor" d="M1.2 2.4C.3 1.2.7 0 2.1 0H8v12.5Q5.2 6.8 1.2 2.4Z"/>'
+      + '</svg>';
+  }
+
+  // Telegram Web K farthest-corner pointer-origin ripple
+  function triggerRipple(el, clientX, clientY) {
+    if (!el || !el.getBoundingClientRect) return;
+    try {
+      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var host = el.querySelector(':scope > .c-ripple');
+      if (!host) {
+        el.classList.add('rp');
+        host = document.createElement('span');
+        host.className = 'c-ripple';
+        host.setAttribute('aria-hidden', 'true');
+        el.prepend(host);
+      }
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var ax = typeof clientX === 'number' && clientX > 0 ? clientX - r.left : r.width / 2;
+      var ay = typeof clientY === 'number' && clientY > 0 ? clientY - r.top : r.height / 2;
+      var rad = Math.sqrt(Math.pow(Math.abs(ay - r.height / 2) + r.height / 2, 2) + Math.pow(Math.abs(ax - r.width / 2) + r.width / 2, 2)) * 2;
+      var circ = document.createElement('span');
+      circ.className = 'c-ripple__circle';
+      circ.style.width = rad + 'px';
+      circ.style.height = rad + 'px';
+      circ.style.left = (ax - rad / 2) + 'px';
+      circ.style.top = (ay - rad / 2) + 'px';
+      host.appendChild(circ);
+      void circ.offsetWidth;
+      circ.classList.add('is-active');
+      setTimeout(function () {
+        circ.classList.add('hiding');
+        setTimeout(function () { if (circ.parentNode) circ.remove(); }, 280);
+      }, 220);
+    } catch (e) {}
+  }
+
+  // Lightweight Duolingo-inspired particle celebration (confetti + mascot spark burst)
+  function spawnParticles(originEl, count, isConfetti) {
+    try {
+      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var rect = originEl && originEl.getBoundingClientRect ? originEl.getBoundingClientRect() : null;
+      var cx = rect && rect.width ? (rect.left + rect.width / 2) : (global.innerWidth / 2);
+      var cy = rect && rect.height ? (rect.top + rect.height / 2) : (global.innerHeight * 0.42);
+      var wrap = document.createElement('div');
+      wrap.className = 'jc-confetti-layer';
+      var palette = ['#82d82f', '#58cc02', '#00a884', '#ffc83d', '#38bdf8', '#ff6a2b'];
+      var n = count || 18;
+      for (var i = 0; i < n; i++) {
+        var dot = document.createElement('i');
+        var angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
+        var dist = (isConfetti ? 68 : 34) + Math.random() * (isConfetti ? 95 : 42);
+        var dx = Math.cos(angle) * dist;
+        var dy = Math.sin(angle) * dist - (isConfetti ? 36 : 14);
+        var rot = Math.round((Math.random() - 0.5) * 320);
+        dot.className = isConfetti ? 'jc-conf' : 'jc-spark';
+        dot.style.left = cx + 'px';
+        dot.style.top = cy + 'px';
+        dot.style.background = palette[i % palette.length];
+        dot.style.setProperty('--dx', dx.toFixed(1) + 'px');
+        dot.style.setProperty('--dy', dy.toFixed(1) + 'px');
+        dot.style.setProperty('--rot', rot + 'deg');
+        dot.style.animationDelay = (isConfetti ? (i % 4) * 28 : 0) + 'ms';
+        wrap.appendChild(dot);
+      }
+      document.body.appendChild(wrap);
+      setTimeout(function () { if (wrap.parentNode) wrap.remove(); }, 1050);
+    } catch (e) {}
+  }
+
+  function launchConfetti(originEl) { spawnParticles(originEl, 24, true); }
+  function launchSparkBurst(originEl) { spawnParticles(originEl, 10, false); }
 
   function moodSvg(mood, size) { return mascot(mood, size || 88); }
 
@@ -1077,6 +1163,10 @@
     BEAR: BEAR,
     mascot: mascot,
     moodSvg: moodSvg,
+    bubbleTail: bubbleTail,
+    triggerRipple: triggerRipple,
+    launchConfetti: launchConfetti,
+    launchSparkBurst: launchSparkBurst,
     face: face,
     pickAvatar: pickAvatar,
     escHtml: escHtml,

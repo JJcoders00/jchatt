@@ -367,9 +367,9 @@
       var tickHtml = '';
       if (isMe) {
         if (tick === 0) tickHtml = '<span class="tk" title="Saved locally; sends when connected">' + I('clock', 11) + (m._queued ? ' Queued' : '') + '</span>';
-        else if (tick === 1) tickHtml = '<span class="tk">&#10003;</span>';
-        else if (tick === 2) tickHtml = '<span class="tk">&#10003;&#10003;</span>';
-        else tickHtml = '<span class="tk r">&#10003;&#10003;</span>';
+        else if (tick === 1) tickHtml = '<span class="tk">' + I('tick1', 13) + '</span>';
+        else if (tick === 2) tickHtml = '<span class="tk">' + I('tick2', 14) + '</span>';
+        else tickHtml = '<span class="tk r">' + I('tick2', 14) + '</span>';
       }
 
       var vanishTag = '';
@@ -456,8 +456,9 @@
       } else {
         html += '<div class="mr ' + (isMe ? 'me ' : '') + (grouped ? 'g' : '') + '">'
           + '<div class="b ' + (isMe ? 'me ' : '') + (grouped ? '' : 'tail') + '" data-act="msel" data-id="' + E(m.id) + '">'
-          + senderHeader + replyHtml + body
-          + '<small>' + vanishTag + starredTag + fmtTime(m.ts) + ' ' + tickHtml + '</small>'
+          + (grouped ? '' : global.JCA.bubbleTail(isMe))
+          + senderHeader + replyHtml + '<span class="b-msg">' + body + '</span>'
+          + '<small>' + vanishTag + starredTag + fmtTime(m.ts) + tickHtml + '</small>'
           + '</div></div>'
           + (reactHtml ? '<div class="mr ' + (isMe ? 'me' : '') + '" style="margin-top:-4px">' + reactHtml + '</div>' : '');
       }
@@ -779,7 +780,7 @@
         var badge = c.unread > 0
           ? (c.muted ? '<span class="tag">' + I('bellOff', 11) + ' ' + c.unread + '</span>' : '<span class="badge">' + c.unread + '</span>')
           : (c.muted ? I('bellOff', 13) : '');
-        var subPrefix = isMeLast ? '<span class="tk">&#10003;&#10003;</span>' : '';
+        var subPrefix = isMeLast ? '<span class="tk ' + (c.lastRead ? 'r' : '') + '">' + I('tick2', 14) + '</span>' : '';
         return row(
           av(c.name || c.handle || c.id, 48, c.avatar, online),
           E(c.name || c.handle || 'Conversation'),

@@ -1,0 +1,364 @@
+{
+ "v": 2,
+ "cur": 0,
+ "filter": "all",
+ "ord": 100,
+ "tg": {},
+ "theme": "dark",
+ "dis": {
+  "icon": 0
+ },
+ "replyTo": 0,
+ "sel": 0,
+ "contacts": [
+  {
+   "n": "Aria Menon",
+   "f": 3,
+   "h": "@aria.m"
+  },
+  {
+   "n": "Arjun Dev",
+   "f": 1,
+   "h": "@arjun"
+  },
+  {
+   "n": "Meera Nair",
+   "f": 2,
+   "h": "@meera.n"
+  },
+  {
+   "n": "Sooraj K",
+   "f": 4,
+   "h": "@sooraj"
+  },
+  {
+   "n": "Dev Patel",
+   "f": 1,
+   "h": "@dev"
+  },
+  {
+   "n": "Neha Rao",
+   "f": 3,
+   "h": "@neha"
+  }
+ ],
+ "chats": [
+  {
+   "id": 0,
+   "n": "Aria Menon",
+   "f": 3,
+   "h": "@aria.m",
+   "grp": false,
+   "unread": 2,
+   "pinned": false,
+   "archived": false,
+   "locked": false,
+   "muted": "",
+   "blocked": false,
+   "timer": 3,
+   "mask": "Weekend mask",
+   "ord": 90,
+   "msgs": [
+    {
+     "id": 1018,
+     "k": "sys",
+     "t": "Messages vanish after 1 day"
+    },
+    {
+     "id": 1019,
+     "k": "in",
+     "t": "Hey! Are we still meeting at the bookstore at 6?",
+     "tm": "9:02",
+     "rq": "",
+     "s": 3
+    },
+    {
+     "id": 1020,
+     "k": "me",
+     "t": "Yes. I’ll bring the printouts.",
+     "tm": "9:03",
+     "rq": "",
+     "s": 3
+    },
+    {
+     "id": 1021,
+     "k": "in",
+     "t": "Perfect. Please don’t share the address anywhere else.",
+     "tm": "9:04",
+     "rq": "",
+     "s": 3
+    },
+    {
+     "id": 1022,
+     "k": "voice",
+     "dur": "0:14",
+     "tm": "9:06"
+    },
+    {
+     "id": 1023,
+     "k": "me",
+     "t": "Obviously. This chat vanishes anyway.",
+     "tm": "9:07",
+     "rq": "Please don’t share the address anywhere else.",
+     "s": 3
+    },
+    {
+     "id": 1024,
+     "k": "photo",
+     "tm": "9:08",
+     "f": 2
+    },
+    {
+     "id": 1025,
+     "k": "in",
+     "t": "Sent you the route. Delete after reading?",
+     "tm": "9:41",
+     "rq": "",
+     "s": 3
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "n": "Peak Seekers",
+   "f": 0,
+   "h": "Group · 23",
+   "grp": true,
+   "unread": 0,
+   "pinned": false,
+   "archived": false,
+   "locked": false,
+   "muted": "",
+   "blocked": false,
+   "timer": 3,
+   "mask": "Hiker mask",
+   "ord": 89,
+   "msgs": [
+    {
+     "id": 1026,
+     "k": "sys",
+     "t": "Messages vanish after 1 day"
+    },
+    {
+     "id": 1027,
+     "k": "in",
+     "t": "Meera: Sunrise at 5:40, packing light",
+     "tm": "9:12",
+     "who": "Meera"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "n": "Arjun Dev",
+   "f": 1,
+   "h": "@arjun",
+   "grp": false,
+   "unread": 0,
+   "pinned": false,
+   "archived": false,
+   "locked": false,
+   "muted": "",
+   "blocked": false,
+   "timer": 3,
+   "mask": "Main",
+   "ord": 88,
+   "msgs": [
+    {
+     "id": 1028,
+     "k": "sys",
+     "t": "Messages vanish after 1 day"
+    },
+    {
+     "id": 1029,
+     "k": "in",
+     "t": "Verify the safety number first",
+     "tm": "Yesterday",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "n": "JJ Coders Team",
+   "f": 5,
+   "h": "Group · 8",
+   "grp": true,
+   "unread": 5,
+   "pinned": false,
+   "archived": false,
+   "locked": false,
+   "muted": "",
+   "blocked": false,
+   "timer": 3,
+   "mask": "Work mask",
+   "ord": 87,
+   "msgs": [
+    {
+     "id": 1030,
+     "k": "sys",
+     "t": "Messages vanish after 1 day"
+    },
+    {
+     "id": 1031,
+     "k": "in",
+     "t": "Johan: Ship the sealed-sender beta",
+     "tm": "Yesterday",
+     "who": "Johan"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "n": "Meera Nair",
+   "f": 2,
+   "h": "@meera.n",
+   "grp": false,
+   "unread": 0,
+   "pinned": false,
+   "archived": false,
+   "locked": false,
+   "muted": "",
+   "blocked": false,
+   "timer": 3,
+   "mask": "Main",
+   "ord": 86,
+   "msgs": [
+    {
+     "id": 1032,
+     "k": "sys",
+     "t": "Messages vanish after 1 day"
+    },
+    {
+     "id": 1033,
+     "k": "in",
+     "t": "Voice message · 0:42",
+     "tm": "Mon",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "n": "Sooraj K",
+   "f": 4,
+   "h": "@sooraj",
+   "grp": false,
+   "unread": 0,
+   "pinned": false,
+   "archived": false,
+   "locked": false,
+   "muted": "",
+   "blocked": false,
+   "timer": 3,
+   "mask": "Main",
+   "ord": 85,
+   "msgs": [
+    {
+     "id": 1034,
+     "k": "sys",
+     "t": "Messages vanish after 1 day"
+    },
+    {
+     "id": 1035,
+     "k": "in",
+     "t": "Thanks for the invite",
+     "tm": "Sun",
+     "who": ""
+    }
+   ]
+  }
+ ],
+ "wallet": {
+  "bal": 12480,
+  "coins": 1240,
+  "tx": [
+   [
+    3,
+    "Aria Menon",
+    "Dinner split",
+    "-₹640"
+   ],
+   [
+    1,
+    "Arjun Dev",
+    "Request paid",
+    "+₹1,200"
+   ],
+   [
+    4,
+    "Sooraj K",
+    "Coins gift",
+    "+80"
+   ]
+  ]
+ },
+ "calls": [
+  [
+   0,
+   "in",
+   "Today 8:20",
+   "video"
+  ],
+  [
+   1,
+   "out",
+   "Today 7:05",
+   "phone"
+  ],
+  [
+   2,
+   "miss",
+   "Yesterday",
+   "phone"
+  ],
+  [
+   4,
+   "out",
+   "Monday",
+   "video"
+  ]
+ ],
+ "status": [
+  {
+   "who": "Aria Menon",
+   "f": 3,
+   "t": "Chasing sunrises, privately.",
+   "tm": "Today 9:20",
+   "col": "#ff8a2b"
+  },
+  {
+   "who": "Arjun Dev",
+   "f": 1,
+   "t": "Shipping the beta this week",
+   "tm": "Today 8:02",
+   "col": "#2d9d86"
+  },
+  {
+   "who": "Meera Nair",
+   "f": 2,
+   "t": "Coffee first.",
+   "tm": "Yesterday",
+   "col": "#e9577e"
+  }
+ ],
+ "viewSt": 0,
+ "stcol": "#ff8a2b",
+ "poll": {
+  "v": [
+   7,
+   4,
+   1
+  ],
+  "mine": -1
+ },
+ "grpSel": [
+  1,
+  2
+ ],
+ "amt": "",
+ "to": 0,
+ "callWith": 0,
+ "callStart": 0,
+ "callType": "phone"
+}

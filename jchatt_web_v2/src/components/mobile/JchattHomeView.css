@@ -1,0 +1,919 @@
+/* ==========================================================================
+   JCHATT v2 — MOBILE HOME VIEW ('MIDNIGHT CIPHER' DESIGN SYSTEM)
+   Native-grade mobile UX with pixel-perfect iOS status bar, frosted navigation,
+   cryptographic status banners, and animated stories carousel.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --jchatt-bg: #10131a;
+  --jchatt-surface: #10131a;
+  --jchatt-surface-container: #1d1f27;
+  --jchatt-surface-container-low: #191b23;
+  --jchatt-surface-container-high: #272a32;
+  --jchatt-surface-container-highest: #32353d;
+  --jchatt-surface-container-lowest: #0b0e15;
+  --jchatt-primary: #77d8b9;
+  --jchatt-primary-container: #0d8267;
+  --jchatt-on-primary-container: #e8fff4;
+  --jchatt-tertiary: #4edea3;
+  --jchatt-outline: #87938d;
+  --jchatt-outline-variant: #3e4944;
+  --jchatt-on-surface: #e1e2ec;
+  --jchatt-on-surface-variant: #bdc9c3;
+  --jchatt-blue-read: #93c5fd;
+  --jchatt-error: #ffb4ab;
+}
+
+/* Ambient Backdrop Glow */
+.jchatt-mobile-shell-bg {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #080b11;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  position: relative;
+  overflow-x: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--jchatt-on-surface);
+}
+
+.jchatt-ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.jchatt-glow-blob-1 {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(13, 130, 103, 0.15) 0%, transparent 70%);
+  filter: blur(40px);
+}
+
+.jchatt-glow-blob-2 {
+  position: absolute;
+  top: 35%;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(0, 83, 219, 0.08) 0%, transparent 70%);
+  filter: blur(50px);
+}
+
+/* Centered Mobile Shell Frame (max-w-[430px] on desktop, 100% on phone) */
+.jchatt-mobile-viewport {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #090c13 0%, #10131a 40%, #0c1018 100%);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(62, 73, 68, 0.3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.jchatt-mobile-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* 1. iOS Status Bar */
+.jchatt-status-bar {
+  width: 100%;
+  padding: 12px 24px 6px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(16, 19, 26, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  user-select: none;
+}
+
+.jchatt-status-time {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--jchatt-on-surface);
+}
+
+.jchatt-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--jchatt-on-surface);
+}
+
+/* Cellular Signal 4 bars */
+.jchatt-cellular-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+
+.jchatt-bar {
+  width: 3px;
+  background-color: var(--jchatt-on-surface);
+  border-radius: 0.5px;
+}
+.jchatt-bar-1 { height: 3px; }
+.jchatt-bar-2 { height: 5.5px; }
+.jchatt-bar-3 { height: 8px; }
+.jchatt-bar-4 { height: 11px; }
+
+/* Battery Pill */
+.jchatt-battery-pill {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.jchatt-battery-body {
+  width: 22px;
+  height: 11px;
+  border: 1px solid var(--jchatt-on-surface);
+  border-radius: 3px;
+  padding: 1px;
+  display: flex;
+  align-items: center;
+}
+
+.jchatt-battery-fill {
+  height: 100%;
+  width: 90%;
+  background-color: var(--jchatt-primary);
+  border-radius: 1.5px;
+}
+
+.jchatt-battery-cap {
+  width: 1.5px;
+  height: 4.5px;
+  background-color: var(--jchatt-on-surface);
+  border-radius: 0 1px 1px 0;
+}
+
+/* 2. Top App Bar */
+.jchatt-top-app-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  position: sticky;
+  top: 36px;
+  z-index: 45;
+  background: rgba(16, 19, 26, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(62, 73, 68, 0.25);
+}
+
+.jchatt-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jchatt-brand-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0;
+}
+
+.jchatt-e2ee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(13, 130, 103, 0.22);
+  border: 1px solid rgba(119, 216, 185, 0.35);
+  color: var(--jchatt-primary);
+}
+
+.jchatt-e2ee-badge-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.jchatt-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.jchatt-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jchatt-on-surface-variant);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.jchatt-icon-btn:hover {
+  color: var(--jchatt-on-surface);
+  background: rgba(50, 53, 61, 0.5);
+}
+
+.jchatt-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.jchatt-icon-btn.active {
+  color: var(--jchatt-primary);
+  background: rgba(13, 130, 103, 0.25);
+}
+
+/* Options Dropdown Menu */
+.jchatt-dropdown-menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: 220px;
+  background: rgba(22, 26, 35, 0.98);
+  border: 1px solid rgba(62, 73, 68, 0.4);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(24px);
+  z-index: 60;
+  animation: dropdownFadeIn 0.18s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.jchatt-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--jchatt-on-surface);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.jchatt-dropdown-item:hover {
+  background: rgba(62, 73, 68, 0.3);
+  color: #ffffff;
+}
+
+.jchatt-dropdown-divider {
+  height: 1px;
+  background: rgba(62, 73, 68, 0.3);
+  margin: 4px 6px;
+}
+
+/* Search Box Container */
+.jchatt-search-container {
+  padding: 10px 16px 4px 16px;
+  animation: searchSlideDown 0.2s ease-out;
+}
+
+@keyframes searchSlideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.jchatt-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(11, 14, 21, 0.85);
+  border: 1px solid rgba(62, 73, 68, 0.4);
+  border-radius: 9999px;
+  padding: 8px 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.jchatt-search-bar:focus-within {
+  border-color: rgba(119, 216, 185, 0.7);
+  box-shadow: 0 0 16px rgba(13, 130, 103, 0.25);
+}
+
+.jchatt-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13.5px;
+  color: var(--jchatt-on-surface);
+}
+
+.jchatt-search-input::placeholder {
+  color: var(--jchatt-outline);
+}
+
+.jchatt-search-pin-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  background: rgba(13, 130, 103, 0.25);
+  border: 1px solid rgba(119, 216, 185, 0.3);
+  border-radius: 4px;
+  color: var(--jchatt-primary);
+}
+
+/* Ultra-Lock Alert Banner (Triggered by 7777) */
+.jchatt-ultra-unlocked-banner {
+  margin: 10px 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(13, 130, 103, 0.3) 0%, rgba(16, 31, 48, 0.9) 100%);
+  border: 1px solid var(--jchatt-primary);
+  box-shadow: 0 0 24px rgba(119, 216, 185, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: ultraGlowPulse 2.5s infinite alternate;
+}
+
+@keyframes ultraGlowPulse {
+  0% { box-shadow: 0 0 12px rgba(119, 216, 185, 0.25); }
+  100% { box-shadow: 0 0 28px rgba(119, 216, 185, 0.55); }
+}
+
+.jchatt-ultra-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jchatt-ultra-banner-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(119, 216, 185, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jchatt-primary);
+}
+
+.jchatt-ultra-banner-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.jchatt-ultra-banner-sub {
+  font-size: 11px;
+  color: var(--jchatt-primary);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 3. Horizontal Stories Carousel */
+.jchatt-stories-section {
+  padding: 12px 0 8px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.jchatt-stories-section::-webkit-scrollbar {
+  display: none;
+}
+
+.jchatt-stories-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  width: max-content;
+}
+
+.jchatt-story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: transform 0.15s ease;
+}
+
+.jchatt-story-item:active {
+  transform: scale(0.93);
+}
+
+.jchatt-story-avatar-wrap {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 2.5px;
+}
+
+.jchatt-story-ring-emerald {
+  background: linear-gradient(135deg, #0d8267 0%, #77d8b9 50%, #4edea3 100%);
+  box-shadow: 0 0 12px rgba(119, 216, 185, 0.35);
+}
+
+.jchatt-story-ring-indigo {
+  background: linear-gradient(135deg, #b4c5ff 0%, #0053db 50%, #77d8b9 100%);
+}
+
+.jchatt-story-ring-mountain {
+  background: linear-gradient(135deg, #4edea3 0%, #77d8b9 60%, #32353d 100%);
+}
+
+.jchatt-story-ring-mystic {
+  background: linear-gradient(135deg, #77d8b9 0%, #0d8267 50%, #32353d 100%);
+}
+
+.jchatt-story-ring-slate {
+  background: #32353d;
+}
+
+.jchatt-story-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: var(--jchatt-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jchatt-story-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.jchatt-story-plus-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--jchatt-primary-container);
+  border: 2px solid var(--jchatt-surface);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.jchatt-story-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--jchatt-on-surface-variant);
+  max-width: 64px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jchatt-story-label.active {
+  color: var(--jchatt-on-surface);
+  font-weight: 600;
+}
+
+/* 4. Filter Chips / Tabs */
+.jchatt-filter-nav {
+  padding: 6px 16px 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jchatt-filter-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.jchatt-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(39, 42, 50, 0.6);
+  color: var(--jchatt-on-surface-variant);
+  border: 1px solid rgba(62, 73, 68, 0.25);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.jchatt-filter-chip:hover {
+  background: rgba(50, 53, 61, 0.8);
+  color: var(--jchatt-on-surface);
+}
+
+.jchatt-filter-chip.active {
+  background: var(--jchatt-primary-container);
+  color: var(--jchatt-on-primary-container);
+  border-color: rgba(119, 216, 185, 0.4);
+  box-shadow: 0 2px 10px rgba(13, 130, 103, 0.3);
+}
+
+.jchatt-count-badge {
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--jchatt-primary);
+  color: #00382b;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 5. Cryptographic Security Banner */
+.jchatt-ratchet-banner {
+  margin: 4px 16px 10px 16px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(11, 14, 21, 0.7);
+  border: 1px solid rgba(62, 73, 68, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jchatt-ratchet-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jchatt-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jchatt-primary);
+  box-shadow: 0 0 8px var(--jchatt-primary);
+  animation: pulseDotAnim 2s infinite ease-in-out;
+}
+
+@keyframes pulseDotAnim {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.6; }
+}
+
+.jchatt-ratchet-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--jchatt-on-surface-variant);
+}
+
+.jchatt-ratchet-key {
+  color: var(--jchatt-primary);
+  font-weight: 600;
+}
+
+.jchatt-ratchet-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--jchatt-primary);
+}
+
+/* 6. Active Chat List */
+.jchatt-chat-list {
+  flex: 1;
+  padding: 2px 10px 100px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jchatt-chat-item {
+  display: flex;
+  align-items: center;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.jchatt-chat-item:hover {
+  background: rgba(39, 42, 50, 0.45);
+}
+
+.jchatt-chat-item:active {
+  transform: scale(0.985);
+  background: rgba(50, 53, 61, 0.6);
+}
+
+.jchatt-chat-item.ultra-locked {
+  background: rgba(13, 130, 103, 0.08);
+  border: 1px dashed rgba(119, 216, 185, 0.35);
+  margin-bottom: 4px;
+}
+
+.jchatt-chat-item.ultra-locked:hover {
+  background: rgba(13, 130, 103, 0.18);
+}
+
+/* Avatar with Online Dot */
+.jchatt-avatar-container {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.jchatt-chat-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(62, 73, 68, 0.3);
+}
+
+.jchatt-avatar-icon-wrap {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--jchatt-surface-container-high);
+  border: 1px solid rgba(62, 73, 68, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jchatt-primary);
+  font-size: 20px;
+}
+
+.jchatt-online-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--jchatt-tertiary);
+  border: 2px solid var(--jchatt-surface);
+  box-shadow: 0 0 6px rgba(78, 222, 163, 0.7);
+}
+
+/* Chat Metadata */
+.jchatt-chat-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.jchatt-chat-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.jchatt-chat-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.jchatt-chat-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--jchatt-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.jchatt-verified-badge {
+  color: var(--jchatt-primary);
+  display: inline-flex;
+}
+
+.jchatt-tag-hash {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--jchatt-outline);
+}
+
+.jchatt-chat-time {
+  font-size: 12px;
+  color: var(--jchatt-outline);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.jchatt-chat-time.unread {
+  color: var(--jchatt-primary);
+  font-weight: 600;
+}
+
+.jchatt-chat-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jchatt-chat-snippet-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.jchatt-chat-snippet {
+  font-size: 13px;
+  color: var(--jchatt-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.jchatt-chat-snippet.unread {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.jchatt-chat-snippet-author {
+  color: var(--jchatt-outline);
+  font-weight: 500;
+}
+
+.jchatt-unread-pill {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--jchatt-primary-container);
+  color: var(--jchatt-on-primary-container);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(13, 130, 103, 0.4);
+}
+
+/* Floating Action Button (FAB) */
+.jchatt-fab-btn {
+  position: fixed;
+  bottom: 84px;
+  right: calc(50% - 215px + 16px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--jchatt-primary-container);
+  color: var(--jchatt-on-primary-container);
+  border: 1px solid rgba(119, 216, 185, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(13, 130, 103, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  z-index: 40;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.15s;
+}
+
+@media (max-width: 430px) {
+  .jchatt-fab-btn {
+    right: 18px;
+  }
+}
+
+.jchatt-fab-btn:hover {
+  background: #0ea280;
+  transform: scale(1.06) rotate(6deg);
+}
+
+.jchatt-fab-btn:active {
+  transform: scale(0.92);
+}
+
+/* 7. Frosted Bottom Navigation Bar */
+.jchatt-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  height: 72px;
+  padding: 8px 16px 14px 16px;
+  background: rgba(11, 14, 21, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(62, 73, 68, 0.25);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 50;
+}
+
+.jchatt-nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--jchatt-outline);
+  padding: 4px 12px;
+  border-radius: 12px;
+  transition: all 0.15s ease;
+  min-width: 60px;
+}
+
+.jchatt-nav-tab:hover {
+  color: var(--jchatt-on-surface);
+}
+
+.jchatt-nav-tab.active {
+  color: var(--jchatt-primary);
+}
+
+.jchatt-nav-icon-wrap {
+  position: relative;
+  width: 38px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  transition: background 0.15s ease;
+}
+
+.jchatt-nav-tab.active .jchatt-nav-icon-wrap {
+  background: rgba(13, 130, 103, 0.25);
+  color: var(--jchatt-primary);
+}
+
+.jchatt-nav-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* iOS Home Indicator Bar */
+.jchatt-home-indicator {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 128px;
+  height: 4px;
+  background: rgba(189, 201, 195, 0.35);
+  border-radius: 9999px;
+  pointer-events: none;
+}

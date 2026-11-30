@@ -1,0 +1,178 @@
+.sanctuary-master-wrapper {
+  min-height: 100vh;
+  width: 100vw;
+  background: radial-gradient(circle at 50% 10%, #0f172a 0%, #020617 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Floating Viewport Switcher Pill */
+.view-mode-pill-bar {
+  position: fixed;
+  top: 14px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.view-mode-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-mode-pill-btn:hover {
+  color: #ffffff;
+}
+
+.view-mode-pill-btn.pill-active {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+}
+
+/* Desktop Enclave Layout */
+.sanctuary-root-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  position: relative;
+}
+
+/* Mobile iPhone Mockup Frame (1:1 Reference Aesthetic) */
+.sanctuary-master-wrapper.mockup-view-active {
+  padding: 24px;
+}
+
+.iphone-mockup-frame {
+  position: relative;
+  width: 420px;
+  height: 870px;
+  max-height: 92vh;
+  border-radius: 54px;
+  background: #000000;
+  border: 4px solid #334155;
+  box-shadow:
+    0 0 0 4px #0f172a,
+    0 25px 60px -15px rgba(0, 0, 0, 0.9),
+    0 0 80px rgba(99, 102, 241, 0.25);
+  display: flex;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iphone-dynamic-island {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 32px;
+  background: #000000;
+  border-radius: 20px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.island-camera {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #111827;
+  border: 1px solid #1f2937;
+}
+
+.island-mic {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #052e16;
+  margin-left: 8px;
+}
+
+/* In Mockup View, Sidebar takes 100% width or is toggled */
+.mockup-view-active .sanctuary-sidebar {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-right: none;
+}
+
+/* Boot Screen */
+.sanctuary-boot-screen {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(circle at top, #1e1b4b 0%, #030712 100%);
+  color: #ffffff;
+}
+
+.boot-loader-core {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boot-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #6366f1;
+  animation: bootPulse 1.5s ease-out infinite;
+}
+
+@keyframes bootPulse {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.boot-logo-glyph {
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.boot-text {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}

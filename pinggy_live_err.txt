@@ -1,0 +1,2 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+Allocated port 5 for remote forward to localhost:5174

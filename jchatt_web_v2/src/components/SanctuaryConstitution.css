@@ -1,0 +1,237 @@
+.constitution-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-y: auto;
+  font-family: var(--font-main);
+  padding: 24px 20px 60px 20px;
+  box-sizing: border-box;
+}
+
+.constitution-topbar {
+  max-width: 1100px;
+  margin: 0 auto 30px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.back-link:hover {
+  color: var(--accent-primary);
+  transform: translateX(-3px);
+}
+
+.jjcoders-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--accent-primary);
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.constitution-content {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.constitution-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.manifesto-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid var(--accent-primary);
+  padding: 4px 14px;
+  border-radius: 30px;
+  margin-bottom: 16px;
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.constitution-title {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.constitution-motto {
+  font-size: 1.15rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+  font-style: italic;
+  margin-bottom: 18px;
+  letter-spacing: 0.2px;
+}
+
+.constitution-lead {
+  max-width: 720px;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.laws-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 50px;
+}
+
+.law-card {
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+
+.law-card:hover {
+  border-color: rgba(0, 229, 255, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+}
+
+.law-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.law-icon-wrap {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.law-icon.cyan { color: #00e5ff; }
+.law-icon.purple { color: #a855f7; }
+.law-icon.yellow { color: #f59e0b; }
+.law-icon.green { color: #10b981; }
+.law-icon.orange { color: #f97316; }
+.law-icon.blue { color: #3b82f6; }
+.law-icon.red { color: #ef4444; }
+
+.law-number {
+  font-family: var(--font-mono);
+  font-size: 1.8rem;
+  font-weight: 800;
+  opacity: 0.15;
+}
+
+.law-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.law-statement {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.law-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+}
+
+.law-details {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.constitution-footer {
+  border-radius: var(--radius-lg);
+  padding: 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: gap;
+  gap: 20px;
+}
+
+.footer-seal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-seal h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.footer-seal p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.footer-seal code {
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
+}
+
+.enter-sanctuary-btn {
+  background: var(--accent-primary);
+  color: #06080c;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  transition: var(--transition);
+}
+
+.enter-sanctuary-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
+  transform: scale(1.03);
+}
+
+@media (max-width: 600px) {
+  .constitution-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+  .footer-seal {
+    flex-direction: column;
+  }
+}

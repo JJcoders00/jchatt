@@ -1,110 +1,197 @@
 import React, { useState } from 'react';
-import { auth, googleProvider } from '../firebase';
-import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { ref, set } from 'firebase/database';
-import { rtdb } from '../firebase';
-import { initAudioContext } from '../utils/audio';
+import { Shield, Lock, Ghost, Key, Sparkles, ArrowRight, BookOpen, AlertCircle, CheckCircle } from 'lucide-react';
+import { sovereignAuth } from '../utils/sovereignAuth';
 import './Login.css';
 
-export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLogin, setIsLogin] = useState(true);
+/**
+ * JCHATT v2 SOVEREIGN AUTHENTICATION GATE
+ * JJ CODERS (jjcoders.com)
+ * Law 1 & Law 2: Zero Trust & Zero Phone Number Requirement
+ */
+export default function Login({ onLoginSuccess }) {
+  const [authMode, setAuthMode] = useState('sovereign'); // 'sovereign', 'burner'
+  const [username, setUsername] = useState('');
+  const [passphrase, setPassphrase] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [createdMnemonic, setCreatedMnemonic] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const handleEmailAuth = async (e) => {
+  const handleSovereignAuth = async (e) => {
     e.preventDefault();
-    initAudioContext();
+    if (!username.trim() || !passphrase.trim()) {
+      setErrorMessage('Please provide both a sovereign username and passphrase.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage('');
+
     try {
-      if (isLogin) {
-        await signInWithEmailAndPassword(auth, email, password);
+      const user = await sovereignAuth.authenticate(username, passphrase);
+      if (user.mnemonic) {
+        setCreatedMnemonic(user.mnemonic);
       } else {
-        const result = await createUserWithEmailAndPassword(auth, email, password);
-        const user = result.user;
-        const userRef = ref(rtdb, `users/${user.uid}`);
-        await set(userRef, {
-          displayName: email.split('@')[0],
-          email: user.email,
-          photoURL: '',
-          lastSeen: Date.now(),
-          online: true
-        });
+        onLoginSuccess && onLoginSuccess(user);
       }
-    } catch (error) {
-      console.error("Auth error:", error);
-      let msg = error.message;
-      if (error.code === 'auth/weak-password') msg = "Password must be at least 6 characters long.";
-      else if (error.code === 'auth/email-already-in-use') msg = "This email is already registered! Please sign in instead.";
-      else if (error.code === 'auth/invalid-email') msg = "Please enter a valid email address.";
-      else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') msg = "Incorrect email or password.";
-      
-      alert("Authentication Failed:\n\n" + msg);
+    } catch (err) {
+      setErrorMessage('Authentication error: ' + err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleGoogleLogin = async () => {
-    initAudioContext();
+  const handleCreateBurner = async () => {
+    setIsSubmitting(true);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
-      
-      // Save user to database
-      const userRef = ref(rtdb, `users/${user.uid}`);
-      set(userRef, {
-        displayName: user.displayName,
-        email: user.email,
-        photoURL: user.photoURL,
-        lastSeen: Date.now(),
-        online: true
-      });
-      
-    } catch (error) {
-      console.error("Login failed:", error);
+      const burner = await sovereignAuth.createBurnerIdentity();
+      onLoginSuccess && onLoginSuccess(burner);
+    } catch (err) {
+      setErrorMessage('Burner creation failed: ' + err.message);
+    } finally {
+      setIsSubmitting(false);
     }
+  };
+
+  const handleProceedAfterMnemonic = () => {
+    const user = sovereignAuth.getIdentity();
+    onLoginSuccess && onLoginSuccess(user);
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card glass-panel">
-        <div className="login-icon">J</div>
-        <h2>Welcome to Jchatt</h2>
-        <p>The premium real-time messenger.</p>
-        
-        <form onSubmit={handleEmailAuth} className="email-login-form">
-          <input 
-            type="email" 
-            placeholder="Email" 
-            value={email} 
-            onChange={(e) => setEmail(e.target.value)} 
-            required 
-            className="form-input mb-3"
-          />
-          <input 
-            type="password" 
-            placeholder="Password" 
-            value={password} 
-            onChange={(e) => setPassword(e.target.value)} 
-            required 
-            className="form-input mb-3"
-          />
-          <button type="submit" className="primary-btn" style={{width: '100%', marginBottom: '12px'}}>
-            {isLogin ? 'Sign In' : 'Sign Up'}
-          </button>
-        </form>
+    <div className="sovereign-login-wrapper">
+      <div className="login-backdrop-glow"></div>
 
-        <div className="toggle-auth" style={{marginBottom: '20px', fontSize: '0.9rem'}}>
-          <span style={{color: 'var(--text-secondary)'}}>
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
-          </span>
-          <button onClick={() => setIsLogin(!isLogin)} style={{color: 'var(--accent-primary)', fontWeight: 'bold'}}>
-            {isLogin ? 'Register' : 'Login'}
-          </button>
+      <div className="login-card-container">
+        {/* Brand Header */}
+        <div className="login-brand-header">
+          <div className="login-logo-shield">
+            <Shield size={32} color="#00e5ff" />
+          </div>
+          <h1 className="login-brand-title">JCHATT <span className="v2-tag">v2</span></h1>
+          <p className="login-brand-sub">The Sovereign Digital Sanctuary by JJ Coders</p>
+          <div className="jjcoders-domain-chip">jjcoders.com</div>
         </div>
 
-        <div className="divider" style={{borderTop: '1px solid var(--border-color)', margin: '10px 0', width: '100%'}}></div>
+        {/* If Mnemonic phrase was just generated, show backup screen */}
+        {createdMnemonic ? (
+          <div className="mnemonic-display-card glass-panel">
+            <div className="mnemonic-badge">
+              <Key size={16} color="#00e5ff" />
+              <span>Cryptographic Recovery Seed</span>
+            </div>
+            <h3>Your 12-Word Master Key</h3>
+            <p className="mnemonic-desc">
+              Write down these 12 words in safe storage. Because we store zero plaintext on servers,
+              these words are the only way to recover your sovereign identity.
+            </p>
 
-        <button className="google-btn" onClick={handleGoogleLogin} style={{marginTop: '10px'}}>
-          Sign in with Google (Web Only)
-        </button>
+            <div className="mnemonic-words-grid">
+              {createdMnemonic.split(' ').map((word, i) => (
+                <div key={i} className="mnemonic-word-chip">
+                  <span className="word-index">{i + 1}.</span>
+                  <span className="word-text">{word}</span>
+                </div>
+              ))}
+            </div>
+
+            <button className="primary-sanctuary-btn" onClick={handleProceedAfterMnemonic}>
+              <span>I Have Secured My 12 Words</span>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        ) : (
+          <div className="login-auth-card glass-panel">
+            {/* Mode Switcher */}
+            <div className="auth-mode-tabs">
+              <button
+                className={`mode-tab ${authMode === 'sovereign' ? 'active' : ''}`}
+                onClick={() => setAuthMode('sovereign')}
+              >
+                <Lock size={14} />
+                <span>Sovereign Identity</span>
+              </button>
+              <button
+                className={`mode-tab ${authMode === 'burner' ? 'active' : ''}`}
+                onClick={() => setAuthMode('burner')}
+              >
+                <Ghost size={14} />
+                <span>24h Burner Mode</span>
+              </button>
+            </div>
+
+            {errorMessage && (
+              <div className="login-error-banner">
+                <AlertCircle size={15} />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {authMode === 'sovereign' ? (
+              <form onSubmit={handleSovereignAuth} className="sovereign-form">
+                <div className="form-field">
+                  <label>Sovereign Username</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. cyber_vanguard"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    required
+                    className="sanctuary-input"
+                  />
+                  <span className="field-hint">No phone number. No email required.</span>
+                </div>
+
+                <div className="form-field">
+                  <label>Master Secret Passphrase</label>
+                  <input
+                    type="password"
+                    placeholder="••••••••••••••••"
+                    value={passphrase}
+                    onChange={(e) => setPassphrase(e.target.value)}
+                    required
+                    className="sanctuary-input"
+                  />
+                  <span className="field-hint">Derives your local 256-bit AES-GCM vault key.</span>
+                </div>
+
+                <button
+                  type="submit"
+                  className="primary-sanctuary-btn"
+                  disabled={isSubmitting}
+                >
+                  <Shield size={18} />
+                  <span>{isSubmitting ? 'Generating Keys...' : 'Enter Sanctuary'}</span>
+                </button>
+              </form>
+            ) : (
+              <div className="burner-mode-content">
+                <div className="burner-icon-box">
+                  <Ghost size={40} color="#a855f7" />
+                </div>
+                <h3>Instant Disposable Identity</h3>
+                <p>
+                  Generates an ephemeral cryptographic persona that automatically self-destructs
+                  in 24 hours. Zero trace, zero logs, instant anonymity.
+                </p>
+                <button
+                  className="burner-sanctuary-btn"
+                  onClick={handleCreateBurner}
+                  disabled={isSubmitting}
+                >
+                  <Sparkles size={18} />
+                  <span>Launch 24-Hour Ghost Profile</span>
+                </button>
+              </div>
+            )}
+
+            <div className="login-footer-links">
+              <a href="/constitution" className="constitution-link">
+                <BookOpen size={13} />
+                <span>Read The 7 Inviolable Laws</span>
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

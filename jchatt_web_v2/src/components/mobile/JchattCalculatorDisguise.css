@@ -1,0 +1,179 @@
+/* ==========================================================================
+   JCHATT v2 — IOS CALCULATOR DISGUISE ('MIDNIGHT CIPHER' PRIVACY CAMOUFLAGE)
+   100% authentic, pixel-perfect iOS Calculator with tactile haptics,
+   adaptive digits display, and secret unlock sequence: '1234='
+   ========================================================================== */
+
+.jchatt-calc-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background-color: #000000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jchatt-calc-phone-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #000000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 16px 36px 16px;
+  box-sizing: border-box;
+}
+
+/* iOS Status Bar */
+.jchatt-calc-status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 28px 6px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  z-index: 20;
+}
+
+/* Calculator Running Sequence Hint / Secret Indicator */
+.jchatt-calc-unlock-alert {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(13, 130, 103, 0.25);
+  border: 1px solid rgba(119, 216, 185, 0.4);
+  color: #77d8b9;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: calcAlertAnim 0.3s ease-out;
+  z-index: 30;
+}
+
+@keyframes calcAlertAnim {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Display Screen */
+.jchatt-calc-display {
+  width: 100%;
+  padding: 0 14px 20px 14px;
+  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.jchatt-calc-display-digits {
+  font-weight: 300;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: font-size 0.1s ease;
+  line-height: 1;
+}
+
+/* Keypad Grid (4 columns, 5 rows) */
+.jchatt-calc-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.jchatt-calc-btn {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: none;
+  font-size: 32px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+  outline: none;
+}
+
+.jchatt-calc-btn:active {
+  filter: brightness(1.3);
+  transform: scale(0.96);
+}
+
+/* Light Gray Top Row (AC, +/-, %) */
+.jchatt-calc-btn.fn-btn {
+  background-color: #a5a5a5;
+  color: #000000;
+  font-weight: 500;
+}
+
+.jchatt-calc-btn.fn-btn:active {
+  background-color: #d9d9d9;
+}
+
+/* Orange Operator Column (÷, ×, -, +, =) */
+.jchatt-calc-btn.op-btn {
+  background-color: #ff9f0a;
+  color: #ffffff;
+  font-size: 34px;
+}
+
+.jchatt-calc-btn.op-btn:active {
+  background-color: #fcc168;
+}
+
+.jchatt-calc-btn.op-btn.active {
+  background-color: #ffffff;
+  color: #ff9f0a;
+}
+
+/* Dark Gray Number Pad (0-9, .) */
+.jchatt-calc-btn.num-btn {
+  background-color: #333333;
+  color: #ffffff;
+}
+
+.jchatt-calc-btn.num-btn:active {
+  background-color: #555555;
+}
+
+/* Zero button stretches across 2 columns */
+.jchatt-calc-btn.zero-btn {
+  grid-column: span 2;
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 44px;
+  justify-content: flex-start;
+  padding-left: 28px;
+}
+
+/* iOS Home Indicator Bar */
+.jchatt-calc-home-bar {
+  width: 130px;
+  height: 4.5px;
+  background-color: #ffffff;
+  opacity: 0.4;
+  border-radius: 9999px;
+  align-self: center;
+  margin-top: 16px;
+}

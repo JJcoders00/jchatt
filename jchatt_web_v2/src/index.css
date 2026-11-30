@@ -1,77 +1,219 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+/* ==========================================================================
+   JCHATT v2 — THE LEGENDARY DESIGN SYSTEM TOKENS & PALETTES
+   Part Two: Three Sovereign Brand Palettes (Signature, Midnight, Daylight)
+   ========================================================================== */
 
 :root {
-  --bg-primary: #000000; /* Pitch Black */
-  --bg-secondary: #0A0A0A; /* Dark Grey for Sidebar/Panels */
-  --bg-panel: #0A0A0A;
-  --bg-glass: rgba(28, 28, 30, 0.85);
-  
-  --text-primary: #FFFFFF; /* White Text */
-  --text-secondary: #8E8E93; /* Muted Text */
-  
-  --accent-primary: #0066FF; /* Vibrant Blue Accent */
-  --accent-hover: #005CE6;
-  --accent-glow: rgba(0, 102, 255, 0.4);
-  
-  --danger: #FF3B30;
-  --success: #34C759;
-  --warning: #FF9500;
-  
-  --border-color: rgba(255, 255, 255, 0.05);
-  
-  --glass-blur: blur(10px);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.03);
-  --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-  
-  --radius-lg: 24px;
-  --radius-md: 16px;
+  --font-sans: 'Sora', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-xs: 4px;
   --radius-sm: 8px;
-  
-  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-bubble: 20px;
+  --radius-sheet: 24px;
+  --radius-hero: 32px;
+  --radius-full: 9999px;
+  --online-green: #10B981;
 }
 
+/* PALETTE 1: SIGNATURE PALETTE (Default • Sage Teal & Warm Cream • Reference 1) */
+[data-palette="signature"], :root {
+  --palette-primary: #7FB5A8;         /* Soft sage teal */
+  --palette-primary-hover: #6ea497;
+  --palette-bg: #F5F0E8;              /* Warm cream background */
+  --palette-bg-app: #F5F0E8;
+  --palette-bg-sidebar: #FAF7F2;      /* Gentle cream sidebar */
+  --palette-bg-card: #FFFFFF;
+  --palette-bg-chat-header: #FAF7F2;
+  --palette-bg-chat-body: #F5F0E8;
+  --palette-text-main: #1A3B35;       /* Deep forest */
+  --palette-text-secondary: #5C7A74;
+  --palette-text-muted: #8EAAA4;
+  --palette-accent: #FF8A75;          /* Coral accent */
+  --palette-highlight: #FFD87A;       /* Sunlight yellow */
+  
+  --palette-bubble-sent: linear-gradient(135deg, #7FB5A8 0%, #689E91 100%);
+  --palette-bubble-sent-text: #FFFFFF;
+  --palette-bubble-received: #FFFFFF;
+  --palette-bubble-received-text: #1A3B35;
+  
+  --palette-header-grad: linear-gradient(135deg, #7FB5A8 0%, #5E9487 100%);
+  --palette-border: rgba(26, 59, 53, 0.08);
+  --palette-border-focus: rgba(127, 181, 168, 0.4);
+  --palette-hover: rgba(127, 181, 168, 0.12);
+  --palette-active: rgba(127, 181, 168, 0.22);
+  --palette-shadow: 0 4px 20px -2px rgba(26, 59, 53, 0.06);
+  --palette-shadow-float: 0 12px 30px -5px rgba(127, 181, 168, 0.35);
+  
+  --aura-color-1: #7FB5A8;
+  --aura-color-2: #FF8A75;
+  --aura-color-3: #FFD87A;
+}
+
+/* PALETTE 2: MIDNIGHT PALETTE (Deep Indigo & Electric Violet • Reference 2) */
+[data-palette="midnight"] {
+  --palette-primary: #8B5CF6;         /* Electric violet */
+  --palette-primary-hover: #7C3AED;
+  --palette-bg: #0F0E1A;              /* Deep indigo background */
+  --palette-bg-app: #0F0E1A;
+  --palette-bg-sidebar: #131222;
+  --palette-bg-card: #181729;
+  --palette-bg-chat-header: #131222;
+  --palette-bg-chat-body: #0F0E1A;
+  --palette-text-main: #F8F7FC;       /* Ghost white */
+  --palette-text-secondary: #9E9BB5;
+  --palette-text-muted: #6B6882;
+  --palette-accent: #C4B5FD;          /* Soft lavender */
+  --palette-highlight: #6EE7B7;       /* Neon mint */
+  
+  --palette-bubble-sent: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+  --palette-bubble-sent-text: #FFFFFF;
+  --palette-bubble-received: #1F1D33;
+  --palette-bubble-received-text: #F8F7FC;
+  
+  --palette-header-grad: linear-gradient(135deg, #181729 0%, #2A2649 100%);
+  --palette-border: rgba(196, 181, 253, 0.12);
+  --palette-border-focus: rgba(139, 92, 246, 0.4);
+  --palette-hover: rgba(139, 92, 246, 0.16);
+  --palette-active: rgba(139, 92, 246, 0.28);
+  --palette-shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.6);
+  --palette-shadow-float: 0 12px 35px -5px rgba(139, 92, 246, 0.45);
+  
+  --aura-color-1: #8B5CF6;
+  --aura-color-2: #C4B5FD;
+  --aura-color-3: #6EE7B7;
+}
+
+/* PALETTE 3: DAYLIGHT PALETTE (Pure White & Royal Blue • Reference 3) */
+[data-palette="daylight"] {
+  --palette-primary: #2563EB;         /* Royal blue */
+  --palette-primary-hover: #1D4ED8;
+  --palette-bg: #FFFFFF;              /* Pure white */
+  --palette-bg-app: #F8FAFC;
+  --palette-bg-sidebar: #FFFFFF;
+  --palette-bg-card: #FFFFFF;
+  --palette-bg-chat-header: #FFFFFF;
+  --palette-bg-chat-body: #F1F5F9;
+  --palette-text-main: #1F2937;       /* Charcoal */
+  --palette-text-secondary: #64748B;
+  --palette-text-muted: #94A3B8;
+  --palette-accent: #7DD3FC;          /* Sky blue */
+  --palette-highlight: #FACC15;       /* Sunshine yellow */
+  
+  --palette-bubble-sent: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  --palette-bubble-sent-text: #FFFFFF;
+  --palette-bubble-received: #FFFFFF;
+  --palette-bubble-received-text: #1F2937;
+  
+  --palette-header-grad: linear-gradient(135deg, #1D4ED8 0%, #2563EB 60%, #3B82F6 100%);
+  --palette-border: rgba(31, 41, 55, 0.08);
+  --palette-border-focus: rgba(37, 99, 235, 0.35);
+  --palette-hover: rgba(37, 99, 235, 0.08);
+  --palette-active: rgba(37, 99, 235, 0.16);
+  --palette-shadow: 0 4px 20px -2px rgba(37, 99, 235, 0.08);
+  --palette-shadow-float: 0 12px 30px -5px rgba(37, 99, 235, 0.3);
+  
+  --aura-color-1: #2563EB;
+  --aura-color-2: #7DD3FC;
+  --aura-color-3: #FACC15;
+}
+
+/* ==========================================================================
+   RESET & CORE BASE
+   ========================================================================== */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-body {
-  margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  height: 100vh;
-  width: 100vw;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--palette-bg);
+  color: var(--palette-text-main);
+  transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-/* Glassmorphism Utilities */
-.glass-panel {
-  background: var(--bg-panel);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
-.glass-button {
-  background: var(--bg-glass);
-  border: var(--glass-border);
-  backdrop-filter: blur(8px);
-  color: var(--text-primary);
-  transition: var(--transition);
+input, textarea {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  background: transparent;
 }
 
-.glass-button:hover {
-  background: rgba(255, 255, 255, 0.1);
+/* ==========================================================================
+   SIGNATURE DESIGN TOUCHES & ANIMATIONS (Part Nine)
+   ========================================================================== */
+
+/* 1. Quantum Pulse Logo Animation */
+@keyframes quantumPulse {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0px var(--palette-primary)); }
+  50% { transform: scale(1.05); filter: drop-shadow(0 0 16px var(--palette-primary)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0px var(--palette-primary)); }
 }
 
-/* Scrollbar */
+.quantum-pulse {
+  animation: quantumPulse 2.4s ease-in-out infinite;
+}
+
+/* 2. Mood Aura Ring Gentle Pulse */
+@keyframes moodAuraGlow {
+  0% { box-shadow: 0 0 0 0px rgba(127, 181, 168, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(127, 181, 168, 0.2); }
+  100% { box-shadow: 0 0 0 0px rgba(127, 181, 168, 0.5); }
+}
+
+.avatar-mood-aura {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--aura-color-1, #7FB5A8), var(--aura-color-2, #FF8A75));
+  animation: moodAuraGlow 3s ease-in-out infinite;
+}
+
+/* 3. Streak Flame Animation */
+@keyframes flameFlicker {
+  0% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.15) rotate(3deg); }
+  100% { transform: scale(1) rotate(-2deg); }
+}
+
+.streak-flame-icon {
+  display: inline-block;
+  animation: flameFlicker 1.8s ease-in-out infinite;
+}
+
+/* 4. Heart Burst Reaction Effect */
+@keyframes heartBurstAnim {
+  0% { transform: scale(0.2); opacity: 0; }
+  40% { transform: scale(1.4); opacity: 1; }
+  70% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.heart-burst-pop {
+  animation: heartBurstAnim 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -80,56 +222,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: var(--radius-sm);
+  background: rgba(127, 181, 168, 0.3);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-button {
-  cursor: pointer;
-  font-family: inherit;
-  border: none;
-  background: none;
-  color: inherit;
-}
-
-input, textarea {
-  font-family: inherit;
-  outline: none;
-}
-
-/* Mobile Layout Handling */
-@media (max-width: 768px) {
-  .app-container.chat-active .sidebar {
-    display: none !important;
-  }
-  .app-container.sidebar-active .chat-window {
-    display: none !important;
-  }
-  .sidebar {
-    width: 100% !important;
-    border-right: none !important;
-  }
-}
-
-.mobile-back-btn {
-  display: none;
-  margin-right: 12px;
-}
-@media (max-width: 768px) {
-  .mobile-back-btn {
-    display: flex;
-  }
+  background: rgba(127, 181, 168, 0.6);
 }

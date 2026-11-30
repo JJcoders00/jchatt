@@ -2,7 +2,64 @@
   'use strict';
 
   var ctx = null;
+  var userActivated = false;
+
+  function markActivated() {
+    userActivated = true;
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(function () {});
+    }
+  }
+  try {
+    if (global.addEventListener) {
+      global.addEventListener('pointerdown', markActivated, { passive: true, once: true });
+      global.addEventListener('keydown', markActivated, { passive: true, once: true });
+    }
+  } catch (e) {}
+
+  function soundEnabled() {
+    return !(global.LV && global.LV.settings && global.LV.settings.soundEffects === false);
+  }
+
+  function hapticEnabled() {
+    return !(global.LV && global.LV.settings && global.LV.settings.vibration === false);
+  }
+
+  // Native Capacitor Haptics + Web Vibration fallback
+  function haptic(kind) {
+    if (!hapticEnabled()) return;
+    try {
+      var Cap = global.Capacitor;
+      var Plugins = (Cap && Cap.Plugins) || global.Plugins;
+      var H = Plugins && (Plugins.Haptics || (Cap && Cap.Plugins && Cap.Plugins.Haptics));
+      if (H) {
+        if (kind === 'selection' && H.selectionChanged) {
+          H.selectionChanged().catch(function () {});
+          return;
+        }
+        if ((kind === 'success' || kind === 'warning' || kind === 'error') && H.notification) {
+          H.notification({ type: kind.toUpperCase() }).catch(function () {});
+          return;
+        }
+        if (H.impact) {
+          var style = kind === 'heavy' ? 'HEAVY' : (kind === 'medium' ? 'MEDIUM' : 'LIGHT');
+          H.impact({ style: style }).catch(function () {});
+          return;
+        }
+      }
+      var active = !global.navigator || !global.navigator.userActivation || global.navigator.userActivation.hasBeenActive || userActivated;
+      if (active && global.navigator && global.navigator.vibrate) {
+        var pat = kind === 'success' ? [12, 36, 18]
+          : (kind === 'error' ? [22, 40, 22]
+          : (kind === 'heavy' ? 24 : (kind === 'medium' ? 14 : 7)));
+        global.navigator.vibrate(pat);
+      }
+    } catch (e) {}
+  }
+
   function getCtx() {
+    var active = userActivated || (global.navigator && global.navigator.userActivation && global.navigator.userActivation.hasBeenActive);
+    if (!active) return null;
     if (!ctx) {
       var AudioContext = global.AudioContext || global.webkitAudioContext;
       if (AudioContext) ctx = new AudioContext();
@@ -11,6 +68,33 @@
       ctx.resume().catch(function () {});
     }
     return ctx;
+  }
+
+  function tone(c, opts) {
+    try {
+      var osc = c.createOscillator();
+      var gain = c.createGain();
+      var start = (c.currentTime || 0) + (opts.delay || 0);
+      var dur = opts.dur || 0.1;
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(opts.f0, start);
+      if (opts.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, opts.f1), start + dur * 0.85);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(opts.peak || 0.12, start + Math.min(0.014, dur * 0.2));
+      gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+      if (opts.cutoff) {
+        var flt = c.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(opts.cutoff, start);
+        osc.connect(flt);
+        flt.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+      gain.connect(c.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+    } catch (e) {}
   }
 
   var activeLoops = [];
@@ -149,46 +233,26 @@
     });
   }
 
-  // Message Sent: Crisp light bubble pop
+  // Message Sent: Crisp aerodynamic upward bubble pop + subtle air overtone
   function playMsgSent() {
+    haptic('light');
+    if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    var now = c.currentTime;
-    try {
-      var osc = c.createOscillator();
-      var gain = c.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(587.33, now); // D5
-      osc.frequency.exponentialRampToValueAtTime(920, now + 0.07);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(gain);
-      gain.connect(c.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
-    } catch (e) {}
+    tone(c, { type: 'triangle', f0: 540, f1: 960, dur: 0.075, peak: 0.11, cutoff: 2600 });
+    tone(c, { type: 'sine', f0: 1080, f1: 1440, dur: 0.055, peak: 0.035, delay: 0.01 });
   }
 
-  // Message Received: Gentle notification chime
+  // Message Received: Warm dual-harmonic marimba chime
   function playMsgReceived() {
+    haptic('selection');
+    if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    var now = c.currentTime;
-    [{ f: 783.99, t: 0, d: 0.08 }, { f: 1046.50, t: 0.08, d: 0.18 }].forEach(function (n) {
-      try {
-        var osc = c.createOscillator();
-        var gain = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(n.f, now + n.t);
-        gain.gain.setValueAtTime(0, now + n.t);
-        gain.gain.linearRampToValueAtTime(0.2, now + n.t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start(now + n.t);
-        osc.stop(now + n.t + n.d + 0.05);
-      } catch (e) {}
-    });
+    tone(c, { type: 'sine', f0: 783.99, dur: 0.1, peak: 0.14 });
+    tone(c, { type: 'sine', f0: 1567.98, dur: 0.06, peak: 0.03 });
+    tone(c, { type: 'sine', f0: 1046.50, dur: 0.19, peak: 0.16, delay: 0.075 });
+    tone(c, { type: 'sine', f0: 2093.0, dur: 0.09, peak: 0.025, delay: 0.075 });
   }
 
   function ensureNotificationChannel() {
@@ -314,56 +378,65 @@
     } catch (e) {}
   }
 
-  // Subtle tactile tap chime for onboarding choices & seed verification
-  function playTap() {
-    if (global.LV && global.LV.settings && global.LV.settings.soundEffects === false) return;
+  // Feather-light wood/glass detent tap for controls, chips & onboarding cards
+  function playTap(kind) {
+    haptic(kind || 'light');
+    if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    var now = c.currentTime;
-    try {
-      var osc = c.createOscillator();
-      var gain = c.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(680, now + 0.045);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-      osc.connect(gain);
-      gain.connect(c.destination);
-      osc.start(now);
-      osc.stop(now + 0.06);
-    } catch (e) {}
+    tone(c, { type: 'sine', f0: 660, f1: 420, dur: 0.028, peak: 0.055, cutoff: 1800 });
   }
 
-  // Celebratory milestone chime on completing onboarding / vault unlock
-  function playSuccess() {
-    if (global.LV && global.LV.settings && global.LV.settings.soundEffects === false) return;
+  // Tactile switch toggle detent (Apple / Telegram switch feedback)
+  function playSwitch(isOn) {
+    haptic('selection');
+    if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    var now = c.currentTime;
+    tone(c, { type: 'triangle', f0: isOn ? 560 : 480, f1: isOn ? 780 : 340, dur: 0.036, peak: 0.065, cutoff: 2000 });
+  }
+
+  // Warm muted double-thud for wrong seed quiz word or invalid PIN
+  function playError() {
+    haptic('error');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    tone(c, { type: 'triangle', f0: 210, f1: 160, dur: 0.085, peak: 0.13, cutoff: 750 });
+    tone(c, { type: 'triangle', f0: 175, f1: 135, dur: 0.11, peak: 0.11, cutoff: 650, delay: 0.08 });
+  }
+
+  // Playful chirpy mascot purr when tapping the bear
+  function playMascotPurr() {
+    haptic('medium');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    tone(c, { type: 'sine', f0: 587.33, f1: 783.99, dur: 0.085, peak: 0.12 });
+    tone(c, { type: 'sine', f0: 880.0, f1: 1046.5, dur: 0.11, peak: 0.13, delay: 0.07 });
+    tone(c, { type: 'sine', f0: 1567.98, dur: 0.09, peak: 0.035, delay: 0.09 });
+  }
+
+  // Celebratory Duolingo-inspired layered fanfare + shimmer
+  function playSuccess() {
+    haptic('success');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
     [
-      { f: 523.25, t: 0.0, d: 0.12 },
-      { f: 659.25, t: 0.09, d: 0.12 },
-      { f: 783.99, t: 0.18, d: 0.14 },
-      { f: 1046.50, t: 0.28, d: 0.34 }
+      { f: 523.25, t: 0.00, d: 0.14, p: 0.11 },
+      { f: 659.25, t: 0.075, d: 0.14, p: 0.11 },
+      { f: 783.99, t: 0.15, d: 0.16, p: 0.12 },
+      { f: 987.77, t: 0.22, d: 0.22, p: 0.09 },
+      { f: 1046.50, t: 0.24, d: 0.36, p: 0.14 },
+      { f: 1567.98, t: 0.26, d: 0.28, p: 0.04 }
     ].forEach(function (n) {
-      try {
-        var osc = c.createOscillator();
-        var gain = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(n.f, now + n.t);
-        gain.gain.setValueAtTime(0, now + n.t);
-        gain.gain.linearRampToValueAtTime(0.14, now + n.t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start(now + n.t);
-        osc.stop(now + n.t + n.d + 0.04);
-      } catch (e) {}
+      tone(c, { type: 'sine', f0: n.f, dur: n.d, peak: n.p, delay: n.t });
     });
   }
 
   global.JCSOUND = {
+    haptic: haptic,
     playIncomingCall: playIncomingCall,
     playRingback: playRingback,
     playCallConnected: playCallConnected,
@@ -371,6 +444,9 @@
     playMsgSent: playMsgSent,
     playMsgReceived: playMsgReceived,
     playTap: playTap,
+    playSwitch: playSwitch,
+    playError: playError,
+    playMascotPurr: playMascotPurr,
     playSuccess: playSuccess,
     sendNotification: sendNotification,
     ensureNotificationChannel: ensureNotificationChannel,
