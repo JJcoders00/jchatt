@@ -231,6 +231,38 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   80% { opacity: 1; transform: translate3d(-4px, 0, 0); animation-timing-function: ease-out; }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
+/* Exact Duolingo APK res/animator/shake.xml (0->15->-12->9->-6->0 over 425ms) */
+@keyframes duoShake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(15px); }
+  40% { transform: translateX(-12px); }
+  60% { transform: translateX(9px); }
+  80% { transform: translateX(-6px); }
+  100% { transform: translateX(0); }
+}
+.shake-err { animation: duoShake 425ms linear both; }
+
+/* Duolingo APK RowShineView diagonal sweep sheen */
+.row-shine, .duo-card.on, .seed-quiz-pill.ok {
+  position: relative;
+  overflow: hidden;
+}
+.row-shine::after, .duo-card.on::after, .seed-quiz-pill.ok::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -60%;
+  width: 44%;
+  height: 160%;
+  background: linear-gradient(105deg, transparent 10%, rgba(255, 255, 255, 0.42) 50%, transparent 90%);
+  transform: skewX(-18deg);
+  animation: duoRowShine 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+@keyframes duoRowShine {
+  0% { left: -60%; opacity: 0.9; }
+  100% { left: 135%; opacity: 0; }
+}
 .btn.ink { background: var(--ink); color: #fff; box-shadow: 0 4px 0 #040e14; }
 .btn.ink:active { transform: translateY(2px); box-shadow: 0 2px 0 #040e14; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--mute); }
@@ -686,19 +718,44 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   box-shadow: 0 4px 0 #09131a;
 }
 
-/* Warm Tactile Onboarding System */
+/* Warm Tactile Onboarding System (Authentic APK Juicy Tokens) */
 .ob-duo {
   position: absolute;
   inset: 0;
   background: #ffffff;
-  color: #10222b;
+  color: #4b4b4b;
   display: flex;
   flex-direction: column;
-  padding: max(14px, env(safe-area-inset-top, 14px)) 20px max(20px, env(safe-area-inset-bottom, 20px));
+  padding: max(14px, env(safe-area-inset-top, 14px)) 20px max(22px, env(safe-area-inset-bottom, 22px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-.ui-dark .ob-duo { background: #0f1c25; color: #e9f1f4; }
+.ui-dark .ob-duo { background: #131f24; color: #f1f7fb; }
+.ob-duo .btn:not(.outline):not(.ghost):not(.red) {
+  background: #58cc02;
+  color: #ffffff;
+  box-shadow: 0 4px 0 #58a700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.ob-duo .btn.outline {
+  background: #ffffff;
+  color: #1cb0f6;
+  border: 2px solid #e5e5e5;
+  box-shadow: 0 4px 0 #e5e5e5;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.ui-dark .ob-duo .btn.outline {
+  background: #131f24;
+  color: #49c0f8;
+  border-color: #37464f;
+  box-shadow: 0 4px 0 #09131a;
+}
 
 .duo-top {
   display: flex;
@@ -721,17 +778,17 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
 .ui-dark .duo-back:hover { background: #1b2c37; color: #fff; }
 .duo-prog {
   flex: 1;
-  height: 12px;
+  height: 14px;
   border-radius: 999px;
-  background: #e6eced;
+  background: #e5e5e5;
   overflow: hidden;
   position: relative;
 }
-.ui-dark .duo-prog { background: #20333e; }
+.ui-dark .duo-prog { background: #37464f; }
 .duo-prog-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--lime);
+  background: #58cc02;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
   position: relative;
   transition: width .42s cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -751,9 +808,9 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 4px 0 18px;
+  margin: clamp(16px, 3.8vh, 38px) 0 22px;
   flex: none;
-  min-height: 92px;
+  min-height: 98px;
 }
 .duo-bear {
   flex: none;
@@ -808,38 +865,39 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 13px 14px;
+  padding: 14px 15px;
   border-radius: 16px;
-  background: #fff;
-  border: 2px solid #dfe6e8;
-  box-shadow: 0 3px 0 #dfe6e8;
-  color: #10222b;
+  background: #ffffff;
+  border: 2px solid #e5e5e5;
+  box-shadow: 0 3px 0 #e5e5e5;
+  color: #4b4b4b;
   text-align: left;
   transition: transform .1s var(--ease-spring), border-color .15s, background .15s, box-shadow .15s;
 }
-.duo-card:hover { border-color: #b7c8cd; }
-.duo-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #dfe6e8; }
+.duo-card:hover { border-color: #cecece; }
+.duo-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e5e5e5; }
 .duo-card.on {
-  background: #f2fbe8;
-  border-color: #6cc21d;
-  box-shadow: 0 3px 0 #4f9a12;
+  background: #ddf4ff;
+  border-color: #84d8ff;
+  box-shadow: 0 3px 0 #1cb0f6;
+  color: #1899d6;
 }
 .ui-dark .duo-card {
-  background: #14242e;
-  border-color: #223641;
+  background: #131f24;
+  border-color: #37464f;
   box-shadow: 0 3px 0 #09131a;
-  color: #e9f1f4;
+  color: #f1f7fb;
 }
 .ui-dark .duo-card.on {
-  background: #183121;
-  border-color: #6cc21d;
-  box-shadow: 0 3px 0 #3a750a;
+  background: #202f36;
+  border-color: #49c0f8;
+  box-shadow: 0 3px 0 #1899d6;
 }
 .duo-ck {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 2px solid #cfd9dc;
+  border: 2px solid #e5e5e5;
   display: grid;
   place-items: center;
   margin-left: auto;
@@ -847,8 +905,8 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   color: transparent;
 }
 .duo-card.on .duo-ck {
-  background: #6cc21d;
-  border-color: #6cc21d;
+  background: #1cb0f6;
+  border-color: #1cb0f6;
   color: #fff;
 }
 
@@ -948,7 +1006,12 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
   box-shadow: 0 2px 0 #4f9a12;
   color: #244708;
 }
-.seed-quiz-pill.err { border-color: var(--orange); color: var(--orange); }
+.seed-quiz-pill.err {
+  border-color: #ff4b4b;
+  color: #ff4b4b;
+  background: #ffdfe0;
+  animation: duoShake 425ms linear both;
+}
 .ui-dark .seed-quiz-pill { background: #1b2c37; border-color: #2a404d; box-shadow: 0 2px 0 #091218; color: #e9f1f4; }
 .ui-dark .seed-quiz-pill.ok { background: #1c3a22; border-color: #6cc21d; color: #9be06b; }
 

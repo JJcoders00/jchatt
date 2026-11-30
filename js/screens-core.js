@@ -710,7 +710,7 @@
         + '<div class="seed-grid">'
         + words.map(function (w, i) { return '<div class="seed-word"><em>' + (i + 1) + '.</em>' + E(w) + '</div>'; }).join('')
         + '</div>'
-        + '<div class="seed-quiz-box">'
+        + '<div class="seed-quiz-box' + (doneCount === 2 ? ' row-shine' : '') + '">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700">'
         + '<span>' + (doneCount === 2 ? 'Quick check passed' : 'Quick check: tap word #' + (qz.targets[0] + 1) + ' &amp; #' + (qz.targets[1] + 1)) + '</span>'
         + '<span style="color:var(--lime-d)">' + doneCount + '/2</span>'
@@ -750,7 +750,7 @@
         + duoTop(100, '', '')
         + '<div style="flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:12px 0">'
         + '<div class="duo-bear">' + global.JCA.mascot('celebrate', 132) + '</div>'
-        + '<span class="pill on" style="font-weight:700">' + I('check', 13) + ' Ready to chat privately</span>'
+        + '<span class="pill on row-shine" style="font-weight:700">' + I('check', 13) + ' Ready to chat privately</span>'
         + '<h2 style="font-size:26px;font-weight:800;letter-spacing:-.03em">You are live on JChatt</h2>'
         + '<p style="font-size:13.5px;color:var(--mute);max-width:300px;line-height:1.5">Your handle <b style="color:var(--text)">' + E(me.handle || '@user') + '</b> is active with end-to-end encryption.</p>'
         + '</div>'

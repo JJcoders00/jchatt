@@ -49,9 +49,11 @@
       }
       var active = !global.navigator || !global.navigator.userActivation || global.navigator.userActivation.hasBeenActive || userActivated;
       if (active && global.navigator && global.navigator.vibrate) {
-        var pat = kind === 'success' ? [12, 36, 18]
-          : (kind === 'error' ? [22, 40, 22]
-          : (kind === 'heavy' ? 24 : (kind === 'medium' ? 14 : 7)));
+        var pat = kind === 'success' ? [18, 28, 22]
+          : (kind === 'error' ? [26, 38, 26, 38, 18]
+          : (kind === 'press' ? 20
+          : (kind === 'release' ? [14, 18, 24]
+          : (kind === 'heavy' ? 26 : (kind === 'medium' ? 16 : 9)))));
         global.navigator.vibrate(pat);
       }
     } catch (e) {}
@@ -378,43 +380,51 @@
     } catch (e) {}
   }
 
-  // Feather-light wood/glass detent tap for controls, chips & onboarding cards
+  // Warm marimba/woodblock partial blend (fundamental triangle + octave shimmer)
+  function marimbaNote(c, freq, dur, peak, delay, cutoff) {
+    tone(c, { type: 'triangle', f0: freq, dur: dur, peak: peak, delay: delay || 0, cutoff: cutoff || 2800 });
+    tone(c, { type: 'sine', f0: freq * 2, dur: dur * 0.55, peak: (peak || 0.1) * 0.34, delay: delay || 0 });
+  }
+
+  // Feather-light woodblock detent tap for controls, chips & onboarding cards
   function playTap(kind) {
     haptic(kind || 'light');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    tone(c, { type: 'sine', f0: 660, f1: 420, dur: 0.028, peak: 0.055, cutoff: 1800 });
+    tone(c, { type: 'triangle', f0: 580, f1: 360, dur: 0.032, peak: 0.065, cutoff: 1700 });
   }
 
-  // Two-phase Duolingo APK press+release feedback (inspired by cta_button_press/release .hla)
+  // Two-phase Duolingo APK press+release feedback (matched to cta_button_press/release v4 .hla)
   function playCtaPress() {
-    haptic('medium');
+    haptic('press');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    tone(c, { type: 'triangle', f0: 210, f1: 120, dur: 0.026, peak: 0.09, cutoff: 950 });
+    tone(c, { type: 'triangle', f0: 235, f1: 135, dur: 0.026, peak: 0.095, cutoff: 980 });
   }
 
   function playCtaRelease() {
-    haptic('light');
+    haptic('release');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    tone(c, { type: 'sine', f0: 460, f1: 690, dur: 0.038, peak: 0.075, cutoff: 2400 });
+    marimbaNote(c, 523.25, 0.055, 0.075, 0, 2400);
   }
 
-  // Ascending pentatonic pitch-scaling chime per streak/quiz step
-  var STREAK_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  // 15-step chromatic/pentatonic ladder matching SoundEffects$AscendingCorrectSFX (0_0 .. 4_6)
+  var STREAK_NOTES = [
+    523.25, 554.37, 587.33, 622.25, 659.25,
+    698.46, 739.99, 783.99, 830.61, 880.0,
+    932.33, 987.77, 1046.5, 1174.66, 1318.51
+  ];
   function playStreakStep(step) {
     haptic('selection');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
     var idx = Math.max(0, Math.min(STREAK_NOTES.length - 1, (step | 0)));
-    var f = STREAK_NOTES[idx];
-    tone(c, { type: 'sine', f0: f, dur: 0.13, peak: 0.13 });
-    tone(c, { type: 'sine', f0: f * 2, dur: 0.07, peak: 0.03 });
+    marimbaNote(c, STREAK_NOTES[idx], 0.145, 0.12, 0, 3200);
   }
 
   // Tactile switch toggle detent (Apple / Telegram switch feedback)
@@ -423,45 +433,43 @@
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    tone(c, { type: 'triangle', f0: isOn ? 560 : 480, f1: isOn ? 780 : 340, dur: 0.036, peak: 0.065, cutoff: 2000 });
+    tone(c, { type: 'triangle', f0: isOn ? 580 : 490, f1: isOn ? 820 : 350, dur: 0.038, peak: 0.07, cutoff: 2100 });
   }
 
-  // Warm muted double-thud for wrong seed quiz word or invalid PIN
+  // Warm muted double-thud synced to 425ms shake.xml cadence
   function playError() {
     haptic('error');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    tone(c, { type: 'triangle', f0: 210, f1: 160, dur: 0.085, peak: 0.13, cutoff: 750 });
-    tone(c, { type: 'triangle', f0: 175, f1: 135, dur: 0.11, peak: 0.11, cutoff: 650, delay: 0.08 });
+    tone(c, { type: 'triangle', f0: 215, f1: 158, dur: 0.095, peak: 0.13, cutoff: 760 });
+    tone(c, { type: 'triangle', f0: 176, f1: 130, dur: 0.125, peak: 0.115, cutoff: 660, delay: 0.085 });
   }
 
-  // Playful chirpy mascot purr when tapping the bear
+  // Playful chirpy mascot marimba trill when tapping the bear
   function playMascotPurr() {
     haptic('medium');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
-    tone(c, { type: 'sine', f0: 587.33, f1: 783.99, dur: 0.085, peak: 0.12 });
-    tone(c, { type: 'sine', f0: 880.0, f1: 1046.5, dur: 0.11, peak: 0.13, delay: 0.07 });
-    tone(c, { type: 'sine', f0: 1567.98, dur: 0.09, peak: 0.035, delay: 0.09 });
+    marimbaNote(c, 587.33, 0.09, 0.11, 0, 2600);
+    marimbaNote(c, 880.0, 0.13, 0.12, 0.068, 3400);
+    marimbaNote(c, 1174.66, 0.11, 0.06, 0.12, 4200);
   }
 
-  // Celebratory Duolingo-inspired layered fanfare + shimmer
+  // Celebratory Duolingo-inspired warm marimba chord fanfare
   function playSuccess() {
     haptic('success');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
     [
-      { f: 523.25, t: 0.00, d: 0.14, p: 0.11 },
-      { f: 659.25, t: 0.075, d: 0.14, p: 0.11 },
-      { f: 783.99, t: 0.15, d: 0.16, p: 0.12 },
-      { f: 987.77, t: 0.22, d: 0.22, p: 0.09 },
-      { f: 1046.50, t: 0.24, d: 0.36, p: 0.14 },
-      { f: 1567.98, t: 0.26, d: 0.28, p: 0.04 }
+      { f: 523.25, t: 0.00, d: 0.15, p: 0.11 },
+      { f: 659.25, t: 0.072, d: 0.15, p: 0.11 },
+      { f: 783.99, t: 0.144, d: 0.18, p: 0.12 },
+      { f: 1046.50, t: 0.216, d: 0.34, p: 0.14 }
     ].forEach(function (n) {
-      tone(c, { type: 'sine', f0: n.f, dur: n.d, peak: n.p, delay: n.t });
+      marimbaNote(c, n.f, n.d, n.p, n.t, 3600);
     });
   }
 

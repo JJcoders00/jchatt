@@ -20,8 +20,8 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>JChatt · The private way to chat without a phone number</title>
-  <meta name="description" content="JChatt is a private messenger built with zero phone numbers, 12-word BIP-39 keys, client-side AES-256-GCM encryption, offline Android sync, and a stealth calculator disguise.">
+  <title>JChatt — The private way to message without a phone number</title>
+  <meta name="description" content="End-to-end encrypted messaging, calls, and stealth disguise with zero phone numbers, 12-word BIP-39 keys, offline Android sync, and client-side AES-256-GCM.">
   <meta name="theme-color" content="#58cc02">
   <meta property="og:title" content="JChatt · Private Messaging Without a Phone Number">
   <meta property="og:description" content="End-to-end encrypted chats, voice notes, WebRTC calls, offline background sync, and anti-coercion calculator disguise.">
@@ -34,16 +34,17 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --snow: #ffffff;
       --polar: #f7f7f7;
       --swan: #e5e5e5;
       --hare: #afafaf;
-      --wolf: #6f767e;
-      --eel: #3c3c3c;
-      --ink: #0a2230;
+      --wolf: #777777;
+      --eel: #4b4b4b;
+      --cosmos: #100f3e;
+      --cosmos-deep: #000437;
       --owl: #58cc02;
       --owl-bright: #61e002;
       --owl-lip: #58a700;
@@ -51,7 +52,9 @@
       --macaw-lip: #1899d6;
       --bee: #ffc800;
       --fox: #ff9600;
-      --teal: #00a884;
+      --beetle: #ce82ff;
+      --cardinal: #ff4b4b;
+      --teal: #00cd9c;
       --font-display: 'Nunito', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
@@ -60,680 +63,1222 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
     body {
       background: var(--snow);
       color: var(--eel);
       font-family: var(--font-body);
-      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      overflow-x: hidden;
+      overflow-x: clip;
+      max-width: 100%;
     }
+    .hero-art svg, .alt-art svg, .cosmos-hero svg { max-width: 100%; height: auto; }
+    .hero-art, .hero-copy, .alt-text, .alt-art, .cosmos-copy, .sculpted-device-wrap { min-width: 0; max-width: 100%; }
+    .hero-bear-trigger { max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; border: 0; background: none; cursor: pointer; }
 
-    .skip-link {
-      position: absolute; left: -9999px; top: 12px;
-      background: var(--owl); color: #fff; padding: 10px 16px; border-radius: 12px;
-      font-weight: 800; font-size: 13px; text-decoration: none; z-index: 9999;
-    }
-    .skip-link:focus { left: 16px; }
-
-    /* ===== DUOLINGO-ENGINEERED 70PX HEADER ===== */
-    header.site-header {
-      position: sticky; top: 0; z-index: 100; height: 70px;
+    /* ===== MINIMAL STICKY HEADER (Duolingo 70px / 988px measure) ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
       background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-bottom: 2px solid var(--swan);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+    .topbar.scrolled { border-bottom-color: var(--swan); }
+    .topbar-inner {
+      max-width: 988px;
+      height: 70px;
+      margin: 0 auto;
       padding: 0 20px;
-      display: flex; align-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    .nav-container {
-      width: 100%; max-width: 988px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand-link {
-      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
-      font-family: var(--font-display); font-size: 26px; font-weight: 900;
-      letter-spacing: -0.03em; color: var(--owl);
-    }
-    .brand-link span.word { color: var(--ink); }
-    .brand-logo-img { width: 38px; height: 38px; border-radius: 12px; object-fit: contain; }
-    .nav-links {
-      display: flex; align-items: center; gap: 22px; list-style: none;
-    }
-    .nav-links a {
-      text-decoration: none; font-size: 14px; font-weight: 700; color: var(--wolf);
-      letter-spacing: 0.01em; transition: color .15s ease;
-    }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-badge-link {
-      color: #b45309 !important; background: #fffbeb; padding: 5px 11px;
-      border-radius: 999px; border: 1.5px solid #fde68a;
-    }
-    .nav-cta-btn {
-      background: var(--owl) !important; color: #ffffff !important;
-      padding: 10px 18px; border-radius: 12px;
-      font-family: var(--font-display); font-size: 13px !important;
-      font-weight: 800 !important; letter-spacing: 0.05em; text-transform: uppercase;
-      box-shadow: 0 4px 0 var(--owl-lip);
-      transition: transform .08s ease, box-shadow .08s ease, filter .15s ease !important;
-      white-space: nowrap;
-    }
-    .nav-cta-btn:hover { filter: brightness(1.06); }
-    .nav-cta-btn:active, .nav-cta-btn.is-pressed { transform: translateY(4px); box-shadow: none; }
-
-    /* ===== SIGNATURE 4PX LIP TACTILE BUTTONS ===== */
-    .duo-cta {
-      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      height: 50px; padding: 0 24px; border-radius: 14px; border: 0;
-      font-family: var(--font-display); font-size: 15px; font-weight: 800;
-      letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; cursor: pointer;
-      transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       user-select: none;
     }
+    .brand-word {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--owl);
+      line-height: 1;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .header-link {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--hare);
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+    .header-link:hover { color: var(--owl); }
+
+    /* ===== DUOLINGO TACTILE BUTTONS (Exact 330x50px, 12px radius, 4px lip) ===== */
+    .duo-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 330px;
+      max-width: 100%;
+      height: 50px;
+      padding: 0 24px;
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.14s ease, border-bottom-width 0.08s ease;
+    }
     .duo-cta.primary {
-      background: var(--owl); color: #ffffff;
-      box-shadow: 0 4px 0 var(--owl-lip);
+      background: var(--owl);
+      color: #ffffff;
+      border-bottom: 4px solid var(--owl-lip);
     }
-    .duo-cta.primary:hover { background: var(--owl-bright); }
-    .duo-cta.primary:active, .duo-cta.primary.is-pressed { transform: translateY(4px); box-shadow: none; }
-
+    .duo-cta.primary:hover { filter: brightness(1.06); }
     .duo-cta.secondary {
-      background: var(--snow); color: #0284c7;
+      background: #ffffff;
+      color: var(--macaw);
       border: 2px solid var(--swan);
-      box-shadow: 0 4px 0 var(--swan);
+      border-bottom: 4px solid var(--swan);
     }
-    .duo-cta.secondary:hover { background: #f8fbfd; border-color: #d6e1e6; }
-    .duo-cta.secondary:active, .duo-cta.secondary.is-pressed { transform: translateY(4px); box-shadow: none; }
-
-    .duo-cta.navy {
-      background: var(--ink); color: #ffffff;
-      box-shadow: 0 4px 0 #041018;
+    .duo-cta.secondary:hover { background: #fafafa; }
+    .duo-cta.cosmos-white {
+      background: #ffffff;
+      color: var(--cosmos-deep);
+      border-bottom: 4px solid #c9d2e8;
+      width: auto;
+      min-width: 240px;
     }
-    .duo-cta.navy:active, .duo-cta.navy.is-pressed { transform: translateY(4px); box-shadow: none; }
-
-    /* Ambient 60fps Sparkles on Primary CTA (button_sparkle_up_left.json rhythm) */
-    .cta-spark {
-      position: relative; overflow: visible;
-    }
-    .cta-spark-star {
-      position: absolute; pointer-events: none; fill: var(--bee);
-      animation: duoSparkOrbit 2.4s ease-in-out infinite;
-    }
-    .cta-spark-star.s1 { width: 16px; height: 16px; top: -8px; left: -6px; }
-    .cta-spark-star.s2 { width: 12px; height: 12px; bottom: -5px; right: -4px; fill: var(--owl); animation-delay: 1.1s; }
-    @keyframes duoSparkOrbit {
-      0%, 100% { transform: scale(0.45) rotate(-17deg); opacity: 0.25; }
-      50% { transform: scale(1.12) rotate(35deg); opacity: 1; }
+    .duo-cta:active, .duo-cta.is-pressed {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
     }
 
-    /* ===== HERO SPLIT (DUOLINGO 988PX VIEWPORT RHYTHM) ===== */
+    /* ===== HERO (Unboxed 2-col on pure #fff + 74px bottom ticker) ===== */
     .hero-wrap {
-      min-height: calc(100svh - 144px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 36px 20px 44px;
+      min-height: calc(100vh - 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .hero-grid {
-      width: 100%; max-width: 988px; margin: 0 auto;
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center;
+    .hero-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 988px;
+      margin: 0 auto;
+      padding: 40px 24px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 440px) minmax(0, 460px);
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
     }
-    .hero-copy { max-width: 430px; }
-    .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 13px; border-radius: 999px;
-      background: #edfad8; color: #3a7d00; border: 1.5px solid #c9ef94;
-      font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 18px;
+    .hero-art {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
     }
-    .hero-title {
-      font-family: var(--font-display); font-size: clamp(32px, 4.2vw, 42px);
-      font-weight: 900; line-height: 1.18; letter-spacing: -0.02em;
-      color: var(--eel); margin-bottom: 14px;
+    .hero-bear-trigger {
+      position: relative;
+      display: inline-block;
+      border-radius: 50%;
+      transition: transform 0.42s var(--ease-duo);
     }
-    .hero-title span { color: var(--owl-lip); }
-    .hero-sub {
-      font-size: 16px; line-height: 1.6; color: var(--wolf);
-      font-weight: 500; margin-bottom: 26px;
+    .hero-bear-trigger:hover { transform: scale(1.03); }
+    .hero-bear-trigger.poked { animation: heroPop 0.48s var(--ease-duo); }
+    @keyframes heroPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.1) rotate(-4deg); }
+      70% { transform: scale(0.97) rotate(3deg); }
+      100% { transform: scale(1); }
     }
-    .hero-cta-stack {
-      display: flex; flex-direction: column; gap: 13px; max-width: 340px; margin-bottom: 22px;
+    .float-token {
+      animation: floatSlow 4.8s ease-in-out infinite;
+      transform-origin: center;
     }
-    .hero-cta-stack .duo-cta { width: 100%; }
-    .hero-trust-row {
-      display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; font-weight: 700; color: var(--wolf);
+    .float-token-b {
+      animation: floatSlow 5.6s ease-in-out infinite reverse;
+      transform-origin: center;
     }
-    .hero-trust-row span { display: inline-flex; align-items: center; gap: 6px; }
-    .hero-trust-row svg { width: 16px; height: 16px; fill: var(--owl); }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .bear-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bearBlink 4.6s infinite;
+    }
+    @keyframes bearBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
 
-    /* Interactive Stage + Living Mascot Hero */
-    .hero-stage-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .hero-mascot-strip {
-      display: flex; align-items: center; gap: 14px; width: 100%; max-width: 440px;
+    .hero-speech-float {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      background: #ffffff;
+      border: 2px solid var(--swan);
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--eel);
+      box-shadow: 0 3px 0 var(--swan);
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-duo);
+      max-width: 215px;
+      text-align: center;
     }
-    .bear-poke {
-      position: relative; width: 82px; height: 82px; flex: none; cursor: pointer;
-      display: grid; place-items: center; border: 0; background: none;
+    .hero-speech-float.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
-    .bear-poke img {
-      width: 82px; height: 82px; object-fit: contain; display: block;
-      animation: bearHeroFloat 2.8s ease-in-out infinite;
-      filter: drop-shadow(0 8px 14px rgba(10, 34, 48, 0.14));
-      transform-origin: 50% 82%;
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
     }
-    .bear-poke.poked img { animation: bearHeroSquish .48s var(--ease-duo) !important; }
-    @keyframes bearHeroFloat { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-5px) rotate(2.5deg); } }
-    @keyframes bearHeroSquish { 0% { transform: scale(1); } 30% { transform: scale(1.16, 0.84) translateY(3px); } 60% { transform: scale(0.92, 1.08) translateY(-8px); } 100% { transform: scale(1); } }
-    .hero-bubble {
-      flex: 1; background: var(--snow); border: 2px solid var(--swan); box-shadow: 0 3px 0 var(--swan);
-      border-radius: 16px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; color: var(--eel);
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.2vw, 33px);
+      font-weight: 800;
+      line-height: 1.24;
+      color: var(--eel);
+      max-width: 450px;
+      margin-bottom: 32px;
+      letter-spacing: -0.01em;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* ===== DUOLINGO 74px BOTTOM TICKER STRIP ===== */
+    .capability-strip {
+      width: 100%;
+      height: 74px;
+      border-top: 2px solid var(--swan);
+      border-bottom: 2px solid var(--swan);
+      background: var(--snow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cap-track {
+      width: 100%;
+      max-width: 988px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cap-track::-webkit-scrollbar { display: none; }
+    .cap-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--wolf);
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .cap-item:hover { color: var(--eel); }
+    .cap-badge {
+      width: 28px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      flex: none;
+    }
+
+    /* ===== UNBOXED ALTERNATING FEATURE ROWS (Duo _3k9io 988px, gap 101px) ===== */
+    .features-container {
+      max-width: 988px;
+      margin: 0 auto;
+      padding: 64px 24px 32px;
+    }
+    .alt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 96px;
+      min-height: 460px;
+      padding: 36px 0;
+    }
+    .alt-row.reversed { flex-direction: row-reverse; }
+    .alt-text {
+      flex: 1;
+      max-width: 473px;
+    }
+    .alt-text h2 {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4.4vw, 48px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--owl);
+      margin-bottom: 22px;
+    }
+    .alt-text p {
+      font-size: 17px;
+      line-height: 25px;
+      color: var(--wolf);
+      font-weight: 500;
+    }
+    .inline-link {
+      color: var(--macaw);
+      font-weight: 800;
+      transition: opacity 0.15s ease;
+    }
+    .inline-link:hover { opacity: 0.8; text-decoration: underline; }
+
+    .alt-art {
+      flex: none;
+      width: 420px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
     }
-    .hero-bubble::before {
-      content: ""; position: absolute; left: -9px; top: 50%; transform: translateY(-50%);
-      border-width: 7px 9px 7px 0; border-style: solid; border-color: transparent var(--swan) transparent transparent;
-    }
-    .hero-bubble::after {
-      content: ""; position: absolute; left: -6px; top: 50%; transform: translateY(-50%);
-      border-width: 5px 7px 5px 0; border-style: solid; border-color: transparent var(--snow) transparent transparent;
-    }
 
-    .hero-mockup-frame {
-      width: 100%; max-width: 440px;
-      background: var(--polar); border: 2px solid var(--swan); box-shadow: 0 6px 0 var(--swan);
-      border-radius: 24px; padding: 14px;
+    /* Inline Demo Tab Switcher inside Row 3 prose */
+    .demo-switch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
     }
-    .demo-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .demo-tab {
-      flex: 1; padding: 8px 6px; border-radius: 11px; border: 2px solid transparent;
-      background: transparent; color: var(--wolf); font: 800 12px/1 var(--font-display);
-      text-align: center; cursor: pointer; transition: all .15s ease;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--wolf);
+      background: var(--snow);
+      border: 2px solid var(--swan);
+      border-bottom-width: 4px;
+      transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .demo-tab:hover { background: rgba(0, 0, 0, 0.04); color: var(--eel); }
-    .demo-tab.on { background: var(--snow); color: var(--ink); border-color: var(--swan); box-shadow: 0 2px 0 var(--swan); }
+    .demo-tab.on {
+      background: #ddf4ff;
+      color: var(--macaw-lip);
+      border-color: var(--macaw);
+    }
+    .demo-tab:active { transform: translateY(2px); border-bottom-width: 2px; }
 
-    .mockup-phone {
-      background: var(--snow); border: 2px solid var(--swan); border-radius: 18px;
-      overflow: hidden;
+    /* Tactile Extruded Sculpted Handset for Live Disguise Demo (NO grey outer wrapper) */
+    .sculpted-device-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-top: 16px;
     }
-    .demo-stage { height: 290px; display: flex; flex-direction: column; position: relative; }
-    .demo-stage.calc-mode { background: #14191e; }
-    .demo-pane { display: none; flex: 1; flex-direction: column; height: 100%; }
+    .peeking-bear-corner {
+      position: absolute;
+      top: -12px;
+      right: -18px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .sculpted-phone {
+      width: 320px;
+      background: #ffffff;
+      border: 3px solid var(--swan);
+      border-bottom: 10px solid var(--swan);
+      border-radius: 28px;
+      padding: 14px;
+      position: relative;
+      z-index: 2;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .sculpted-phone.calc-mode {
+      background: #17181d;
+      border-color: #2f323c;
+      border-bottom-color: #0e0f14;
+      color: #ffffff;
+    }
+    .sculpted-phone.shake-err {
+      animation: duoShake 425ms linear;
+    }
+    @keyframes duoShake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(15px); }
+      40% { transform: translateX(-12px); }
+      60% { transform: translateX(9px); }
+      80% { transform: translateX(-6px); }
+      100% { transform: translateX(0); }
+    }
+    .phone-notch {
+      width: 64px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--swan);
+      margin: 0 auto 12px;
+    }
+    .sculpted-phone.calc-mode .phone-notch { background: #313440; }
+
+    .demo-pane { display: none; min-height: 248px; flex-direction: column; justify-content: space-between; gap: 10px; }
     .demo-pane.on { display: flex; }
 
-    .demo-hdr {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-bottom: 1px solid #edf0f2; background: var(--snow);
-    }
-    .demo-peer { display: flex; align-items: center; gap: 9px; }
-    .demo-av {
-      width: 32px; height: 32px; border-radius: 50%; background: #edfad8; color: #3a7d00;
-      display: grid; place-items: center; font: 900 12px/1 var(--font-display);
-    }
-    .demo-peer b { display: block; font-size: 13px; color: var(--ink); }
-    .demo-peer span { display: block; font-size: 11px; color: var(--wolf); }
-    .demo-lock-tag {
-      font: 800 10px/1 var(--font-mono); padding: 4px 8px; border-radius: 999px;
-      background: #edfad8; color: #3a7d00; text-transform: uppercase;
-    }
-    .demo-msgs {
-      flex: 1; overflow-y: auto; padding: 12px; background: #efeae2;
-      display: flex; flex-direction: column; gap: 8px;
-    }
     .demo-msg {
-      max-width: 84%; padding: 8px 11px; border-radius: 12px; font-size: 12.5px; line-height: 1.4;
-      box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.1);
+      padding: 10px 13px;
+      border-radius: 15px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      max-width: 90%;
+      font-weight: 600;
     }
-    .demo-msg.in { align-self: flex-start; background: #ffffff; color: #111b21; border-top-left-radius: 2px; }
-    .demo-msg.out { align-self: flex-end; background: #d9fdd3; color: #111b21; border-top-right-radius: 2px; font-weight: 600; }
-    .demo-cipher { font: 600 10.5px/1.3 var(--font-mono); color: #0b6b53; margin-top: 4px; opacity: 0.9; }
-    .demo-bar {
-      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
-      background: var(--snow); border-top: 1px solid #edf0f2;
+    .demo-msg.in {
+      background: var(--polar);
+      color: var(--eel);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
     }
-    .demo-ping {
-      flex: 1; text-align: left; border: 1.5px solid var(--swan); background: var(--polar);
-      padding: 8px 12px; border-radius: 999px; font: 600 12px/1 var(--font-body); color: var(--wolf); cursor: pointer;
+    .demo-msg.out {
+      background: #d9fdd3;
+      color: #111b21;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
     }
-    .demo-ping:hover { border-color: var(--owl); color: var(--ink); }
-    .demo-send {
-      background: var(--owl); color: #fff; font: 800 11.5px/1 var(--font-display);
-      padding: 9px 14px; border-radius: 10px; box-shadow: 0 2px 0 var(--owl-lip);
-      text-transform: uppercase; letter-spacing: 0.04em;
+    .demo-cipher {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--owl-lip);
+      margin-top: 3px;
     }
+    .demo-action-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--owl);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      border-bottom: 3px solid var(--owl-lip);
+    }
+    .demo-action-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
 
-    /* Onboarding Tab Inside Hero Stage */
-    .demo-duo { flex: 1; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; background: var(--snow); }
-    .demo-duo-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .demo-duo-track { flex: 1; height: 10px; background: var(--swan); border-radius: 999px; overflow: hidden; }
-    .demo-duo-fill { width: 72%; height: 100%; background: var(--owl); border-radius: 999px; }
-    .demo-duo-step { font-size: 11px; font-weight: 800; color: var(--wolf); }
-    .demo-duo-mascot { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .demo-duo-mascot img { width: 46px; height: 46px; object-fit: contain; }
-    .demo-duo-bubble {
-      flex: 1; padding: 8px 11px; border-radius: 12px; border: 1.5px solid var(--swan);
-      font-size: 12px; font-weight: 700; color: var(--eel);
+    .demo-progress {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--swan);
+      overflow: hidden;
     }
-    .demo-tiers { display: grid; gap: 6px; }
+    .demo-progress > i {
+      display: block;
+      height: 100%;
+      width: 72%;
+      background: var(--owl);
+      border-radius: 99px;
+    }
     .demo-tier {
-      display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left;
-      padding: 8px 11px; border-radius: 12px; border: 2px solid var(--swan); background: var(--snow);
-      box-shadow: 0 2px 0 var(--swan); cursor: pointer; font: 700 12.5px/1.2 var(--font-body); color: var(--eel);
+      width: 100%;
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 2px solid var(--swan);
+      border-bottom-width: 4px;
+      background: #ffffff;
+      color: var(--eel);
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
     }
-    .demo-tier small { display: block; font-size: 11px; font-weight: 500; color: var(--wolf); margin-top: 2px; }
-    .demo-tier.on { border-color: var(--owl); background: #f2fbe8; box-shadow: 0 2px 0 var(--owl-lip); color: #2b5800; }
+    .demo-tier.on {
+      border-color: var(--macaw);
+      background: #ddf4ff;
+      color: #10608a;
+    }
+    .demo-tier:active, .demo-tier.is-pressed { transform: translateY(2px); border-bottom-width: 2px; }
 
-    /* Calc Disguise Tab Inside Hero Stage */
-    .demo-calc { flex: 1; display: flex; flex-direction: column; padding: 12px; color: #fff; background: #14191e; }
-    .demo-calc-note { text-align: right; font: 700 11px/1.2 var(--font-body); color: #94a3b8; margin-bottom: 4px; }
-    .demo-calc-note.unlocked { color: #58cc02; }
     .demo-calc-disp {
-      text-align: right; font: 700 30px/1.15 var(--font-mono); color: #ffffff;
-      padding: 6px 4px 10px; min-height: 44px; overflow: hidden;
+      background: #0d0e12;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 27px;
+      font-weight: 700;
+      color: #ffffff;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
     }
-    .demo-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1; }
+    .demo-calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
     .demo-ckey {
-      border: 0; border-radius: 10px; background: #26313a; color: #fff;
-      font: 700 15px/1 var(--font-body); cursor: pointer;
+      height: 39px;
+      border-radius: 11px;
+      background: #2b2e38;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      border-bottom: 3px solid #121318;
     }
-    .demo-ckey:hover { background: #33424e; }
-    .demo-ckey.fn { background: #3a4752; color: #cbd5e1; }
-    .demo-ckey.eq { background: var(--owl); color: #0a2230; font-weight: 900; }
+    .demo-ckey.fn { background: #3e4351; color: #dfe4f0; }
+    .demo-ckey.eq { background: var(--owl); border-bottom-color: var(--owl-lip); color: #fff; }
+    .demo-ckey:active, .demo-ckey.is-pressed { transform: translateY(2px); border-bottom-width: 1px; }
+    .demo-calc-note {
+      font-size: 12px;
+      font-weight: 700;
+      color: #9ba5b4;
+      text-align: center;
+    }
+    .demo-calc-note.unlocked { color: #7ae229; }
 
-    /* ===== 74PX CAPABILITY CAROUSEL BAR (Duolingo nav.zU2RQ rhythm) ===== */
-    .cap-strip {
-      height: 74px; border-top: 2px solid var(--swan); border-bottom: 2px solid var(--swan);
-      background: var(--snow); overflow: hidden; display: flex; align-items: center;
+    /* ===== BAND 2: ANYWHERE SHOWCASE (Matching Duolingo Gijhh) ===== */
+    .anywhere-band {
+      position: relative;
+      padding: 128px 24px 136px;
+      text-align: center;
+      overflow: hidden;
+      background: var(--snow);
     }
-    .cap-inner {
-      max-width: 988px; width: 100%; margin: 0 auto; padding: 0 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 20px;
-      overflow-x: auto; scrollbar-width: none;
+    .anywhere-center {
+      position: relative;
+      z-index: 3;
+      max-width: 580px;
+      margin: 0 auto;
     }
-    .cap-inner::-webkit-scrollbar { display: none; }
-    .cap-item {
-      display: inline-flex; align-items: center; gap: 8px; flex: none;
-      font-family: var(--font-display); font-size: 13.5px; font-weight: 800;
-      letter-spacing: 0.04em; text-transform: uppercase; color: var(--wolf);
+    .anywhere-center h2 {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 5vw, 54px);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--cosmos-deep);
+      margin-bottom: 34px;
     }
-    .cap-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--owl); }
-
-    /* ===== ALTERNATING 988PX FEATURE ROWS (._3k9io & ._36L7f) ===== */
-    .alt-sections { padding: 72px 20px; display: flex; flex-direction: column; gap: 84px; }
-    .alt-row {
-      max-width: 988px; width: 100%; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 72px;
+    .store-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
     }
-    .alt-row.rev { flex-direction: row-reverse; }
-    .alt-text { flex: 1; min-width: 0; max-width: 470px; }
-    .alt-text h2 {
-      font-family: var(--font-display); font-size: clamp(32px, 4vw, 44px);
-      font-weight: 900; line-height: 1.12; letter-spacing: -0.025em;
-      color: var(--owl-lip); margin-bottom: 16px;
+    .store-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid var(--swan);
+      border-bottom: 4px solid var(--swan);
+      text-align: left;
+      transition: transform 0.08s ease;
+      min-width: 190px;
     }
-    .alt-text p { font-size: 16.5px; line-height: 1.62; color: var(--wolf); font-weight: 500; }
-    .alt-visual {
-      flex: 1; min-width: 0; max-width: 430px;
-      background: var(--polar); border: 2px solid var(--swan); box-shadow: 0 6px 0 var(--swan);
-      border-radius: 24px; padding: 24px;
-    }
-    .seed-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .seed-mini-word {
-      background: var(--snow); border: 1.5px solid var(--swan); border-radius: 10px;
-      padding: 8px 6px; text-align: center; font: 700 12px/1.2 var(--font-mono); color: var(--ink);
-    }
-    .seed-mini-word em { font-style: normal; color: var(--hare); margin-right: 3px; font-size: 10px; }
-    .sync-card-row {
-      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
-      background: var(--snow); border: 1.5px solid var(--swan); border-radius: 14px; margin-bottom: 10px;
-    }
-    .sync-card-row:last-child { margin-bottom: 0; }
-    .sync-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; font-weight: 900; }
-
-    /* ===== FULL-BLEED MIDNIGHT CONTRAST BAND (Duolingo .LlPOq) ===== */
-    .dark-band {
-      background: var(--ink); color: #ffffff; padding: 80px 20px;
-    }
-    .dark-inner { max-width: 988px; margin: 0 auto; }
-    .section-kicker {
-      font-family: var(--font-display); font-size: 12.5px; font-weight: 900;
-      text-transform: uppercase; letter-spacing: 0.08em; color: var(--owl); margin-bottom: 8px;
-    }
-    .section-title {
-      font-family: var(--font-display); font-size: clamp(28px, 3.8vw, 38px);
-      font-weight: 900; line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 12px;
-    }
-    .section-desc { font-size: 16px; color: #a7c0cc; max-width: 620px; margin-bottom: 36px; }
-
-    .honors-banner {
-      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.14);
-      border-radius: 22px; padding: 28px; display: flex; align-items: center; justify-content: space-between;
-      gap: 24px; flex-wrap: wrap; margin-bottom: 52px;
-    }
-    .honors-avatars { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .mini-honoree {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.08); padding: 5px 12px 5px 5px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; font-weight: 700;
-    }
-    .mini-honoree img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
-    .btn-gold {
-      background: var(--bee); color: var(--ink); padding: 13px 20px; border-radius: 14px;
-      box-shadow: 0 4px 0 #d4a100; font: 900 14px/1 var(--font-display);
-      text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; white-space: nowrap;
+    .store-pill:active, .store-pill.is-pressed { transform: translateY(3px); border-bottom-width: 2px; }
+    .store-pill small { display: block; font-size: 10px; font-weight: 800; color: var(--wolf); text-transform: uppercase; letter-spacing: 0.5px; }
+    .store-pill strong { display: block; font-size: 15px; font-weight: 800; color: var(--eel); }
+    .anywhere-floaters {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      max-width: 1360px;
+      margin: 0 auto;
+      z-index: 1;
     }
 
+    /* ===== BAND 3: MIDNIGHT COSMOS #100f3e CONTRAST SECTION (Matching Duolingo LlPOq) ===== */
+    .cosmos-band {
+      background: radial-gradient(ellipse 80% 55% at 25% 30%, rgba(28, 176, 246, 0.16), transparent 65%),
+                  radial-gradient(ellipse 65% 55% at 80% 70%, rgba(206, 130, 255, 0.14), transparent 65%),
+                  var(--cosmos);
+      color: #ffffff;
+      padding: 112px 24px 104px;
+    }
+    .cosmos-inner {
+      max-width: 988px;
+      margin: 0 auto;
+    }
+    .cosmos-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 380px) minmax(0, 500px);
+      align-items: center;
+      justify-content: space-between;
+      gap: 56px;
+      margin-bottom: 84px;
+    }
+    .cosmos-kicker {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+    .cosmos-copy h2 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 44px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+    .cosmos-copy p {
+      font-size: 17px;
+      line-height: 25px;
+      color: #b7c4e0;
+      margin-bottom: 24px;
+    }
+    .pioneers-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .pioneer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #eef4ff;
+    }
+    .pioneer-chip img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* Clean border-minimal Comparison Table & FAQ inside Midnight Cosmos */
     .table-container {
-      background: #102b3b; border: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px; overflow-x: auto; margin-bottom: 52px;
+      overflow-x: auto;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 64px;
     }
-    table.comparison-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
-    .comparison-table th, .comparison-table td { padding: 15px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-    .comparison-table thead th { color: #9db7c4; font-weight: 800; font-size: 13px; }
-    .comparison-table .highlight-col { background: rgba(88, 204, 2, 0.1); }
-    .badge-check { color: #82d82f; font-weight: 800; }
-    .badge-cross { color: #94a3b8; }
-
-    .faq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .faq-card {
-      background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px; padding: 22px;
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 14.5px;
     }
-    .faq-card h3 { font-family: var(--font-display); font-size: 17px; font-weight: 800; margin-bottom: 8px; }
-    .faq-card p { font-size: 14px; color: #b4c9d4; line-height: 1.55; }
-    .faq-card code { font-family: var(--font-mono); color: #82d82f; }
-
-    /* ===== FINAL CTA + VIBRANT OWL GREEN FOOTER (Duolingo _1nNuk + .kWIKU) ===== */
-    .final-cta {
-      padding: 76px 20px 64px; text-align: center; background: var(--snow);
+    .comparison-table th, .comparison-table td {
+      padding: 16px 18px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .final-cta-inner { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    .final-cta h2 { font-family: var(--font-display); font-size: clamp(32px, 4.4vw, 44px); font-weight: 900; color: var(--owl-lip); line-height: 1.15; }
-    .final-cta p { font-size: 16px; color: var(--wolf); max-width: 520px; }
+    .comparison-table thead th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      font-weight: 800;
+      color: #96a7cc;
+    }
+    .comparison-table .highlight-col {
+      background: rgba(88, 204, 2, 0.12);
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .badge-check { color: #8af135; font-weight: 800; }
+    .badge-cross { color: #ff8e8e; font-weight: 600; }
 
-    footer.site-footer {
-      background: var(--owl); color: #0a2230; padding: 56px 20px 44px;
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 48px;
+    }
+    .faq-item {
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .faq-item h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .faq-item p {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #b4c2df;
+    }
+    .faq-item code {
+      font-family: var(--font-mono);
+      color: #8af135;
+      font-weight: 700;
+    }
+
+    /* ===== BAND 4: FINALE WAVE INTO BRIGHT #58cc02 5-COLUMN FOOTER (Duo F71XF + _1nNuk) ===== */
+    .final-band {
+      background: var(--snow);
+      padding-top: 112px;
+      text-align: center;
+      position: relative;
+    }
+    .final-head {
+      max-width: 600px;
+      margin: 0 auto 36px;
+      padding: 0 24px;
+    }
+    .final-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 5vw, 56px);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--owl);
+      letter-spacing: -0.025em;
+      margin-bottom: 28px;
+    }
+    .wave-horizon {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 18px;
+      margin-bottom: -2px;
+    }
+
+    .site-footer {
+      background: var(--owl);
+      color: #ffffff;
+      padding: 40px 24px 56px;
     }
     .footer-grid {
-      max-width: 988px; margin: 0 auto 38px;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px;
+      max-width: 988px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 178px));
+      justify-content: space-between;
+      gap: 28px;
     }
-    .footer-col h4 { font-family: var(--font-display); font-size: 14px; font-weight: 900; margin-bottom: 12px; color: #0a2230; }
-    .footer-col ul { list-style: none; display: grid; gap: 8px; }
-    .footer-col a { text-decoration: none; color: #164007; font-size: 13.5px; font-weight: 700; }
-    .footer-col a:hover { text-decoration: underline; }
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #d7ffb8;
+      transition: color 0.14s ease;
+    }
+    .footer-col a:hover { color: #ffffff; }
     .footer-bottom {
-      max-width: 988px; margin: 0 auto; padding-top: 24px;
-      border-top: 2px solid rgba(10, 34, 48, 0.14);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-      font-size: 12.5px; font-weight: 700; color: #164007;
+      max-width: 988px;
+      margin: 44px auto 0;
+      padding-top: 24px;
+      border-top: 2px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #d7ffb8;
     }
 
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 28px; }
-      .hero-copy { max-width: 100%; margin: 0 auto; order: -1; }
-      .hero-cta-stack { margin: 0 auto 18px; }
-      .hero-trust-row { justify-content: center; }
-      .alt-row, .alt-row.rev { flex-direction: column; gap: 28px; text-align: center; }
-      .alt-text, .alt-visual { max-width: 520px; width: 100%; }
-      .faq-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 960px) {
+      .hero-stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 24px;
+        padding: 28px 20px 32px;
+      }
+      .hero-art { min-height: 270px; }
+      .alt-row, .alt-row.reversed {
+        flex-direction: column-reverse;
+        text-align: center;
+        gap: 36px;
+        min-height: auto;
+      }
+      .demo-switch-row { justify-content: center; }
+      .cosmos-hero { grid-template-columns: 1fr; text-align: center; gap: 36px; }
+      .pioneers-inline { justify-content: center; }
+      .anywhere-floaters { opacity: 0.26; }
+      .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
-      .nav-links li:not(:last-child) { display: none; }
-      .alt-sections { padding: 52px 16px; gap: 56px; }
-      .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .topbar-inner { padding: 0 14px; }
+      .brand-word { font-size: 24px; }
+      .header-meta { gap: 14px; }
+      .header-link.hide-xs { display: none; }
+      .faq-grid { grid-template-columns: 1fr; gap: 24px; }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .duo-cta { width: 100%; max-width: 330px; }
+      .sculpted-phone { width: 100%; max-width: 316px; }
+      .peeking-bear-corner { right: 0; width: 64px; height: auto; }
     }
   </style>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <header class="site-header">
-    <nav class="nav-container" aria-label="Main Navigation">
-      <a href="./index.html" class="brand-link">
-        <img src="./images/mascot/mascot_hero.png" alt="JChatt Mascot" class="brand-logo-img">
-        <span><span class="word">jchatt</span></span>
+  <!-- Clean 70px Duolingo-proportioned Header -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="JChatt Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="16" cy="17" r="9" fill="#58cc02"/>
+          <circle cx="48" cy="17" r="9" fill="#58cc02"/>
+          <circle cx="16" cy="17" r="4.5" fill="#99f050"/>
+          <circle cx="48" cy="17" r="4.5" fill="#99f050"/>
+          <path d="M10 34C10 18.5 19.5 11 32 11C44.5 11 54 18.5 54 34C54 49 44.5 55 32 55C19.5 55 10 49 10 34Z" fill="#58cc02"/>
+          <ellipse cx="32" cy="40" rx="14" ry="11" fill="#d7ffb8"/>
+          <circle cx="24" cy="30" r="3.4" fill="#ffffff"/>
+          <circle cx="40" cy="30" r="3.4" fill="#ffffff"/>
+          <circle cx="24.5" cy="30.2" r="1.8" fill="#1a242b"/>
+          <circle cx="40.5" cy="30.2" r="1.8" fill="#1a242b"/>
+          <path d="M29 37C29 35 35 35 35 37C35 39 32 41 32 41C32 41 29 39 29 37Z" fill="#1a242b"/>
+        </svg>
+        <span class="brand-word">jchatt</span>
       </a>
-      <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#security">Security</a></li>
-        <li><a href="./honors.html" class="nav-badge-link">Honors</a></li>
-        <li><a href="./whitepaper.html">Whitepaper</a></li>
-        <li><a href="./compliance.html">Compliance</a></li>
-        <li><a href="./web.html" class="nav-cta-btn">Open App</a></li>
-      </ul>
-    </nav>
+      <nav class="header-meta" aria-label="Primary links">
+        <a href="./whitepaper.html" class="header-link hide-xs">Whitepaper</a>
+        <a href="./honors.html" class="header-link">Honors</a>
+        <a href="#demo" class="header-link">Live Demo</a>
+        <a href="./downloads/jchatt-v2.0.apk" class="header-link hide-xs">Android APK</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="main-content">
-    <!-- Hero Split -->
+  <main>
+    <!-- Hero + Bottom Ticker (100vh unboxed composition) -->
     <section class="hero-wrap">
-      <div class="hero-grid">
-        <!-- Left: Living Mascot + Interactive Live Messenger Stage -->
-        <div class="hero-stage-col">
-          <div class="hero-mascot-strip">
-            <button type="button" class="bear-poke" id="hero-bear-btn" aria-label="Tap the JChatt mascot">
-              <img src="./images/mascot/mascot_hero.png" alt="JChatt animated bear mascot">
-            </button>
-            <div class="hero-bubble" id="hero-bear-speech">Tap me, try the secret Calculator passcode <code>314159=</code>, or launch right into private chat!</div>
+      <div class="hero-stage">
+        <!-- Unboxed Floating Cast & Cryptographic Props directly on #ffffff -->
+        <div class="hero-art">
+          <div class="hero-speech-float" id="hero-bear-speech" role="status">
+            Keys locked locally. Tap Get Started anytime!
           </div>
+          <button type="button" class="hero-bear-trigger" id="hero-bear-btn" aria-label="Tap JChatt Bear Mascot">
+            <svg width="390" height="335" viewBox="0 0 390 335" fill="none" role="img" aria-label="JChatt mascot and encrypted messaging illustrations">
+              <!-- Soft organic orbital accents (no borders/boxes) -->
+              <circle cx="72" cy="118" r="7" fill="#ffc800" class="float-token"/>
+              <circle cx="332" cy="96" r="6" fill="#ce82ff" class="float-token-b"/>
+              <rect x="44" y="256" width="12" height="12" rx="3" transform="rotate(24 44 256)" fill="#1cb0f6" class="float-token-b"/>
 
-          <div class="hero-mockup-frame">
-            <div class="demo-tabs" role="tablist" aria-label="Interactive product preview">
-              <button type="button" class="demo-tab on" role="tab" aria-selected="true" data-demo="chat">Encrypted Chat</button>
-              <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="onboarding">Guided Setup</button>
-              <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="calc">Calc Disguise</button>
-            </div>
-            <div class="mockup-phone">
-              <div class="demo-stage" id="demo-stage">
-                <div class="demo-pane on" data-pane="chat">
-                  <div class="demo-hdr">
-                    <div class="demo-peer">
-                      <div class="demo-av">NR</div>
-                      <div><b>Nora Lindstrom</b><span>@nora · Keys verified</span></div>
-                    </div>
-                    <span class="demo-lock-tag">Ratchet v3</span>
-                  </div>
-                  <div class="demo-msgs" id="demo-msgs">
-                    <div class="demo-msg in">Voice note arrived encrypted. Even the relay cannot read our handle metadata.</div>
-                    <div class="demo-msg out">
-                      Session key rotated just now. Tap below to inspect ciphertext on the wire.
-                      <div class="demo-cipher">enc:v3:ratchet:k8q9m3x2...a4f1</div>
-                    </div>
-                  </div>
-                  <div class="demo-bar">
-                    <button type="button" class="demo-ping" id="demo-ping-btn">Send encrypted ping...</button>
-                    <a href="./web.html" class="demo-send" style="text-decoration:none;">Open App</a>
+              <!-- Floating Top-Left: Encrypted Shield Token -->
+              <g class="float-token">
+                <rect x="40" y="34" width="72" height="72" rx="22" transform="rotate(-11 40 34)" fill="#1cb0f6"/>
+                <path d="M77 45L94 52V66C94 78 86 86 77 90C68 86 60 78 60 66V52L77 45Z" fill="#ffffff"/>
+                <path d="M71 67L76 72L85 62" stroke="#1cb0f6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Floating Bottom-Left: Minimalist Handset with Double Ticks -->
+              <g class="float-token-b">
+                <rect x="34" y="160" width="96" height="124" rx="22" transform="rotate(-8 34 160)" fill="#ffffff" stroke="#e5e5e5" stroke-width="4"/>
+                <rect x="46" y="180" width="66" height="22" rx="11" transform="rotate(-8 46 180)" fill="#d9fdd3"/>
+                <rect x="52" y="212" width="52" height="18" rx="9" transform="rotate(-8 52 212)" fill="#ddf4ff"/>
+                <path d="M84 246L89 251L98 240M91 251L100 240" stroke="#1cb0f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Floating Top-Right: Disguise Calc Tile -->
+              <g class="float-token-b">
+                <rect x="272" y="114" width="76" height="76" rx="22" transform="rotate(11 272 114)" fill="#ffc800"/>
+                <text x="310" y="165" text-anchor="middle" fill="#8c5800" font-family="Nunito,sans-serif" font-weight="900" font-size="38" transform="rotate(11 310 152)">π</text>
+              </g>
+
+              <!-- Floating Bottom-Right: Zero-Phone Cipher Badge -->
+              <g class="float-token">
+                <rect x="256" y="214" width="92" height="44" rx="22" transform="rotate(-5 256 214)" fill="#ce82ff"/>
+                <circle cx="280" cy="234" r="9" fill="#ffffff"/>
+                <path d="M294 234H332" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Centerpiece: Sculpted JChatt Honeybear Guardian -->
+              <g>
+                <!-- Shadow beneath feet -->
+                <ellipse cx="195" cy="298" rx="76" ry="14" fill="#f0f2f4"/>
+                <!-- Torso -->
+                <ellipse cx="195" cy="232" rx="68" ry="64" fill="#d97706"/>
+                <ellipse cx="195" cy="236" rx="44" ry="44" fill="#fde68a"/>
+                <!-- Paws -->
+                <ellipse cx="132" cy="222" rx="20" ry="26" transform="rotate(-24 132 222)" fill="#b45309"/>
+                <ellipse cx="264" cy="198" rx="19" ry="27" transform="rotate(28 264 198)" fill="#b45309"/>
+                <!-- Feet -->
+                <ellipse cx="162" cy="288" rx="23" ry="14" fill="#92400e"/>
+                <ellipse cx="228" cy="288" rx="23" ry="14" fill="#92400e"/>
+                <!-- Ears -->
+                <circle cx="144" cy="108" r="24" fill="#b45309"/>
+                <circle cx="246" cy="108" r="24" fill="#b45309"/>
+                <circle cx="144" cy="108" r="13" fill="#fcd34d"/>
+                <circle cx="246" cy="108" r="13" fill="#fcd34d"/>
+                <!-- Head -->
+                <ellipse cx="195" cy="150" rx="66" ry="58" fill="#d97706"/>
+                <!-- Cheeks & Snout -->
+                <ellipse cx="195" cy="168" rx="34" ry="25" fill="#fef3c7"/>
+                <circle cx="152" cy="162" r="9" fill="#fca5a5" opacity="0.55"/>
+                <circle cx="238" cy="162" r="9" fill="#fca5a5" opacity="0.55"/>
+                <!-- Animated Eyes -->
+                <g class="bear-eye">
+                  <circle cx="171" cy="138" r="10.5" fill="#1e293b"/>
+                  <circle cx="174.5" cy="134.5" r="3.6" fill="#ffffff"/>
+                </g>
+                <g class="bear-eye">
+                  <circle cx="219" cy="138" r="10.5" fill="#1e293b"/>
+                  <circle cx="222.5" cy="134.5" r="3.6" fill="#ffffff"/>
+                </g>
+                <!-- Nose & Warm Smile -->
+                <ellipse cx="195" cy="160" rx="10" ry="7" fill="#1e293b"/>
+                <path d="M183 173C188 181 202 181 207 173" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                <!-- Green Padlock Crest on Chest -->
+                <rect x="180" y="218" width="30" height="24" rx="7" fill="#58cc02"/>
+                <path d="M187 218V212C187 207 190.5 204 195 204C199.5 204 203 207 203 212V218" stroke="#58a700" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="195" cy="230" r="3.2" fill="#ffffff"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Centered Concise Display Copy + Stacked Tactile CTAs -->
+        <div class="hero-copy">
+          <h1>The private way to message, call, and vanish.</h1>
+          <div class="hero-ctas">
+            <a href="./web.html" class="duo-cta primary">Get started</a>
+            <a href="./downloads/jchatt-v2.0.apk" class="duo-cta secondary">Download Android APK</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 74px Capability Ticker Strip (Duolingo bottom nav parity) -->
+      <div class="capability-strip" aria-label="Core capabilities">
+        <div class="cap-track">
+          <a href="#demo" class="cap-item"><span class="cap-badge" style="background:#58cc02">0</span> Zero phone</a>
+          <a href="#math" class="cap-item"><span class="cap-badge" style="background:#1cb0f6">E</span> AES-256-GCM</a>
+          <a href="#demo" class="cap-item"><span class="cap-badge" style="background:#ffc800;color:#6c4600">π</span> Decoy calc</a>
+          <a href="#sync" class="cap-item"><span class="cap-badge" style="background:#ce82ff">R</span> Double ratchet</a>
+          <a href="#sync" class="cap-item"><span class="cap-badge" style="background:#00cd9c">S</span> Offline sync</a>
+          <a href="#security" class="cap-item"><span class="cap-badge" style="background:#ff4b4b">P2P</span> WebRTC calls</a>
+          <a href="./honors.html" class="cap-item"><span class="cap-badge" style="background:#4b4b4b">12</span> BIP-39 keys</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unboxed Alternating Feature Rows -->
+    <section class="features-container" id="features">
+
+      <!-- Row 1: free. private. instant. -->
+      <article class="alt-row">
+        <div class="alt-text">
+          <h2>free. private. instant.</h2>
+          <p>
+            Spinning up JChatt takes seconds and never asks for your phone number, email, or SIM card.
+            Your 12-word recovery seed is forged locally in your browser or Android keystore, and you can
+            start messaging immediately on the <a href="./web.html" class="inline-link">instant web vault</a>.
+          </p>
+        </div>
+        <div class="alt-art">
+          <!-- Unboxed Vector Scene matching Duolingo Row 1 proportions -->
+          <svg width="390" height="320" viewBox="0 0 390 320" fill="none" aria-hidden="true">
+            <rect x="132" y="20" width="188" height="258" rx="28" fill="#ffffff" stroke="#e5e5e5" stroke-width="6"/>
+            <rect x="196" y="34" width="60" height="5" rx="2.5" fill="#e5e5e5"/>
+            <!-- Chat thread inside clean handset illustration -->
+            <path d="M150 66C150 57 157 50 166 50H278C287 50 294 57 294 66V80C294 89 287 96 278 96H160L148 104L150 86V66Z" fill="#f2f4f7"/>
+            <rect x="166" y="67" width="88" height="8" rx="4" fill="#b4bec8"/>
+            <path d="M174 126C174 117 181 110 190 110H292C301 110 308 117 308 126V142L313 156L294 148H190C181 148 174 141 174 132V126Z" fill="#d9fdd3"/>
+            <rect x="190" y="124" width="76" height="8" rx="4" fill="#58a700"/>
+            <path d="M276 132L281 137L290 126M282 137L291 126" stroke="#1cb0f6" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- #1 Pedestal Badge -->
+            <rect x="168" y="220" width="116" height="36" rx="10" fill="#ffc800"/>
+            <text x="226" y="244" text-anchor="middle" fill="#ffffff" font-family="Nunito,sans-serif" font-weight="900" font-size="18">ZERO SIM</text>
+            <!-- Friendly Bear Character peeking beside phone -->
+            <circle cx="94" cy="204" r="46" fill="#d97706"/>
+            <circle cx="62" cy="172" r="15" fill="#b45309"/>
+            <circle cx="126" cy="172" r="15" fill="#b45309"/>
+            <ellipse cx="94" cy="214" rx="22" ry="17" fill="#fef3c7"/>
+            <circle cx="80" cy="196" r="5" fill="#1e293b"/>
+            <circle cx="108" cy="196" r="5" fill="#1e293b"/>
+            <ellipse cx="94" cy="209" rx="6.5" ry="4.5" fill="#1e293b"/>
+            <path d="M87 219C91 224 97 224 101 219" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </article>
+
+      <!-- Row 2: backed by math (Reversed) -->
+      <article class="alt-row reversed" id="math">
+        <div class="alt-text">
+          <h2>backed by math.</h2>
+          <p>
+            Every message, attachment, and voice note leaves your device sealed with AES-256-GCM
+            and per-message Double Ratchet keys. Our servers only route opaque bytes, detailed in the
+            <a href="./whitepaper.html" class="inline-link">cryptographic whitepaper</a>.
+          </p>
+        </div>
+        <div class="alt-art">
+          <svg width="390" height="310" viewBox="0 0 390 310" fill="none" aria-hidden="true">
+            <!-- Elliptic Curve Gear + Alchemist Cipher Flasks on pure white -->
+            <circle cx="198" cy="156" r="108" stroke="#f0f2f4" stroke-width="18" stroke-dasharray="18 14"/>
+            <circle cx="198" cy="156" r="78" stroke="#ddf4ff" stroke-width="8"/>
+            <!-- Left Flask -->
+            <path d="M126 112H154V146L176 218C179 229 171 238 160 238H120C109 238 101 229 104 218L126 146V112Z" fill="#e8fff0" stroke="#58cc02" stroke-width="5"/>
+            <path d="M111 200L169 200L174 218C176 226 170 234 161 234H119C110 234 104 226 106 218L111 200Z" fill="#58cc02"/>
+            <circle cx="140" cy="88" r="9" fill="#58cc02" class="float-token"/>
+            <!-- Right Tall Cyan Scope -->
+            <rect x="218" y="88" width="76" height="148" rx="26" transform="rotate(-14 218 88)" fill="#1cb0f6"/>
+            <circle cx="268" cy="148" r="24" fill="#ffffff"/>
+            <path d="M258 148L266 156L281 140" stroke="#1899d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Key node pill -->
+            <rect x="134" y="248" width="136" height="32" rx="16" fill="#ce82ff"/>
+            <text x="202" y="269" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-weight="700" font-size="13">enc:v3:ratchet</text>
+          </svg>
+        </div>
+      </article>
+
+      <!-- Row 3: disguised on command (Interactive Calc Demo preserving selectors) -->
+      <article class="alt-row" id="demo">
+        <div class="alt-text">
+          <h2>disguised on command.</h2>
+          <p>
+            Need plausible deniability? Switch on Calculator+ to mask your messenger behind a
+            working arithmetic pad. Type <strong style="color:var(--eel)">314159=</strong> inside the handset on the right to see it unlock live.
+          </p>
+          <div class="demo-switch-row" role="tablist" aria-label="Interactive handset previews">
+            <button type="button" class="demo-tab on" role="tab" aria-selected="true" data-demo="chat">Live Chat</button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="onboarding">Seed Setup</button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="calc">Calculator+</button>
+          </div>
+        </div>
+
+        <div class="alt-art">
+          <div class="sculpted-device-wrap">
+            <!-- Waving Mascot peeking playfully over handset corner -->
+            <svg class="peeking-bear-corner" width="84" height="72" viewBox="0 0 84 72" fill="none" aria-hidden="true">
+              <circle cx="18" cy="24" r="12" fill="#b45309"/>
+              <circle cx="66" cy="24" r="12" fill="#b45309"/>
+              <circle cx="42" cy="40" r="28" fill="#d97706"/>
+              <ellipse cx="42" cy="49" rx="14" ry="10" fill="#fef3c7"/>
+              <circle cx="32" cy="36" r="4" fill="#1e293b"/>
+              <circle cx="52" cy="36" r="4" fill="#1e293b"/>
+              <ellipse cx="42" cy="46" rx="5" ry="3.5" fill="#1e293b"/>
+            </svg>
+
+            <div class="sculpted-phone" id="demo-stage">
+              <div class="phone-notch"></div>
+
+              <!-- Pane 1: Live Cipher Chat -->
+              <div class="demo-pane on" data-pane="chat">
+                <div style="display:flex;flex-direction:column;gap:8px" id="demo-msgs">
+                  <div class="demo-msg in">Did the Double Ratchet key rotate locally when we closed?</div>
+                  <div class="demo-msg out">
+                    Yes — sealed before leaving RAM.
+                    <div class="demo-cipher">enc:v3:ratchet:9f4a8e2c…</div>
                   </div>
                 </div>
+                <button type="button" class="demo-action-btn" id="demo-ping-btn">Seal New Local Message</button>
+              </div>
 
-                <div class="demo-pane" data-pane="onboarding">
-                  <div class="demo-duo">
-                    <div>
-                      <div class="demo-duo-top">
-                        <div class="demo-duo-track"><div class="demo-duo-fill"></div></div>
-                        <span class="demo-duo-step">Step 3 of 4</span>
-                      </div>
-                      <div class="demo-duo-mascot">
-                        <img src="./images/stickers/sticker_wave.png" alt="JChatt guide">
-                        <div class="demo-duo-bubble">Pick your default relay posture. You can adjust this anytime in Privacy.</div>
-                      </div>
-                      <div class="demo-tiers">
-                        <button type="button" class="demo-tier" data-tier="standard"><span>Standard<small>Direct TLS + Double Ratchet</small></span><span>Fast</span></button>
-                        <button type="button" class="demo-tier on" data-tier="strict"><span>Strict<small>Sealed sender + EXIF strip</small></span><span>Default</span></button>
-                        <button type="button" class="demo-tier" data-tier="stealth"><span>Stealth<small>Calculator disguise + padded frames</small></span><span>Max</span></button>
-                      </div>
-                    </div>
-                    <a href="./web.html" class="demo-send" style="display:block;text-align:center;text-decoration:none;padding:10px;">Continue Setup</a>
-                  </div>
+              <!-- Pane 2: Ascending Audio Onboarding Quiz -->
+              <div class="demo-pane" data-pane="onboarding">
+                <div>
+                  <div class="demo-progress"><i></i></div>
+                  <p style="font-size:13px;font-weight:800;color:var(--eel);margin:10px 0">Pick identity mode (ascends chime):</p>
+                  <button type="button" class="demo-tier on"><span>Zero-Phone @ID</span><span>30s</span></button>
+                  <button type="button" class="demo-tier"><span>12-Word BIP-39 Seed</span><span>Self-custody</span></button>
+                  <button type="button" class="demo-tier"><span>Calculator+ Vault</span><span>314159=</span></button>
                 </div>
+              </div>
 
-                <div class="demo-pane" data-pane="calc">
-                  <div class="demo-calc">
-                    <div class="demo-calc-note" id="demo-calc-note">Enter passcode 314159 and press =</div>
-                    <div class="demo-calc-disp" id="demo-calc-disp">0</div>
-                    <div class="demo-calc-grid">
-                      <button type="button" class="demo-ckey fn" data-ck="C">AC</button>
-                      <button type="button" class="demo-ckey fn" data-ck="B">DEL</button>
-                      <button type="button" class="demo-ckey fn" data-ck="%">%</button>
-                      <button type="button" class="demo-ckey fn" data-ck="/">÷</button>
-                      <button type="button" class="demo-ckey" data-ck="7">7</button>
-                      <button type="button" class="demo-ckey" data-ck="8">8</button>
-                      <button type="button" class="demo-ckey" data-ck="9">9</button>
-                      <button type="button" class="demo-ckey fn" data-ck="*">×</button>
-                      <button type="button" class="demo-ckey" data-ck="4">4</button>
-                      <button type="button" class="demo-ckey" data-ck="5">5</button>
-                      <button type="button" class="demo-ckey" data-ck="6">6</button>
-                      <button type="button" class="demo-ckey fn" data-ck="-">-</button>
-                      <button type="button" class="demo-ckey" data-ck="1">1</button>
-                      <button type="button" class="demo-ckey" data-ck="2">2</button>
-                      <button type="button" class="demo-ckey" data-ck="3">3</button>
-                      <button type="button" class="demo-ckey fn" data-ck="+">+</button>
-                      <button type="button" class="demo-ckey" data-ck="0" style="grid-column:span 2;">0</button>
-                      <button type="button" class="demo-ckey" data-ck=".">.</button>
-                      <button type="button" class="demo-ckey eq" data-ck="=">=</button>
-                    </div>
-                  </div>
+              <!-- Pane 3: Live Working Calculator Disguise -->
+              <div class="demo-pane" data-pane="calc">
+                <div class="demo-calc-disp" id="demo-calc-disp">0</div>
+                <div class="demo-calc-grid">
+                  <button type="button" class="demo-ckey fn" data-ck="C">C</button>
+                  <button type="button" class="demo-ckey fn" data-ck="B">⌫</button>
+                  <button type="button" class="demo-ckey fn" data-ck="/">÷</button>
+                  <button type="button" class="demo-ckey fn" data-ck="*">×</button>
+                  <button type="button" class="demo-ckey" data-ck="7">7</button>
+                  <button type="button" class="demo-ckey" data-ck="8">8</button>
+                  <button type="button" class="demo-ckey" data-ck="9">9</button>
+                  <button type="button" class="demo-ckey fn" data-ck="-">−</button>
+                  <button type="button" class="demo-ckey" data-ck="4">4</button>
+                  <button type="button" class="demo-ckey" data-ck="5">5</button>
+                  <button type="button" class="demo-ckey" data-ck="6">6</button>
+                  <button type="button" class="demo-ckey fn" data-ck="+">+</button>
+                  <button type="button" class="demo-ckey" data-ck="1">1</button>
+                  <button type="button" class="demo-ckey" data-ck="2">2</button>
+                  <button type="button" class="demo-ckey" data-ck="3">3</button>
+                  <button type="button" class="demo-ckey eq" data-ck="=">=</button>
+                  <button type="button" class="demo-ckey" style="grid-column:span 2" data-ck="0">0</button>
+                  <button type="button" class="demo-ckey" data-ck=".">.</button>
+                  <button type="button" class="demo-ckey fn" data-ck="%">%</button>
                 </div>
+                <div class="demo-calc-note" id="demo-calc-note">Dial 314159 and press =</div>
               </div>
             </div>
           </div>
         </div>
+      </article>
 
-        <!-- Right: Bold Hero Headline & 4px Lip Stacked CTAs -->
-        <div class="hero-copy">
-          <div class="hero-eyebrow">Zero Phone Numbers · AES-256-GCM · Offline Sync</div>
-          <h1 class="hero-title">The <span>private</span> way to chat without a phone number.</h1>
-          <p class="hero-sub">
-            Derived from your 12-word recovery seed on your own hardware. End-to-end encrypted messages, voice notes, WebRTC calls, and a working Calculator disguise.
+      <!-- Row 4: always synced. even closed. (Reversed) -->
+      <article class="alt-row reversed" id="sync">
+        <div class="alt-text">
+          <h2>always synced.<br>even closed.</h2>
+          <p>
+            JChatt uses background WorkManager wakeups on Android and Service Worker background sync on
+            Web so incoming ratchet messages catch up cleanly even when your screen has been asleep all night.
           </p>
-          <div class="hero-cta-stack">
-            <a href="./web.html" class="duo-cta primary cta-spark">
-              <svg class="cta-spark-star s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z"/></svg>
-              Get started on Web
-              <svg class="cta-spark-star s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z"/></svg>
-            </a>
-            <a href="./downloads/jchatt-v2.0.apk" class="duo-cta secondary">
-              Download Android APK (Free)
-            </a>
-          </div>
-          <div class="hero-trust-row">
-            <span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg> No SIM Card</span>
-            <span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg> 0 Trackers</span>
-            <span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg> ~48 MB Native APK</span>
-          </div>
+        </div>
+        <div class="alt-art">
+          <!-- Unboxed Isometric Connected Devices matching Duolingo Row 4 -->
+          <svg width="390" height="310" viewBox="0 0 390 310" fill="none" aria-hidden="true">
+            <!-- Connecting Encrypted Arcs -->
+            <path d="M126 114C178 66 238 68 272 126" stroke="#1cb0f6" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+            <path d="M114 210C172 252 246 248 278 206" stroke="#58cc02" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+            <!-- Tilted Gold Device -->
+            <g transform="rotate(-10 105 160)">
+              <rect x="46" y="74" width="112" height="170" rx="22" fill="#e5e5e5"/>
+              <rect x="52" y="70" width="112" height="170" rx="22" fill="#ffffff" stroke="#ff9600" stroke-width="6"/>
+              <circle cx="108" cy="144" r="26" fill="#ffc800"/>
+              <path d="M98 144L106 152L120 137" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- Tilted Macaw Blue Device -->
+            <g transform="rotate(10 278 160)">
+              <rect x="224" y="78" width="112" height="170" rx="22" fill="#d0e8f5"/>
+              <rect x="218" y="74" width="112" height="170" rx="22" fill="#ffffff" stroke="#1cb0f6" stroke-width="6"/>
+              <rect x="242" y="114" width="64" height="16" rx="8" fill="#58cc02"/>
+              <rect x="242" y="142" width="52" height="16" rx="8" fill="#ddf4ff"/>
+              <rect x="242" y="170" width="64" height="16" rx="8" fill="#f7f7f7"/>
+            </g>
+          </svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- Band 2: Anywhere Platform Showcase (Matching Duolingo Gijhh) -->
+    <section class="anywhere-band">
+      <div class="anywhere-floaters" aria-hidden="true">
+        <svg width="100%" height="100%" viewBox="0 0 1360 440" preserveAspectRatio="xMidYMid slice" fill="none">
+          <g class="float-token">
+            <rect x="76" y="110" width="116" height="196" rx="24" transform="rotate(-18 76 110)" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <rect x="102" y="164" width="54" height="54" rx="14" transform="rotate(-18 102 164)" fill="#1cb0f6"/>
+          </g>
+          <g class="float-token-b">
+            <rect x="248" y="290" width="58" height="58" rx="16" transform="rotate(12 248 290)" fill="#ce82ff"/>
+            <circle cx="290" cy="134" r="18" fill="#ffc800"/>
+          </g>
+          <g class="float-token-b">
+            <rect x="1116" y="128" width="124" height="206" rx="26" transform="rotate(15 1116 128)" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <rect x="1136" y="178" width="68" height="22" rx="11" transform="rotate(15 1136 178)" fill="#58cc02"/>
+          </g>
+          <g class="float-token">
+            <rect x="1010" y="294" width="54" height="54" rx="16" transform="rotate(-14 1010 294)" fill="#00cd9c"/>
+          </g>
+        </svg>
+      </div>
+      <div class="anywhere-center">
+        <h2>chat anywhere,<br>vanish anytime</h2>
+        <div class="store-buttons">
+          <a href="./downloads/jchatt-v2.0.apk" class="store-pill">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#58cc02" aria-hidden="true"><path d="M17.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2m-11 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2m11.4-5.1 1.9-3.3a.4.4 0 0 0-.7-.4l-1.9 3.3a11.3 11.3 0 0 0-10.4 0L4.9 5.2a.4.4 0 0 0-.7.4l1.9 3.3A10.7 10.7 0 0 0 1 17.6V19a1 1 0 0 0 1 1h20a1 1 0 0 0 1-1v-1.4a10.7 10.7 0 0 0-5.1-8.7"/></svg>
+            <div><small>Download native</small><strong>Android APK</strong></div>
+          </a>
+          <a href="./web.html" class="store-pill">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1cb0f6" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 20h8M12 18v2"/></svg>
+            <div><small>Launch instant</small><strong>Web Vault PWA</strong></div>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- 74px Capability Carousel Bar -->
-    <nav class="cap-strip" aria-label="Core Privacy Capabilities">
-      <div class="cap-inner">
-        <span class="cap-item"><i class="cap-dot"></i> No Phone Number</span>
-        <span class="cap-item"><i class="cap-dot" style="background:var(--macaw)"></i> AES-256-GCM</span>
-        <span class="cap-item"><i class="cap-dot" style="background:var(--fox)"></i> Forward Ratchet v3</span>
-        <span class="cap-item"><i class="cap-dot"></i> Background Android Sync</span>
-        <span class="cap-item"><i class="cap-dot" style="background:var(--bee)"></i> Duress Vault 9999</span>
-        <span class="cap-item"><i class="cap-dot" style="background:var(--teal)"></i> WebRTC DTLS-SRTP</span>
-      </div>
-    </nav>
+    <!-- Band 3: Midnight Cosmos #100f3e Contrast Section (Matching Duolingo LlPOq) -->
+    <section class="cosmos-band" id="security">
+      <div class="cosmos-inner">
+        <div class="cosmos-hero">
+          <!-- Monumental Tilted 3D Holographic Shield Emblem -->
+          <div style="display:flex;justify-content:center">
+            <svg width="280" height="310" viewBox="0 0 280 310" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="holoGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#58cc02"/>
+                  <stop offset="50%" stop-color="#1cb0f6"/>
+                  <stop offset="100%" stop-color="#ce82ff"/>
+                </linearGradient>
+              </defs>
+              <g transform="rotate(-12 140 155)">
+                <rect x="48" y="34" width="184" height="238" rx="36" fill="#2c3370"/>
+                <rect x="58" y="26" width="184" height="238" rx="36" fill="#181f4d" stroke="#3c4dff" stroke-width="4"/>
+                <path d="M150 92L192 108V142C192 172 173 196 150 206C127 196 108 172 108 142V108L150 92Z" fill="url(#holoGrad)"/>
+                <circle cx="150" cy="144" r="18" fill="#100f3e"/>
+                <path d="M143 144L148 149L158 138" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </div>
 
-    <!-- Alternating 988px Editorial Feature Sections (Duolingo Signature Rhythm) -->
-    <section class="alt-sections" id="features">
-      <div class="alt-row">
-        <div class="alt-text">
-          <h2>private. simple. instant.</h2>
-          <p>Other apps bind your identity to a SIM card and upload your address book. JChatt creates your @handle and 12-word recovery phrase purely on your device in 30 seconds — zero email, zero SMS, zero corporate graph.</p>
-        </div>
-        <div class="alt-visual">
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--wolf);margin-bottom:10px">On-Device 12-Word Seed Identity</div>
-          <div class="seed-mini-grid">
-            <div class="seed-mini-word"><em>1.</em>jasper</div>
-            <div class="seed-mini-word"><em>2.</em>haven</div>
-            <div class="seed-mini-word"><em>3.</em>amber</div>
-            <div class="seed-mini-word"><em>4.</em>juniper</div>
-            <div class="seed-mini-word"><em>5.</em>anchor</div>
-            <div class="seed-mini-word"><em>6.</em>fjord</div>
-            <div class="seed-mini-word"><em>7.</em>orbit</div>
-            <div class="seed-mini-word"><em>8.</em>birch</div>
-            <div class="seed-mini-word"><em>9.</em>dawn</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="alt-row rev">
-        <div class="alt-text">
-          <h2>backed by cryptography</h2>
-          <p>Messages, photos, documents, and voice notes are sealed locally under AES-256-GCM with per-message nonces and Double Ratchet v3 key rotation before leaving your device.</p>
-        </div>
-        <div class="alt-visual">
-          <div class="sync-card-row">
-            <span class="sync-ic" style="background:#edfad8;color:#3a7d00">V3</span>
-            <div><b style="display:block;font-size:14px">Double Ratchet Key Rotation</b><span style="font-size:12px;color:var(--wolf)">Distinct CEK per photo, voice &amp; file attachment</span></div>
-          </div>
-          <div class="sync-card-row">
-            <span class="sync-ic" style="background:#e0f4ff;color:#0284c7">E2E</span>
-            <div><b style="display:block;font-size:14px">Tamper-Evident Envelopes</b><span style="font-size:12px;color:var(--wolf)">Modified ciphertexts rejected before UI rendering</span></div>
-          </div>
-          <div class="sync-card-row">
-            <span class="sync-ic" style="background:#fff3d6;color:#b45309">10s</span>
-            <div><b style="display:block;font-size:14px">Ephemeral Burn &amp; Timers</b><span style="font-size:12px;color:var(--wolf)">10s, 1h, 24h, 7d, or Burn-After-Reading</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="alt-row">
-        <div class="alt-text">
-          <h2>always synced, even closed</h2>
-          <p>Queue a message offline and close the app or switch off data. Native Android JobScheduler, SQLite WAL persistence, and our unified Service Worker flush pending ciphertexts and deliver incoming alerts the instant connectivity returns.</p>
-        </div>
-        <div class="alt-visual">
-          <div class="sync-card-row">
-            <span class="sync-ic" style="background:#edfad8;color:#3a7d00">DB</span>
-            <div><b style="display:block;font-size:14px">SQLite WAL + IndexedDB Outbox</b><span style="font-size:12px;color:var(--wolf)">Survives force-close &amp; browser reloads safely</span></div>
-          </div>
-          <div class="sync-card-row">
-            <span class="sync-ic" style="background:#ffe5d9;color:#c2410c">BG</span>
-            <div><b style="display:block;font-size:14px">Background Closed-App Delivery</b><span style="font-size:12px;color:var(--wolf)">Boot-persisted Android sync &amp; direct reply alerts</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="alt-row rev">
-        <div class="alt-text">
-          <h2>disguise on command</h2>
-          <p>Need extra cover? Flip App Disguise into a real working scientific calculator, Notes app, or Weather forecast — or enter your 4-digit Duress PIN to open a plausible decoy inbox under pressure.</p>
-        </div>
-        <div class="alt-visual" style="background:#131f24;color:#fff;border-color:#263842;box-shadow:0 6px 0 #080f13">
-          <div style="font:700 12px/1 var(--font-mono);color:#58cc02;margin-bottom:8px">CALCULATOR+ DISGUISE</div>
-          <div style="font-size:28px;font-weight:800;font-family:var(--font-mono);text-align:right;padding:10px;background:#202f36;border-radius:12px;margin-bottom:10px">314159 = UNLOCKED</div>
-          <div style="font-size:12.5px;color:#a7c0cc">Standard arithmetic runs normally until your secret code is entered.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Full-Bleed Deep Contrast Section -->
-    <section class="dark-band" id="security">
-      <div class="dark-inner">
-        <div class="honors-banner">
-          <div style="flex:1;min-width:260px">
-            <div class="section-kicker" style="color:var(--bee)">★ Special Recognition</div>
-            <h3 style="font-family:var(--font-display);font-size:24px;font-weight:900;margin-bottom:6px">Honoring the Privacy Pioneers Behind JChatt</h3>
-            <p style="font-size:14.5px;color:#b4c9d4">Shaped by <strong>Sree Vinayak K. Praveen</strong> (Founding Ideator) and <strong>Jackson Wright</strong> (Lead Engineering &amp; Design).</p>
-            <div class="honors-avatars">
-              <div class="mini-honoree"><img src="./images/honors/sree_vinayak.jpg" alt="Sree Vinayak"><span>Sree Vinayak K. Praveen</span></div>
-              <div class="mini-honoree"><img src="./images/honors/jackson_wright.jpg" alt="Jackson Wright"><span>Jackson Wright</span></div>
+          <div class="cosmos-copy">
+            <div class="cosmos-kicker">Open Audit &amp; Honors</div>
+            <h2>zero phone numbers.<br>verifiable custody.</h2>
+            <p>
+              Built in the open with zero trackers and verifiable client-side encryption.
+              Explore the founding engineering pioneers and inspect our live architecture head-to-head.
+            </p>
+            <div class="pioneers-inline">
+              <div class="pioneer-chip"><img src="./images/honors/sree_vinayak.jpg" alt="Sree Vinayak K. Praveen"><span>Sree Vinayak K. Praveen</span></div>
+              <div class="pioneer-chip"><img src="./images/honors/jackson_wright.jpg" alt="Jackson Wright"><span>Jackson Wright</span></div>
             </div>
+            <a href="./honors.html" class="duo-cta cosmos-white">Explore Hall of Honors →</a>
           </div>
-          <a href="./honors.html" class="btn-gold">Explore Hall of Honors →</a>
         </div>
 
-        <div class="section-kicker">Architecture Comparison</div>
-        <h2 class="section-title">How JChatt Compares to Mainstream Apps</h2>
-        <p class="section-desc">Clear, verifiable architectural differences across identity, stealth, and local custody.</p>
-
+        <!-- Comparison Table -->
         <div class="table-container">
           <table class="comparison-table">
             <thead>
@@ -778,40 +1323,44 @@
           </table>
         </div>
 
+        <!-- Minimal Border-Top Q&A -->
         <div id="faq" class="faq-grid">
-          <div class="faq-card">
+          <div class="faq-item">
             <h3>How do I recover my account without a phone number?</h3>
-            <p>During setup, JChatt generates a 12-word recovery seed on your device. Entering those 12 words (or scanning an 8-char pair code) restores your keys on any phone or browser.</p>
+            <p>JChatt generates a 12-word recovery seed locally on your device. Entering those 12 words (or scanning an 8-char pair code) restores your keys anywhere.</p>
           </div>
-          <div class="faq-card">
+          <div class="faq-item">
             <h3>Can servers read my messages or listen to calls?</h3>
-            <p>Messages and media are encrypted client-side with AES-256-GCM before transit, and calls connect peer-to-peer over WebRTC DTLS-SRTP.</p>
+            <p>Messages and files are sealed client-side with AES-256-GCM before transit, and voice/video connect peer-to-peer over WebRTC DTLS-SRTP.</p>
           </div>
-          <div class="faq-card">
+          <div class="faq-item">
             <h3>How does the Calculator Disguise unlock?</h3>
-            <p>Enable Calculator+ in Shield Settings. Normal math works identically; entering <code>314159=</code> (or your PIN) opens your encrypted inbox immediately.</p>
+            <p>Enable Calculator+ in Shield Settings. Arithmetic works normally; entering <code>314159=</code> (or your own PIN) opens your encrypted vault instantly.</p>
           </div>
-          <div class="faq-card">
+          <div class="faq-item">
             <h3>Is JChatt free and open source?</h3>
-            <p>Yes — zero subscriptions, zero ads, and public repository access on GitHub along with downloadable Android APK builds.</p>
+            <p>Yes — zero ads, zero telemetry, public source repository, and verified APK releases under <code>compliance.html</code> documentation.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Final Celebratory Band -->
-    <section class="final-cta">
-      <div class="final-cta-inner">
-        <button type="button" class="bear-poke" id="footer-bear-btn" aria-label="Celebrate with JChatt bear">
-          <img src="./images/stickers/sticker_celebrate.png" alt="JChatt mascot celebrating">
-        </button>
-        <h2>chat freely with jchatt.</h2>
-        <p>Start in 30 seconds on any browser or install the native Android APK.</p>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px">
-          <a href="./web.html" class="duo-cta primary">Launch Web Messenger</a>
-          <a href="./downloads/jchatt-v2.0.apk" class="duo-cta secondary">Download Android APK</a>
-        </div>
+    <!-- Band 4: Finale Sweeping Wave into Vibrant Green 5-Column Footer (Matching Duo F71XF) -->
+    <section class="final-band">
+      <div class="final-head">
+        <h2>own your privacy<br>with jchatt</h2>
+        <a href="./web.html" class="duo-cta primary">Get started</a>
       </div>
+
+      <svg class="wave-horizon" viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M0 95C220 25 410 55 560 155C650 215 790 215 880 155C1030 55 1220 25 1440 95V240H0V95Z" fill="#58cc02"/>
+        <!-- Centered floating green-trimmed phone crest peeking from wave -->
+        <rect x="650" y="34" width="140" height="190" rx="22" fill="#ffffff" stroke="#58a700" stroke-width="6"/>
+        <ellipse cx="720" cy="116" rx="34" ry="16" transform="rotate(-14 720 116)" fill="#ffc800"/>
+        <circle cx="525" cy="96" r="24" fill="#ff4b4b"/>
+        <circle cx="916" cy="92" r="22" fill="#ff9600"/>
+        <circle cx="1010" cy="144" r="30" fill="#00cd9c"/>
+      </svg>
     </section>
   </main>
 
@@ -866,6 +1415,11 @@
 
   <script>
     (function () {
+      var topbar = document.getElementById('topbar');
+      window.addEventListener('scroll', function () {
+        if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 12);
+      }, { passive: true });
+
       var actx = null;
       function getCtx() {
         var C = window.AudioContext || window.webkitAudioContext;
@@ -874,51 +1428,67 @@
         if (actx.state === 'suspended') actx.resume().catch(function () {});
         return actx;
       }
-      function chime(f0, f1, dur, peak, type) {
+
+      /* Warm Woodblock / Marimba Synthesis (layered fundamental + octave + mallet attack) */
+      function marimba(freq, dur, vol) {
         try {
           var c = getCtx();
           if (!c) return;
           var now = c.currentTime;
-          var o = c.createOscillator(), g = c.createGain();
-          o.type = type || 'sine';
-          o.frequency.setValueAtTime(f0, now);
-          if (f1) o.frequency.exponentialRampToValueAtTime(f1, now + dur * 0.85);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(peak || 0.09, now + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-          o.connect(g); g.connect(c.destination);
-          o.start(now); o.stop(now + dur + 0.03);
+          var d = dur || 0.14;
+          var v = vol || 0.11;
+          var o1 = c.createOscillator(), o2 = c.createOscillator();
+          var g1 = c.createGain(), g2 = c.createGain();
+          o1.type = 'triangle';
+          o2.type = 'sine';
+          o1.frequency.setValueAtTime(freq, now);
+          o2.frequency.setValueAtTime(freq * 2, now);
+          g1.gain.setValueAtTime(0.0001, now);
+          g1.gain.linearRampToValueAtTime(v, now + 0.006);
+          g1.gain.exponentialRampToValueAtTime(0.0008, now + d);
+          g2.gain.setValueAtTime(0.0001, now);
+          g2.gain.linearRampToValueAtTime(v * 0.35, now + 0.004);
+          g2.gain.exponentialRampToValueAtTime(0.0006, now + d * 0.55);
+          o1.connect(g1); g1.connect(c.destination);
+          o2.connect(g2); g2.connect(c.destination);
+          o1.start(now); o2.start(now);
+          o1.stop(now + d + 0.03); o2.stop(now + d + 0.03);
         } catch (e) {}
       }
 
       document.addEventListener('pointerdown', function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest('.duo-cta, .nav-cta-btn, .demo-tier, .demo-ckey') : null;
+        var b = ev.target && ev.target.closest ? ev.target.closest('.duo-cta, .store-pill, .demo-tab, .demo-tier, .demo-ckey, .demo-action-btn') : null;
         if (b) {
           b.classList.add('is-pressed');
-          chime(210, 120, 0.026, 0.08, 'triangle');
-          try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+          marimba(240, 0.036, 0.08);
+          try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
         }
       }, { passive: true });
       function clearPressed() {
         var list = document.querySelectorAll('.is-pressed');
         if (!list.length) return;
         list.forEach(function (el) { el.classList.remove('is-pressed'); });
-        chime(460, 680, 0.036, 0.06, 'sine');
+        marimba(523.25, 0.055, 0.07);
       }
       document.addEventListener('pointerup', clearPressed, { passive: true });
       document.addEventListener('pointercancel', clearPressed, { passive: true });
 
-      ['hero-bear-btn', 'footer-bear-btn'].forEach(function (id) {
-        var btn = document.getElementById(id);
-        if (!btn) return;
-        btn.addEventListener('click', function () {
-          btn.classList.remove('poked'); void btn.offsetWidth; btn.classList.add('poked');
-          chime(587.33, 880, 0.14, 0.11, 'sine');
-          try { if (navigator.vibrate) navigator.vibrate([12, 30, 16]); } catch (e) {}
-          var sp = document.getElementById('hero-bear-speech');
-          if (id === 'hero-bear-btn' && sp) sp.textContent = 'Encrypted & purring locally! Click "Get started on Web" whenever you are ready.';
+      var bearBtn = document.getElementById('hero-bear-btn');
+      var bearSpeech = document.getElementById('hero-bear-speech');
+      if (bearBtn) {
+        bearBtn.addEventListener('click', function () {
+          bearBtn.classList.remove('poked'); void bearBtn.offsetWidth; bearBtn.classList.add('poked');
+          marimba(587.33, 0.14, 0.1);
+          setTimeout(function () { marimba(880, 0.18, 0.1); }, 70);
+          try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) {}
+          if (bearSpeech) {
+            bearSpeech.textContent = 'Encrypted locally! Tap Get Started whenever ready.';
+            bearSpeech.classList.add('visible');
+            clearTimeout(bearBtn._t);
+            bearBtn._t = setTimeout(function () { bearSpeech.classList.remove('visible'); }, 3500);
+          }
         });
-      });
+      }
 
       var tabs = document.querySelectorAll('.demo-tab');
       var panes = document.querySelectorAll('.demo-pane');
@@ -926,7 +1496,7 @@
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
           var id = tab.getAttribute('data-demo');
-          chime(560, 720, 0.04, 0.07, 'sine');
+          marimba(659.25, 0.09, 0.09);
           tabs.forEach(function (t) {
             var on = t === tab;
             t.classList.toggle('on', on);
@@ -943,7 +1513,8 @@
       if (pingBtn && msgs) {
         pingBtn.addEventListener('click', function () {
           pingCount += 1;
-          chime(540, 960, 0.07, 0.09, 'triangle');
+          marimba(698.46, 0.11, 0.1);
+          setTimeout(function () { marimba(987.77, 0.14, 0.09); }, 55);
           if (msgs.children.length > 3) msgs.removeChild(msgs.children[1]);
           var row = document.createElement('div');
           row.className = 'demo-msg out';
@@ -961,7 +1532,7 @@
         btn.addEventListener('click', function () {
           document.querySelectorAll('.demo-tier').forEach(function (b) { b.classList.remove('on'); });
           btn.classList.add('on');
-          chime(tierNotes[idx % 3], tierNotes[idx % 3] * 1.15, 0.09, 0.1, 'sine');
+          marimba(tierNotes[idx % 3], 0.13, 0.1);
         });
       });
 
@@ -973,18 +1544,29 @@
           var k = btn.getAttribute('data-ck');
           if (k === 'C') {
             buf = '0';
-            if (note) { note.textContent = 'Enter passcode 314159 and press ='; note.classList.remove('unlocked'); }
+            if (note) { note.textContent = 'Dial 314159 and press ='; note.classList.remove('unlocked'); }
           } else if (k === 'B') {
             buf = buf.length > 1 ? buf.slice(0, -1) : '0';
           } else if (k === '=') {
             if (buf === '314159') {
               buf = 'UNLOCKED';
-              chime(659.25, 1046.5, 0.22, 0.12, 'sine');
+              marimba(523.25, 0.12, 0.1);
+              setTimeout(function () { marimba(659.25, 0.12, 0.1); }, 70);
+              setTimeout(function () { marimba(783.99, 0.14, 0.1); }, 140);
+              setTimeout(function () { marimba(1046.5, 0.22, 0.11); }, 210);
+              try { if (navigator.vibrate) navigator.vibrate([60, 20, 300]); } catch (e) {}
               if (note) { note.textContent = 'Vault decrypted cleanly — zero traces left.'; note.classList.add('unlocked'); }
             } else {
               try {
                 if (/^[0-9+\-*/.% ]+$/.test(buf)) buf = String(Math.round(Function('return ' + buf)() * 1e6) / 1e6);
-              } catch (e) { buf = 'ERR'; }
+                else throw new Error('bad');
+              } catch (e) {
+                buf = 'ERR';
+                if (stage) {
+                  stage.classList.remove('shake-err'); void stage.offsetWidth; stage.classList.add('shake-err');
+                  marimba(180, 0.16, 0.12);
+                }
+              }
             }
           } else {
             buf = (buf === '0' || buf === 'UNLOCKED' || buf === 'ERR') ? k : (buf + k).slice(0, 14);
