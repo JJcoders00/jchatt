@@ -250,6 +250,19 @@ async function capture() {
       window.JCHATT.LV.winfo = true;
       document.documentElement.setAttribute('data-theme', 'light');
       window.JCHATT.go('chats');
+      if (Engine) {
+        Engine.chats = {
+          demo_nora: { id: 'demo_nora', name: 'Nora Lindstrom', handle: '@nora.sec', kind: 'dm', unread: 2, lastTs: now - 120000, lastText: 'Rotated our Double Ratchet keypair locally.' },
+          demo_kai: { id: 'demo_kai', name: 'Kai Sato', handle: '@kai.arch', kind: 'dm', unread: 0, lastTs: now - 900000, lastText: 'Verified the signed voice note transcript.' },
+          demo_ops: { id: 'demo_ops', name: 'Field Research Group', handle: '#field.ops', kind: 'group', unread: 0, lastTs: now - 3600000, lastText: 'Shared offline safety checklist PDF.' }
+        };
+        Engine.messagesByChat = {
+          demo_nora: {
+            m0: { id: 'm0', from: 'demo_me', sender: 'me', text: 'Did the backup ratchet key rotate cleanly after close?', ts: now - 240000, deliveredTo: { peer: true }, seenBy: { peer: true } },
+            m1: { id: 'm1', from: 'nora', sender: 'peer', text: 'Rotated our Double Ratchet keypair locally.', ts: now - 120000 }
+          }
+        };
+      }
       window.JCHATT.render(true);
     }
   });

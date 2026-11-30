@@ -14,25 +14,25 @@
             "viewportWidth": 360,
             "scrollWidth": 360,
             "hasHorizontalOverflow": false,
-            "overflowCount": 43,
+            "overflowCount": 37,
             "overflowSample": [
               {
                 "tag": "a",
                 "className": "cap-item",
-                "right": 492,
-                "excess": 132
-              },
-              {
-                "tag": "span",
-                "className": "cap-badge",
-                "right": 383,
-                "excess": 23
+                "right": 403,
+                "excess": 43
               },
               {
                 "tag": "a",
                 "className": "cap-item",
-                "right": 688,
-                "excess": 328
+                "right": 510,
+                "excess": 150
+              },
+              {
+                "tag": "span",
+                "className": "cap-badge",
+                "right": 443,
+                "excess": 83
               }
             ],
             "smallTapTargetsCount": 0,
@@ -48,25 +48,25 @@
             "viewportWidth": 393,
             "scrollWidth": 393,
             "hasHorizontalOverflow": false,
-            "overflowCount": 37,
+            "overflowCount": 32,
             "overflowSample": [
               {
                 "tag": "a",
                 "className": "cap-item",
-                "right": 492,
-                "excess": 99
+                "right": 403,
+                "excess": 10
               },
               {
                 "tag": "a",
                 "className": "cap-item",
-                "right": 688,
-                "excess": 295
+                "right": 510,
+                "excess": 117
               },
               {
                 "tag": "span",
                 "className": "cap-badge",
-                "right": 544,
-                "excess": 151
+                "right": 443,
+                "excess": 50
               }
             ],
             "smallTapTargetsCount": 0,
@@ -82,25 +82,25 @@
             "viewportWidth": 412,
             "scrollWidth": 412,
             "hasHorizontalOverflow": false,
-            "overflowCount": 37,
+            "overflowCount": 30,
             "overflowSample": [
               {
                 "tag": "a",
                 "className": "cap-item",
-                "right": 492,
-                "excess": 80
-              },
-              {
-                "tag": "a",
-                "className": "cap-item",
-                "right": 688,
-                "excess": 276
+                "right": 510,
+                "excess": 98
               },
               {
                 "tag": "span",
                 "className": "cap-badge",
-                "right": 544,
-                "excess": 132
+                "right": 443,
+                "excess": 31
+              },
+              {
+                "tag": "a",
+                "className": "cap-item",
+                "right": 649,
+                "excess": 237
               }
             ],
             "smallTapTargetsCount": 0,
@@ -116,25 +116,19 @@
             "viewportWidth": 768,
             "scrollWidth": 768,
             "hasHorizontalOverflow": false,
-            "overflowCount": 10,
+            "overflowCount": 2,
             "overflowSample": [
               {
                 "tag": "a",
                 "className": "cap-item",
-                "right": 860,
-                "excess": 92
-              },
-              {
-                "tag": "a",
-                "className": "cap-item",
-                "right": 1037,
-                "excess": 269
+                "right": 877,
+                "excess": 109
               },
               {
                 "tag": "span",
                 "className": "cap-badge",
-                "right": 912,
-                "excess": 144
+                "right": 791,
+                "excess": 23
               }
             ],
             "smallTapTargetsCount": 0,

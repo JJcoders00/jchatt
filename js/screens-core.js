@@ -529,6 +529,7 @@
       }
       return '<div class="scr ob-duo">'
         + duoTop(20, '', '<button style="color:var(--mute);font-weight:700;font-size:13px" data-go="restore-account">Sign in</button>')
+        + '<div class="duo-body">'
         + reconnectCard
         + '<div class="duo-hero">'
         + '<div class="duo-bear">' + global.JCA.mascot('wave', 92) + '</div>'
@@ -538,7 +539,7 @@
         + '<div class="duo-fact">' + ico('lock', 'lime') + '<div><b>End-to-end encrypted</b><span>Messages, photos, voice notes, and calls stay on your keys.</span></div></div>'
         + '<div class="duo-fact">' + ico('timer', 'ink') + '<div><b>Vanish on your schedule</b><span>Set 10-second timers or burn-after-reading per thread.</span></div></div>'
         + '<div class="duo-fact">' + ico('mask', 'org') + '<div><b>Disguise & Duress PIN</b><span>Switch into a working calculator or decoy inbox in one tap.</span></div></div>'
-        + '</div>'
+        + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Get started', '', 'data-go="welcome-2"')
         + btn('I already have a handle', 'outline', 'data-go="restore-account"')
@@ -556,6 +557,7 @@
       ];
       return '<div class="scr ob-duo">'
         + duoTop(40, 'welcome-1', '<button style="color:var(--mute);font-weight:700;font-size:13px" data-go="restore-account">Sign in</button>')
+        + '<div class="duo-body">'
         + '<div class="duo-hero">'
         + '<div class="duo-bear">' + global.JCA.mascot('think', 92) + '</div>'
         + '<div class="duo-speech">Pick how private your new account should start. You can tune everything later.</div>'
@@ -569,7 +571,7 @@
             + '<span class="duo-ck">' + (on ? I('check', 13) : '') + '</span>'
             + '</button>';
         }).join('')
-        + '</div>'
+        + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Continue', '', 'data-go="welcome-3"')
         + '</div></div>';
@@ -578,6 +580,7 @@
     'welcome-3': function () {
       return '<div class="scr ob-duo">'
         + duoTop(56, 'welcome-2', '')
+        + '<div class="duo-body">'
         + '<div class="duo-hero">'
         + '<div class="duo-bear">' + global.JCA.mascot('secret', 92) + '</div>'
         + '<div class="duo-speech">Your identity lives inside 12 recovery words — never linked to a phone number or SIM.</div>'
@@ -585,7 +588,7 @@
         + '<div class="duo-facts">'
         + '<div class="duo-fact">' + ico('key', 'lime') + '<div><b>Generated on your device</b><span>Only you hold your private handle credentials and phrase.</span></div></div>'
         + '<div class="duo-fact">' + ico('users', 'ink') + '<div><b>Separate identity masks</b><span>Keep Work, Personal, and Ghost personas clean and isolated.</span></div></div>'
-        + '</div>'
+        + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Create my private ID', '', 'data-go="create-id"')
         + btn('Restore existing ID or link device', 'outline', 'data-go="restore-account"')
@@ -603,6 +606,7 @@
         : '';
       return '<div class="scr ob-duo">'
         + duoTop(70, 'welcome-3', '')
+        + '<div class="duo-body">'
         + invBanner
         + '<div style="display:grid;place-items:center;margin-bottom:8px">' + av(d.handle, 72, curAv) + '</div>'
         + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:center;margin-bottom:6px">Choose avatar</div>'
@@ -622,12 +626,13 @@
         + '<input id="cid-name" type="text" value="' + E(d.name) + '" placeholder="Optional friendly name"/>'
         + '</div>'
         + '<div class="sec" style="padding-left:0">Starting Mask</div>'
-        + '<div style="display:flex;gap:8px;margin-bottom:14px">'
+        + '<div style="display:flex;gap:8px;margin-bottom:8px">'
         + ['Personal', 'Work', 'Ghost'].map(function (mk) {
           return '<button class="pill ' + (d.mask === mk ? 'on' : '') + '" data-act="pickmask" data-v="' + mk + '">' + mk + '</button>';
         }).join('')
         + '</div>'
-        + (d.error ? '<div class="err-inline" style="margin-bottom:10px">' + E(d.error) + '</div>' : '')
+        + (d.error ? '<div class="err-inline" style="margin-bottom:8px">' + E(d.error) + '</div>' : '')
+        + '</div>'
         + '<div class="duo-foot">'
         + btn(d.busy ? 'Creating encrypted identity...' : 'Continue', '', 'data-act="signup"')
         + '<button class="btn ghost" data-go="restore-account">Already have an ID or link code?</button>'
@@ -640,12 +645,16 @@
       try {
         exAcc = JSON.parse(localStorage.getItem('jchatt_saved_account') || localStorage.getItem('jchatt_cache_me') || 'null');
       } catch (e) {}
-      return '<div class="scr">'
-        + hdr('Restore or Link', 'Zero-knowledge device handoff', backBtn('welcome-1'), '')
-        + '<div class="body pad nonav">'
+      return '<div class="scr ob-duo">'
+        + duoTop(35, 'welcome-1', '<span style="font-size:12px;font-weight:700;color:var(--mute)">Restore</span>')
+        + '<div class="duo-body" style="justify-content:flex-start">'
+        + '<div style="margin-bottom:14px">'
+        + '<h2 style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px">Restore or Link</h2>'
+        + '<p style="font-size:13px;color:var(--mute)">Zero-knowledge device handoff</p>'
+        + '</div>'
         + (exAcc && (exAcc.handle || exAcc.name)
-          ? '<div class="card" style="background:#e2f4d0;border:1px solid #c2e6a3;color:#0a2230;margin-bottom:14px;text-align:left">'
-            + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--lime-d)">Quick Reconnect</div>'
+          ? '<div class="card" style="background:#e3fad8;border:1.5px solid #b5ea9c;color:#0a2230;margin-bottom:14px;text-align:left">'
+            + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#2b7a00">Quick Reconnect</div>'
             + '<div style="font-size:15px;font-weight:700;margin:3px 0 6px">' + E(exAcc.handle || exAcc.name) + '</div>'
             + btn('Sign in as ' + E(exAcc.handle || exAcc.name), 'ink', 'data-act="reconnect_saved"')
             + '</div>'
@@ -658,7 +667,7 @@
           ? '<div class="sec" style="padding-left:0">Your Private ID</div>'
             + '<div class="inw" style="margin-bottom:10px"><input id="res-handle" type="text" value="' + E(r.handle) + '" placeholder="@your.private.id"/></div>'
             + '<div class="sec" style="padding-left:0">12-Word Recovery Phrase</div>'
-            + '<textarea id="res-phrase" rows="3" style="width:100%;border-radius:16px;padding:12px;border:1px solid var(--line);font:inherit;background:#fff;color:var(--text)" placeholder="Enter all 12 words separated by spaces...">' + E(r.phrase) + '</textarea>'
+            + '<textarea id="res-phrase" rows="3" style="width:100%;border-radius:16px;padding:12px;border:1.5px solid #e5e5e5;font:inherit;background:#fff;color:var(--text)" placeholder="Enter all 12 words separated by spaces...">' + E(r.phrase) + '</textarea>'
           : '<div class="sec" style="padding-left:0">One-Time Device Code</div>'
             + '<div class="inw" style="margin-bottom:10px"><input id="res-code" type="text" value="' + E(r.code) + '" placeholder="ABCD-EF23" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"/></div>'
             + '<div class="handoff-card">'
@@ -670,8 +679,10 @@
             + '</div></div>'
         )
         + (r.error ? '<div class="err-inline" style="margin:10px 0">' + E(r.error) + '</div>' : '')
-        + '<div style="margin-top:16px">' + btn(r.busy ? 'Verifying with Firebase...' : (r.tab === 'phrase' ? 'Restore my account' : 'Link this device'), '', 'data-act="dorestore"') + '</div>'
-        + '<div style="margin-top:8px">' + btn('Create a brand new ID', 'ghost', 'data-go="create-id"') + '</div>'
+        + '</div>'
+        + '<div class="duo-foot">'
+        + btn(r.busy ? 'Verifying with Firebase...' : (r.tab === 'phrase' ? 'Restore my account' : 'Link this device'), '', 'data-act="dorestore"')
+        + btn('Create a brand new ID', 'outline', 'data-go="create-id"')
         + '</div></div>';
     },
 
@@ -1024,7 +1035,7 @@
         + hdr('<span class="ttl big">You</span>', me.handle || '', '', rb('qr', 'data-go="my-qr"'))
         + '<div class="body pad">'
         + '<div class="card" style="margin:0 0 12px">'
-        + row(av(me.handle || 'me', 54, me.avatar, true), E(me.name || me.handle || 'Account'), E(me.bio || 'Available on JChatt') + (me.handle ? ' · ' + E(me.handle) : ''), I('edit', 17), 'data-go="profile-edit"')
+        + row(av(me.handle || 'me', 54, me.avatar, false), E(me.name || me.handle || 'Account'), E(me.bio || 'Available on JChatt') + (me.handle ? ' · ' + E(me.handle) : ''), I('edit', 17), 'data-go="profile-edit"')
         + '</div>'
         + accountSwitcherHtml
         + '<div class="gr2" style="padding:0;margin-bottom:12px">'
