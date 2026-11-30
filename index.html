@@ -225,7 +225,7 @@
       100% { transform: scale(1); }
     }
     .hero-cast-img {
-      width: 440px;
+      width: 416px;
       max-width: 100%;
       height: auto;
       user-select: none;
@@ -265,14 +265,25 @@
     }
     .hero-copy h1 {
       font-family: var(--font-display);
-      font-size: clamp(28px, 3.2vw, 34px);
-      font-weight: 800;
-      line-height: 1.24;
-      color: var(--eel);
+      font-size: clamp(30px, 3.35vw, 37px);
+      font-weight: 900;
+      line-height: 1.18;
+      color: #262b31;
       max-width: 440px;
-      margin-bottom: 32px;
-      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+      letter-spacing: -0.025em;
     }
+    .hero-sub {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--wolf);
+      font-weight: 500;
+      max-width: 390px;
+      margin-bottom: 28px;
+    }
+    .reveal-band { opacity: 1; transition: opacity .55s var(--ease-out), transform .55s var(--ease-out); }
+    .reveal-band.will-reveal { opacity: 0; transform: translateY(18px); }
+    .reveal-band.is-visible { opacity: 1; transform: translateY(0); }
     .hero-ctas {
       display: flex;
       flex-direction: column;
@@ -644,22 +655,22 @@
     .demo-calc-note { font-size: 12px; font-weight: 600; color: #9ba5b4; text-align: center; }
     .demo-calc-note.unlocked { color: #7ae229; font-weight: 700; }
 
-    /* ===== BAND 2: ANYWHERE SHOWCASE WITH STUDIO FLOATING CAST + TOKENS ===== */
+    /* ===== BAND 2: ANYWHERE SHOWCASE WITH STUDIO FLOATING CAST ===== */
     .anywhere-band {
       position: relative;
-      padding: 124px 24px 132px;
+      padding: 84px 24px 92px;
       text-align: center;
       overflow: hidden;
-      background: var(--snow);
+      background: radial-gradient(ellipse 68% 60% at 50% 48%, #f3f9ff 0%, #ffffff 74%);
     }
     .anywhere-stage {
-      max-width: 1120px;
+      max-width: 988px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 190px minmax(0, 560px) 190px;
+      grid-template-columns: 168px minmax(0, 560px) 168px;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
     }
     .anywhere-wing {
       display: flex;
@@ -932,6 +943,7 @@
 
         <div class="hero-copy">
           <h1>The private way to message, call, and vanish.</h1>
+          <p class="hero-sub">Zero SIM cards. Client-side AES-256-GCM. Calculator stealth.</p>
           <div class="hero-ctas">
             <a href="./web.html" class="duo-cta primary">Get started</a>
             <a href="./downloads/jchatt-v2.0.apk" class="duo-cta secondary">Download Android APK</a>

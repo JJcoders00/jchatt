@@ -103,16 +103,21 @@
       render(true);
       return;
     }
-    if (LV.route && LV.route !== route && !anim) {
-      LV.hist.push(LV.route);
+    var prevRoute = LV.route;
+    if (prevRoute && prevRoute !== route && !anim) {
+      LV.hist.push(prevRoute);
       if (LV.hist.length > 24) LV.hist.shift();
     }
-    LV.anim = anim || 'push';
-    LV.route = route;
-    if (route === 'chats' || route === 'updates' || route === 'calls' || route === 'shield' || route === 'settings') {
+    var isRootTab = function (r) { return r === 'chats' || r === 'updates' || r === 'calls' || r === 'shield' || r === 'settings'; };
+    if (anim) {
+      LV.anim = anim;
+    } else if (isRootTab(route)) {
+      LV.anim = isRootTab(prevRoute) ? 'tab' : (prevRoute && prevRoute.indexOf('welcome') !== 0 && prevRoute !== 'account-ready' && prevRoute !== 'create-id' ? 'pop' : 'tab');
       LV.wtab = route;
-      LV.anim = 'tab';
+    } else {
+      LV.anim = 'push';
     }
+    LV.route = route;
     if (route === 'chat' || route === 'chat-group') {
       LV.wtab = 'chats';
     }
@@ -161,7 +166,7 @@
       }).join('')
       + '<div style="margin-top:auto;display:grid;gap:8px;justify-items:center">'
       + '<button title="Toggle Dark Mode" data-act="tg" data-k="darkMode" style="height:40px">' + I(LV.settings.darkMode ? 'sun' : 'moon', 19) + '</button>'
-      + '<button title="' + E(me.handle || 'Account') + '" data-act="wsettings" data-v="profile-edit" style="height:44px">' + JCS.av(me.handle || 'me', 34, me.avatar, true) + '</button>'
+      + '<button title="' + E(me.handle || 'Account') + '" data-act="wsettings" data-v="profile-edit" style="height:44px">' + JCS.av(me.handle || 'me', 34, me.avatar, false) + '</button>'
       + '</div></div>';
 
     var listCol = '';
@@ -241,21 +246,23 @@
         if (showInfo) {
           var media = JFE.getChatMessages(curChat.id).filter(function (m) { return m.kind === 'photo' && m.imgData; });
           infoCol = '<div class="winfo">'
-            + '<div style="display:grid;place-items:center;text-align:center;margin-bottom:14px">'
+            + '<div style="display:grid;place-items:center;text-align:center;margin:2px 4px 14px">'
             + JCS.av(curChat.name || curChat.handle, 72, curChat.avatar, !!(pres && pres.online))
-            + '<b style="margin-top:8px;font-size:16px">' + E(curChat.name || 'Chat') + '</b>'
+            + '<b style="margin-top:10px;font-size:16px">' + E(curChat.name || 'Chat') + '</b>'
             + '<span style="font-size:12px;color:var(--mute)">' + E(curChat.handle || '') + '</span>'
             + '</div>'
-            + JCS.row(JCS.ico('timer', 'lime'), 'Vanish timer', (curChat.timer || 'off').toUpperCase(), I('next', 15), 'data-act="wmodal" data-v="timer-sheet"')
-            + JCS.row(JCS.ico('lock', 'ink'), 'Safety number', 'Compare fingerprint', I('next', 15), 'data-act="wmodal" data-v="safety"')
-            + JCS.row(JCS.ico('pin', curChat.pinned ? 'lime' : ''), curChat.pinned ? 'Unpin chat' : 'Pin chat', '', '', 'data-act="pinchat"')
-            + JCS.row(JCS.ico('bellOff', curChat.muted ? 'org' : ''), curChat.muted ? 'Unmute chat' : 'Mute chat', '', '', 'data-act="mute" data-v="' + (curChat.muted ? '0' : '1') + '"')
-            + JCS.row(JCS.ico('archive', 'ink'), curChat.archived ? 'Unarchive' : 'Archive chat', '', '', 'data-act="archchat"')
-            + JCS.row(JCS.ico('lock', LV.settings.vaultChatIds[curChat.id] ? 'lime' : ''), LV.settings.vaultChatIds[curChat.id] ? 'Remove from Vault' : 'Hide in Vault', '', '', 'data-act="lockchat"')
-            + (media.length ? '<div class="sec">Shared Media</div><div class="wmedia">' + media.slice(0, 6).map(function (m) {
+            + '<div class="ios-grp" style="margin:0 4px 12px">'
+            + JCS.row(JCS.sq('timer', 'green'), 'Vanish timer', (curChat.timer || 'off').toUpperCase(), I('next', 15), 'data-act="wmodal" data-v="timer-sheet"')
+            + JCS.row(JCS.sq('lock', 'blue'), 'Safety number', 'Compare fingerprint', I('next', 15), 'data-act="wmodal" data-v="safety"')
+            + JCS.row(JCS.sq('pin', curChat.pinned ? 'green' : 'slate'), curChat.pinned ? 'Unpin chat' : 'Pin chat', '', '', 'data-act="pinchat"')
+            + JCS.row(JCS.sq('bellOff', curChat.muted ? 'org' : 'slate'), curChat.muted ? 'Unmute chat' : 'Mute chat', '', '', 'data-act="mute" data-v="' + (curChat.muted ? '0' : '1') + '"')
+            + JCS.row(JCS.sq('archive', 'indigo'), curChat.archived ? 'Unarchive' : 'Archive chat', '', '', 'data-act="archchat"')
+            + JCS.row(JCS.sq('lock', LV.settings.vaultChatIds[curChat.id] ? 'teal' : 'slate'), LV.settings.vaultChatIds[curChat.id] ? 'Remove from Vault' : 'Hide in Vault', '', '', 'data-act="lockchat"')
+            + '</div>'
+            + (media.length ? '<div class="sec" style="padding-left:6px">Shared Media</div><div class="wmedia">' + media.slice(0, 6).map(function (m) {
               return '<div class="sq" data-act="openphoto" data-id="' + E(m.id) + '"><img src="' + E(m.imgData) + '"/></div>';
             }).join('') + '</div>' : '')
-            + '<div style="margin-top:12px">' + JCS.btn('Delete conversation', 'red', 'data-act="delchat"') + '</div>'
+            + '<div style="margin:0 4px">' + JCS.btn('Delete conversation', 'subtle-red', 'data-act="delchat"') + '</div>'
             + '</div>';
         }
       } else {
@@ -360,6 +367,7 @@
     var msgBox = document.getElementById('chat-msgs');
     var prevScrollBottom = msgBox ? (msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight < 60) : true;
 
+    var animDir = LV.anim || '';
     var nextHtml = '';
     if (LV.route === 'landing') {
       document.body.classList.add('is-landing');
@@ -388,8 +396,41 @@
     }
 
     if (nextHtml !== lastRenderedHtml) {
+      var prevPhone = root.querySelector('.phone');
+      var prevScr = prevPhone ? prevPhone.querySelector('.scr:not(.scr-exit-l):not(.scr-exit-r)') : null;
+      var prevProgEl = prevScr ? prevScr.querySelector('.duo-prog-fill') : null;
+      var prevProgW = prevProgEl ? prevProgEl.style.width : null;
+
       lastRenderedHtml = nextHtml;
-      root.innerHTML = nextHtml;
+      if (prevPhone && prevScr && (animDir === 'push' || animDir === 'pop') && nextHtml.indexOf('class="phone ') > -1) {
+        var ghost = prevScr.cloneNode(true);
+        ghost.classList.remove('push', 'pop', 'tab');
+        ghost.classList.add(animDir === 'push' ? 'scr-exit-l' : 'scr-exit-r');
+        root.innerHTML = nextHtml;
+        var nextPhone = root.querySelector('.phone');
+        if (nextPhone) {
+          nextPhone.insertBefore(ghost, nextPhone.firstChild);
+          setTimeout(function () { if (ghost && ghost.parentNode) ghost.remove(); }, 340);
+        }
+      } else {
+        root.innerHTML = nextHtml;
+      }
+
+      if (prevProgW) {
+        var newProgEl = root.querySelector('.duo-prog-fill');
+        if (newProgEl) {
+          var targetW = newProgEl.style.width;
+          if (targetW && targetW !== prevProgW) {
+            newProgEl.style.width = prevProgW;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                if (newProgEl) newProgEl.style.width = targetW;
+              });
+            });
+          }
+        }
+      }
+
       if (LV.route === 'account-ready' && !lastCelebratedReady) {
         lastCelebratedReady = true;
         setTimeout(function () {
@@ -1565,7 +1606,14 @@
       if (global.JCSOUND && global.JCSOUND.playSwitch) global.JCSOUND.playSwitch(!!LV.settings[k]);
       if (k === 'notifHidePreview') syncDisguiseToNative();
       applyRootTheme();
-      render();
+      // Slide iOS switch smoothly in place before lightweight state sync
+      var swEl = el && el.querySelector ? el.querySelector('.sw') : null;
+      if (swEl && k !== 'darkMode') {
+        swEl.classList.toggle('on', !!LV.settings[k]);
+        setTimeout(function () { render(); }, 220);
+      } else {
+        render();
+      }
     },
     theme3: function (el) {
       LV.settings.theme = el.getAttribute('data-v');
@@ -1744,7 +1792,8 @@
         if (target === 'status-view' && el.getAttribute('data-sid')) {
           LV.viewingStatusId = el.getAttribute('data-sid');
         }
-        go(target, 'push');
+        var isBackBtn = el.classList.contains('duo-back') || (el.classList.contains('rb') && el.classList.contains('o') && el.parentElement && el.parentElement.firstElementChild === el);
+        go(target, isBackBtn ? 'pop' : '');
       }
     }
   });

@@ -214,6 +214,10 @@
     return '<span class="ico ' + (cls || '') + '">' + I(name, sz || 20) + '</span>';
   }
 
+  function sq(name, tone, sz) {
+    return '<span class="sq-ic sq-' + (tone || 'blue') + '">' + I(name, sz || 16) + '</span>';
+  }
+
   function togRow(iconName, iconCls, title, sub, isOn, toggleKey, extraAttr) {
     return '<button class="row" data-act="tg" data-k="' + E(toggleKey) + '" ' + (extraAttr || '') + '>'
       + ico(iconName, iconCls)
@@ -223,11 +227,17 @@
   }
 
   function row(leadHtml, title, sub, metaHtml, attr, cls) {
+    var mStr = metaHtml ? String(metaHtml) : '';
+    var isKbd = mStr && /^\s*<span class="kbd"[\s\S]*<\/span>\s*$/.test(mStr);
+    var isSvg = mStr && /^\s*<svg[\s\S]*<\/svg>\s*$/.test(mStr);
+    var isTrail = isKbd || isSvg;
     return '<button class="row ' + (cls || '') + '" ' + (attr || '') + '>'
       + leadHtml
-      + '<div class="rt"><b><span>' + title + '</span>' + (metaHtml ? '<em>' + metaHtml + '</em>' : '') + '</b>'
+      + '<div class="rt"><b><span>' + title + '</span>' + (!isTrail && mStr ? '<em>' + mStr + '</em>' : '') + '</b>'
       + (sub ? '<p>' + sub + '</p>' : '')
-      + '</div></button>';
+      + '</div>'
+      + (isSvg ? '<span class="row-trail">' + mStr + '</span>' : (isKbd ? mStr : ''))
+      + '</button>';
   }
 
   function fmtTime(ts) {
@@ -477,14 +487,6 @@
         + '<div style="color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + E(LV.replyTo.text || LV.replyTo.kind) + '</div></div>'
         + '<button data-act="cancelreply">' + I('close', 16) + '</button></div>';
     }
-    var timerObj = global.JCA.TIMERS.find(function (t) { return t.id === (chat.timer || 'off'); });
-    var timerLabel = (timerObj && timerObj.id !== 'off') ? timerObj.label : 'Vanish off';
-    html += '<div class="opt">'
-      + '<button class="pill ' + (chat.timer && chat.timer !== 'off' ? 'on' : '') + '" data-act="opentimer">' + I('timer', 13) + ' ' + E(timerLabel) + '</button>'
-      + '<button class="pill" data-act="openstickers">' + I('sparkles', 13) + ' Stickers</button>'
-      + '<button class="pill" data-act="openpoll">' + I('poll', 13) + ' Poll</button>'
-      + '<button class="pill" data-go="' + (isDesktop ? '' : 'ai-summary') + '" data-act="' + (isDesktop ? 'aisum' : '') + '">' + I('bot', 13) + ' Summary</button>'
-      + '</div>';
 
     var val = global.JCHATT_DRAFT || '';
     html += '<div class="comp">'
@@ -529,22 +531,21 @@
       }
       return '<div class="scr ob-duo">'
         + duoTop(20, '', '<button style="color:var(--mute);font-weight:700;font-size:13px" data-go="restore-account">Sign in</button>')
-        + '<div class="duo-body">'
-        + reconnectCard
-        + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('wave', 92) + '</div>'
-        + '<div class="duo-speech">Hey there! No phone number needed here — ready for private chats in 30 seconds?</div>'
-        + '</div>'
-        + '<div class="duo-facts">'
-        + '<div class="duo-fact">' + ico('lock', 'lime') + '<div><b>End-to-end encrypted</b><span>Messages, photos, voice notes, and calls stay on your keys.</span></div></div>'
-        + '<div class="duo-fact">' + ico('timer', 'ink') + '<div><b>Vanish on your schedule</b><span>Set 10-second timers or burn-after-reading per thread.</span></div></div>'
-        + '<div class="duo-fact">' + ico('mask', 'org') + '<div><b>Disguise & Duress PIN</b><span>Switch into a working calculator or decoy inbox in one tap.</span></div></div>'
+        + '<div class="duo-body" style="align-items:center;text-align:center">'
+        + (reconnectCard ? '<div style="width:100%;margin-bottom:18px;text-align:left">' + reconnectCard + '</div>' : '')
+        + '<div class="duo-bear" style="margin-bottom:14px">' + global.JCA.mascot('wave', 152) + '</div>'
+        + '<h1 style="font-size:26px;font-weight:900;letter-spacing:-0.025em;line-height:1.18;margin-bottom:10px;max-width:300px">Private chats. Zero phone numbers.</h1>'
+        + '<p style="font-size:14.5px;line-height:1.48;color:var(--wolf,#777777);max-width:292px;margin-bottom:22px">Client-side AES-256-GCM keys, vanishing threads, and calculator stealth in 30 seconds.</p>'
+        + '<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mute)">'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#58cc02">' + I('lock', 14) + '</span> E2EE Seed</span>'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#1cb0f6">' + I('timer', 14) + '</span> Self-Destruct</span>'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#ff9600">' + I('mask', 14) + '</span> Calc Disguise</span>'
         + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Get started', '', 'data-go="welcome-2"')
         + btn('I already have a handle', 'outline', 'data-go="restore-account"')
         + '<div style="font-size:11px;color:var(--mute);text-align:center;line-height:1.45">'
-        + 'By continuing you accept the <button data-act="openlegal" data-v="terms" style="color:var(--ink);font-weight:700;text-decoration:underline;padding:0">Terms</button> &amp; <button data-act="openlegal" data-v="privacy" style="color:var(--ink);font-weight:700;text-decoration:underline;padding:0">Privacy Policy</button>.'
+        + 'By continuing you accept the <button data-act="openlegal" data-v="terms" style="color:#1899d6;font-weight:700;padding:0">Terms</button> &amp; <button data-act="openlegal" data-v="privacy" style="color:#1899d6;font-weight:700;padding:0">Privacy Policy</button>.'
         + '</div></div></div>';
     },
 
@@ -841,11 +842,6 @@
       }
 
       var notifBanner = '';
-      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-        notifBanner = '<div class="banner" style="background:#00a884;color:#fff;cursor:pointer;padding:10px 16px;display:flex;align-items:center;gap:10px" data-act="reqnotif">'
-          + I('bell', 18) + '<div style="flex:1"><b style="display:block;font-size:13px">Enable notifications</b><span style="font-size:11px;opacity:0.9">Get notified when messages and calls arrive</span></div>'
-          + '<button class="pill" style="background:#fff;color:#008069;font-weight:700;font-size:12px;padding:6px 14px">Allow</button></div>';
-      }
 
       return '<div class="scr">'
         + hdr(
@@ -961,20 +957,21 @@
 
       return '<div class="scr">'
         + hdr('<span class="ttl big">Shield</span>', 'On-device privacy status', '', rb('settings', 'data-go="privacy-settings"'))
-        + '<div class="body pad">'
-        + '<div class="card" style="margin:0 0 12px;display:flex;align-items:center;gap:14px">'
+        + '<div class="body pad" style="padding-left:0;padding-right:0">'
+        + '<div class="card" style="margin:0 16px 16px;display:flex;align-items:center;gap:16px">'
         + '<div class="ringc" style="--p:' + score + '"><div><b>' + score + '</b><small>/ 100</small></div></div>'
-        + '<div style="flex:1;min-width:0"><b>' + (score >= 85 ? 'Hardened' : 'Good protection') + '</b>'
-        + '<p style="font-size:12px;color:var(--mute);margin:4px 0 8px">' + E(nextTip.t) + '</p>'
+        + '<div style="flex:1;min-width:0"><b style="font-size:16px">' + (score >= 85 ? 'Hardened' : 'Good protection') + '</b>'
+        + '<p style="font-size:12.5px;color:var(--mute);margin:4px 0 9px">' + E(nextTip.t) + '</p>'
         + '<button class="pill on" data-go="' + nextTip.g + '">Review &#8594;</button>'
         + '</div></div>'
-        + '<div class="gr2" style="padding:0;margin-bottom:12px">'
-        + '<button style="background:#e2f4d0;color:#0a2230" data-go="vault-lock">' + ico('lock', 'ink') + '<b>Hidden Vault</b><span style="font-size:11px;color:#3d535c">Separate PIN space</span></button>'
-        + '<button style="background:#dbeeff;color:#0a2230" data-go="masks">' + ico('mask', 'ink') + '<b>Identity Masks</b><span style="font-size:11px;color:#3d535c">Switch display persona</span></button>'
-        + '<button style="background:#ffe3d3;color:#0a2230" data-go="disguise">' + ico(disObj.ic, 'org') + '<b>App Disguise</b><span style="font-size:11px;color:#3d535c">' + E(disObj.name) + '</span></button>'
-        + '<button style="background:#e7e9ff;color:#0a2230" data-go="devices">' + ico('laptop', 'ink') + '<b>Linked Devices</b><span style="font-size:11px;color:#3d535c">Link Web &amp; Phone</span></button>'
+        + '<div class="sec">Vault &amp; Disguise</div>'
+        + '<div class="ios-grp">'
+        + row(sq('lock', 'green'), 'Hidden Vault', 'Separate PIN space', I('next', 15), 'data-go="vault-lock"')
+        + row(sq('mask', 'blue'), 'Identity Masks', 'Switch display persona', I('next', 15), 'data-go="masks"')
+        + row(sq(disObj.ic, 'org'), 'App Disguise', E(disObj.name), I('next', 15), 'data-go="disguise"')
+        + row(sq('laptop', 'indigo'), 'Linked Devices', 'Link Web &amp; Phone', I('next', 15), 'data-go="devices"')
         + '</div>'
-        + '<div class="card ndisclose" style="margin:0 0 12px">'
+        + '<div class="ios-grp" style="padding:12px 14px">'
         + '<button class="ndisclose-hd" data-act="tgshield">'
         + '<span>' + I('shield', 14) + ' Encryption &amp; vault status</span>'
         + '<span style="font-size:11px;color:var(--mute)">' + (LV.shieldExpanded ? 'Hide' : 'Details') + '</span>'
@@ -992,10 +989,11 @@
             })()
           : '')
         + '</div>'
-        + '<div class="card" style="margin:0">'
-        + row(ico('key', 'lime'), 'Recovery phrase & keys', s.phraseBackedUp ? 'Verified offline' : 'Backup recommended', I('next', 16), 'data-go="recovery-phrase"')
-        + row(ico('shield', 'ink'), 'Privacy & anti-screenshot', 'Relay calls, read receipts', I('next', 16), 'data-go="privacy-settings"')
-        + row(ico('globe', 'ink'), 'Network & onion relay', s.onionRoute ? 'Relay armed' : 'Direct P2P / Firebase', I('next', 16), 'data-go="network"')
+        + '<div class="sec">Keys &amp; Relay</div>'
+        + '<div class="ios-grp">'
+        + row(sq('key', 'green'), 'Recovery phrase &amp; keys', s.phraseBackedUp ? 'Verified offline' : 'Backup recommended', I('next', 15), 'data-go="recovery-phrase"')
+        + row(sq('shield', 'blue'), 'Privacy &amp; anti-screenshot', 'Relay calls, read receipts', I('next', 15), 'data-go="privacy-settings"')
+        + row(sq('globe', 'teal'), 'Network &amp; onion relay', s.onionRoute ? 'Relay armed' : 'Direct P2P / Firebase', I('next', 15), 'data-go="network"')
         + '</div></div>'
         + navBar('shield')
         + '</div>';
@@ -1033,24 +1031,29 @@
 
       return '<div class="scr">'
         + hdr('<span class="ttl big">You</span>', me.handle || '', '', rb('qr', 'data-go="my-qr"'))
-        + '<div class="body pad">'
-        + '<div class="card" style="margin:0 0 12px">'
+        + '<div class="body pad" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp" style="margin-top:2px">'
         + row(av(me.handle || 'me', 54, me.avatar, false), E(me.name || me.handle || 'Account'), E(me.bio || 'Available on JChatt') + (me.handle ? ' · ' + E(me.handle) : ''), I('edit', 17), 'data-go="profile-edit"')
         + '</div>'
         + accountSwitcherHtml
-        + '<div class="gr2" style="padding:0;margin-bottom:12px">'
-        + '<button class="tile-btn" data-go="appearance">' + ico('palette', 'lime') + '<b>Appearance</b><span style="font-size:11px;color:var(--mute)">' + (s.darkMode ? 'Dark' : 'Light') + ' · ' + E(s.theme) + '</span></button>'
-        + '<button class="tile-btn" data-go="privacy-settings">' + ico('lock', 'ink') + '<b>Privacy</b><span style="font-size:11px;color:var(--mute)">Locks & receipts</span></button>'
-        + '<button class="tile-btn" data-go="notifications">' + ico('bell', 'ink') + '<b>Notifications</b><span style="font-size:11px;color:var(--mute)">Disguised alerts</span></button>'
-        + '<button class="tile-btn" data-go="storage">' + ico('cloud', 'ink') + '<b>Storage & Backup</b><span style="font-size:11px;color:var(--mute)">Media & JSON export</span></button>'
-        + '<button class="tile-btn" data-go="wallet">' + ico('wallet', 'lime') + '<b>Wallet</b><span style="font-size:11px;color:var(--mute)">Local demo vault</span></button>'
-        + '<button class="tile-btn" data-go="explore">' + ico('compass', 'org') + '<b>36+ Mini-Apps</b><span style="font-size:11px;color:var(--mute)">Spaces, tools & AI</span></button>'
+        + '<div class="sec">Preferences</div>'
+        + '<div class="ios-grp">'
+        + row(sq('palette', 'indigo'), 'Appearance', (s.darkMode ? 'Dark' : 'Light') + ' · ' + E(s.theme), I('next', 15), 'data-go="appearance"')
+        + row(sq('lock', 'blue'), 'Privacy', 'Locks &amp; receipts', I('next', 15), 'data-go="privacy-settings"')
+        + row(sq('bell', 'org'), 'Notifications', 'Disguised alerts', I('next', 15), 'data-go="notifications"')
+        + row(sq('cloud', 'green'), 'Storage &amp; Backup', 'Media &amp; JSON export', I('next', 15), 'data-go="storage"')
         + '</div>'
-        + '<div class="card" style="margin:0">'
-        + row(ico('share', 'ink'), 'Invite a friend', 'Generate a one-time link or QR', I('next', 16), 'data-go="invite"')
-        + row(ico('search', 'ink'), 'Quick commands', 'Jump between chats or lock anytime', '<span class="kbd">&#8984;K</span>', 'data-act="open_cmd_palette"')
-        + row(ico('help', 'ink'), 'Help & About JChatt', 'Support, changelog & audit info', I('next', 16), 'data-go="settings-more"')
-        + row(ico('logout', 'org'), 'Sign out or lock', 'Return to welcome or lock screen', I('next', 16), 'data-go="logout-confirm"')
+        + '<div class="sec">Tools &amp; Network</div>'
+        + '<div class="ios-grp">'
+        + row(sq('wallet', 'teal'), 'Wallet', 'Local demo vault', I('next', 15), 'data-go="wallet"')
+        + row(sq('compass', 'org'), '36+ Mini-Apps', 'Spaces, tools &amp; AI', I('next', 15), 'data-go="explore"')
+        + row(sq('share', 'green'), 'Invite a friend', 'Generate a one-time link or QR', I('next', 15), 'data-go="invite"')
+        + row(sq('search', 'slate'), 'Quick commands', 'Jump between chats or lock anytime', '<span class="kbd">&#8984;K</span>', 'data-act="open_cmd_palette"')
+        + '</div>'
+        + '<div class="sec">Account</div>'
+        + '<div class="ios-grp">'
+        + row(sq('help', 'blue'), 'Help &amp; About JChatt', 'Support, changelog &amp; audit info', I('next', 15), 'data-go="settings-more"')
+        + row(sq('logout', 'red'), 'Sign out or lock', 'Return to welcome or lock screen', I('next', 15), 'data-go="logout-confirm"')
         + '</div></div>'
         + navBar('settings')
         + '</div>';
@@ -1656,6 +1659,7 @@
     btn: btn,
     chip: chip,
     ico: ico,
+    sq: sq,
     togRow: togRow,
     row: row,
     fmtTime: fmtTime,
