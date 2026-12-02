@@ -16,6 +16,11 @@
     var hdr = JCS.hdr;
     var btn = JCS.btn;
     var ico = JCS.ico;
+    var sq = JCS.sq;
+    var errCls = JCS.errCls;
+    var fieldErr = JCS.fieldErr;
+    var advSec = JCS.advSec;
+    var togSq = JCS.togSq;
     var togRow = JCS.togRow;
     var row = JCS.row;
     var emptyP = JCS.emptyP;
@@ -163,20 +168,21 @@
       var cur = JCA.DIS.find(function (d) { return d.id === LV.settings.disguise; }) || JCA.DIS[0];
       return '<div class="scr">'
         + hdr('App Disguise', 'Stealth mode launcher', backBtn('shield'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 12px">'
-        + row(ico(cur.ic, 'org'), 'Active disguise: ' + E(cur.name), E(cur.sub), cur.id !== 'default' ? '<button class="pill on" data-go="fake-' + (cur.id === 'fit' ? 'fitness' : cur.id) + '">Test now</button>' : '', '')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + row(sq(cur.ic, 'org'), 'Active: ' + E(cur.name), E(cur.sub), cur.id !== 'default' ? '<button class="pill on" data-go="fake-' + (cur.id === 'fit' ? 'fitness' : cur.id) + '">Test now</button>' : '', '')
         + '</div>'
-        + '<div class="sec" style="padding-left:0">Choose launcher camouflage</div>'
-        + '<div class="card" style="margin:0">'
+        + '<div class="sec">Choose launcher camouflage</div>'
+        + '<div class="ios-grp">'
         + JCA.DIS.map(function (d) {
           var sel = LV.settings.disguise === d.id;
-          return row('<span class="dic" style="width:42px;height:42px;background:' + d.bg + ';color:' + d.fg + '">' + I(d.ic, 20) + '</span>', E(d.name), E(d.sub), sel ? I('check', 18) : '', 'data-act="dsel" data-v="' + d.id + '"');
+          return row('<span class="dic" style="width:32px;height:32px;border-radius:8px;background:' + d.bg + ';color:' + d.fg + '">' + I(d.ic, 17) + '</span>', E(d.name), E(d.sub), sel ? I('check', 18) : '', 'data-act="dsel" data-v="' + d.id + '"');
         }).join('')
         + '</div>'
-        + '<div style="margin-top:12px" class="card">'
-        + row(ico('bell', 'ink'), 'Disguised notifications', 'Hide sender names on lock screen', I('next', 16), 'data-go="disguise-notify"')
-        + row(ico('lock', 'ink'), 'Fake unlock gesture', 'Customize decoy & panic rules', I('next', 16), 'data-go="disguise-more"')
+        + '<div class="sec">Alerts &amp; Panic Rules</div>'
+        + '<div class="ios-grp">'
+        + row(sq('bell', 'blue'), 'Disguised notifications', 'Hide sender names on lock screen', I('next', 15), 'data-go="disguise-notify"')
+        + row(sq('lock', 'indigo'), 'Stealth controls &amp; panic', 'Customize decoy PIN &amp; tamper alerts', I('next', 15), 'data-go="disguise-more"')
         + '</div></div></div>';
     });
 
@@ -184,11 +190,11 @@
     add('disguise-notify', function () {
       return '<div class="scr">'
         + hdr('Notification Disguise', '', backBtn('disguise'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0">'
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
         + JCA.NOTIF.map(function (n) {
           var on = LV.settings.notifPreset === n.id;
-          return row(ico('bell', on ? 'lime' : ''), E(n.name), E(n.body), on ? I('check', 17) : '', 'data-act="nsel" data-v="' + n.id + '"');
+          return row(sq('bell', on ? 'green' : 'slate'), E(n.name), E(n.body), on ? I('check', 17) : '', 'data-act="nsel" data-v="' + n.id + '"');
         }).join('')
         + '</div></div></div>';
     });
@@ -196,11 +202,11 @@
     add('disguise-more', function () {
       return '<div class="scr">'
         + hdr('Stealth Controls', '', backBtn('disguise'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0">'
-        + row(ico('key', 'ink'), 'Duress PIN setup', LV.settings.duressPin ? 'Configured' : 'Set decoy PIN', I('next', 16), 'data-go="secure-device"')
-        + row(ico('alert', 'org'), 'Break-in tamper log', 'Local failed-PIN alerts', I('next', 16), 'data-go="break-in"')
-        + row(ico('zap', 'org'), 'Panic wipe gesture', 'Configure emergency clear', I('next', 16), 'data-go="panic-setup"')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + row(sq('key', 'blue'), 'Duress PIN setup', LV.settings.duressPin ? 'Configured' : 'Set decoy PIN', I('next', 15), 'data-go="secure-device"')
+        + row(sq('alert', 'org'), 'Break-in tamper log', 'Local failed-PIN alerts', I('next', 15), 'data-go="break-in"')
+        + row(sq('zap', 'red'), 'Panic wipe gesture', 'Configure emergency clear', I('next', 15), 'data-go="panic-setup"')
         + '</div></div></div>';
     });
 
@@ -283,92 +289,95 @@
     add('break-in', function () {
       return '<div class="scr">'
         + hdr('Tamper Log', 'Local failed unlocks', backBtn('disguise-more'), '')
-        + '<div class="body nonav">' + emptyP('shield', 'Zero tamper events', 'No invalid PIN attempts recorded on this device.', '') + '</div></div>';
+        + '<div class="body nonav">' + emptyP('shield', 'Zero tamper events', 'No invalid PIN attempts have been recorded on this device.', btn('Back to Stealth Controls', 'outline', 'data-go="disguise-more"')) + '</div></div>';
     });
     add('panic-setup', function () {
       return '<div class="scr">'
         + hdr('Emergency Wipe', 'Zeroize local session', backBtn('disguise-more'), '')
         + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 12px"><p style="font-size:13px">Immediately clear cached preferences and lock/sign out this device without deleting server account keys.</p></div>'
-        + btn(I('zap', 17) + ' Lock & Clear Local Cache', 'red', 'data-act="dologout"')
+        + '<div class="ios-grp" style="margin:0 0 14px;padding:14px"><p style="font-size:13.5px;color:var(--mute);line-height:1.45">Immediately clear local session preferences and sign out this device without deleting server account keys.</p></div>'
+        + btn(I('zap', 17) + ' Lock & Clear Local Cache', 'red', 'data-go="logout-confirm"')
         + '</div></div>';
     });
     add('network', function () {
       var s = LV.settings;
       return '<div class="scr">'
         + hdr('Network & Relay', 'Connection security', backBtn('shield'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0">'
-        + togRow('shield', 'lime', 'Always relay WebRTC calls', 'Mask IP address during calls', s.relayCalls, 'relayCalls')
-        + togRow('globe', 'ink', 'Onion routing preference', 'Route signaling via privacy relay when supported', s.onionRoute, 'onionRoute')
-        + row(ico('radio', 'ink'), 'Offline BLE Mesh tester', 'Check nearby mesh diagnostics', I('next', 16), 'data-go="mesh"')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + togSq('shield', 'green', 'Always relay WebRTC calls', 'Mask IP address during calls', s.relayCalls, 'relayCalls')
+        + togSq('globe', 'blue', 'Onion routing preference', 'Route signaling via privacy relay when supported', s.onionRoute, 'onionRoute')
+        + row(sq('radio', 'indigo'), 'Offline BLE Mesh tester', 'Check nearby mesh diagnostics', I('next', 15), 'data-go="mesh"')
         + '</div></div></div>';
     });
     add('mesh', function () {
       return '<div class="scr">'
         + hdr('Local Mesh Relay', 'Offline proximity info', backBtn('network'), '')
-        + '<div class="body nonav">' + emptyP('radio', 'Web Bluetooth idle', 'Local Bluetooth LE discovery runs in native Android when peers are offline nearby.', '') + '</div></div>';
+        + '<div class="body nonav">' + emptyP('radio', 'Web Bluetooth idle', 'Local Bluetooth LE discovery runs in native Android when peers are offline nearby.', btn('Back to Network settings', 'outline', 'data-go="network"')) + '</div></div>';
     });
 
     add('profile-edit', function () {
       var me = JFE.me || {};
       var avatarGrid = JCA.ASSETS.humans.slice(0, 12).map(function (u) {
         var sel = me.avatar === u;
-        return '<button style="padding:3px;border-radius:50%;border:3px solid ' + (sel ? 'var(--lime)' : 'transparent') + '" data-act="setav" data-v="' + E(u) + '">'
+        return '<button style="padding:3px;border-radius:50%;border:2.5px solid ' + (sel ? '#00a884' : 'transparent') + '" data-act="setav" data-v="' + E(u) + '">'
           + '<img src="' + E(u) + '" width="48" height="48" style="border-radius:50%;display:block;object-fit:cover"/></button>';
       }).join('');
+      var savingProf = LV.saveState.saveprof === 'saving';
+      var savedProf = LV.saveState.saveprof === 'done';
       return '<div class="scr">'
         + hdr('Edit profile', E(me.handle || ''), backBtn('settings'), rb('check', 'data-act="saveprof"'))
         + '<div class="body pad nonav">'
         + '<div style="display:grid;place-items:center;margin-bottom:12px">' + av(me.handle || 'me', 76, me.avatar) + '</div>'
-        + '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px">' + avatarGrid + '</div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px">' + avatarGrid + '</div>'
         + '<div class="sec" style="padding-left:0">Display Name</div>'
-        + '<div class="inw" style="margin-bottom:10px"><input id="prof-name" type="text" value="' + E(me.name || '') + '"/></div>'
-        + '<div class="sec" style="padding-left:0">Bio</div>'
-        + '<div class="inw" style="margin-bottom:14px"><input id="prof-bio" type="text" value="' + E(me.bio || '') + '"/></div>'
-        + btn('Save profile', '', 'data-act="saveprof"')
+        + '<div class="inw' + errCls('profName') + '" style="margin-bottom:' + (LV.fieldErrs.profName ? '0' : '12px') + '"><input id="prof-name" type="text" value="' + E(me.name || '') + '" placeholder="Required display name"/></div>'
+        + fieldErr('profName')
+        + '<div class="sec" style="padding-left:0">Bio (optional)</div>'
+        + '<div class="inw" style="margin-bottom:16px"><input id="prof-bio" type="text" value="' + E(me.bio || '') + '" placeholder="A short line about yourself"/></div>'
+        + btn(savingProf ? '<span class="btn-spin"></span> Saving...' : (savedProf ? I('check', 16) + ' Profile saved' : 'Save profile'), savingProf ? 'is-loading' : '', 'data-act="saveprof"')
         + '</div></div>';
     });
 
     add('appearance', function () {
       var s = LV.settings;
       var themes = [
-        ['default', 'Friendly Hours', '#0a2230', '#82d82f'],
+        ['default', 'JChatt Emerald', '#0a2230', '#00a884'],
         ['mint', 'Mint Glass', '#14453f', '#3fc26b'],
-        ['blue', 'Trivelle', '#0f4fb8', '#ffffff']
+        ['blue', 'Trivelle Cobalt', '#0f4fb8', '#ffffff']
       ];
-      return '<div class="scr">'
-        + hdr('Appearance', 'Palette & accessibility', backBtn('settings'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 12px">'
-        + togRow('moon', 'ink', 'Dark Mode', 'Deep slate ink & calm contrast', s.darkMode, 'darkMode')
-        + togRow('eye', 'ink', 'Large text mode', 'Boost bubble & label sizes', s.largeText, 'largeText')
-        + '</div>'
-        + '<div class="sec" style="padding-left:0">Color Theme</div>'
-        + '<div class="card" style="margin:0">'
+      var advApp = '<div style="padding:12px 14px"><div class="sec" style="padding:0 0 8px">Accent Palette</div></div>'
         + themes.map(function (t) {
           var on = s.theme === t[0];
           return row('<span class="dotc" style="background:' + t[2] + ';box-shadow:inset 0 0 0 5px ' + t[3] + '"></span>', E(t[1]), on ? 'Active palette' : 'Tap to apply', on ? I('check', 18) : '', 'data-act="theme3" data-v="' + t[0] + '"');
-        }).join('')
-        + '</div></div></div>';
+        }).join('');
+      return '<div class="scr">'
+        + hdr('Appearance', 'Palette & accessibility', backBtn('settings'), '')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + togSq('moon', 'indigo', 'Dark Mode', 'Obsidian canvas & calm contrast', s.darkMode, 'darkMode')
+        + togSq('eye', 'blue', 'Large text mode', 'Boost bubble & label legibility', s.largeText, 'largeText')
+        + '</div>'
+        + advSec('app_adv', 'Accent palette themes', 'Choose custom chat tint', advApp, false)
+        + '</div></div>';
     });
 
     add('privacy-settings', function () {
       var s = LV.settings;
+      var advPrivacy = togSq('shield', 'indigo', 'Block screenshots', 'Prevent preview capture in recents', s.blockScreenshots, 'blockScreenshots')
+        + togSq('eyeOff', 'slate', 'Incognito keyboard', 'Disable keyboard personalization flags', s.incognitoKeyboard, 'incognitoKeyboard')
+        + row(sq('trash', 'red'), 'Burn account permanently', 'Erase @handle & all cloud keys', I('next', 15), 'data-go="burn-account"');
       return '<div class="scr">'
         + hdr('Privacy', 'Message & device hardening', backBtn('settings'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 12px">'
-        + togRow('dcheck', 'lime', 'Read receipts', 'Send lime double-checks when reading', s.readReceipts, 'readReceipts')
-        + togRow('edit', 'ink', 'Typing indicators', 'Share live typing status', s.typingIndicators, 'typingIndicators')
-        + togRow('shield', 'ink', 'Block screenshots', 'Prevent preview capture in recents', s.blockScreenshots, 'blockScreenshots')
-        + togRow('eyeOff', 'ink', 'Incognito keyboard', 'Disable keyboard personalization flags', s.incognitoKeyboard, 'incognitoKeyboard')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + togSq('dcheck', 'green', 'Read receipts', 'Show blue checks when messages are read', s.readReceipts, 'readReceipts')
+        + togSq('edit', 'blue', 'Typing indicators', 'Share live typing status in chats', s.typingIndicators, 'typingIndicators')
+        + row(sq('lock', 'indigo'), 'App Lock & Duress PIN', s.appLock ? 'Armed' : 'Off', I('next', 15), 'data-go="secure-device"')
+        + row(sq('block', 'org'), 'Blocked contacts', Object.keys(JFE.blocked || {}).length + ' blocked', I('next', 15), 'data-go="blocked"')
         + '</div>'
-        + '<div class="card" style="margin:0">'
-        + row(ico('lock', 'ink'), 'App Lock & Duress PIN', s.appLock ? 'Armed' : 'Off', I('next', 16), 'data-go="secure-device"')
-        + row(ico('block', 'org'), 'Blocked contacts', Object.keys(JFE.blocked || {}).length + ' blocked', I('next', 16), 'data-go="blocked"')
-        + row(ico('trash', 'org'), 'Burn account permanently', 'Erase @handle & all cloud keys', I('next', 16), 'data-go="burn-account"')
-        + '</div></div></div>';
+        + advSec('priv_adv', 'Advanced hardening & danger zone', 'Screenshot shield, incognito keyboard & account erase', advPrivacy, false)
+        + '</div></div>';
     });
 
     add('privacy-advanced', function () { return SCREENS['privacy-settings'](); });
@@ -377,11 +386,11 @@
       var s = LV.settings;
       return '<div class="scr">'
         + hdr('Notifications', 'Disguise & sounds', backBtn('settings'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 12px">'
-        + togRow('bell', 'lime', 'In-app chime', 'Gentle pulse on foreground arrival', s.soundEffects, 'soundEffects')
-        + togRow('eyeOff', 'ink', 'Hide message previews', 'Mask sender text on alerts', s.notifHidePreview, 'notifHidePreview')
-        + row(ico('shield', 'ink'), 'Disguise notification preset', E(s.notifPreset), I('next', 16), 'data-go="disguise-notify"')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + togSq('bell', 'green', 'In-app sound effects', 'Subtle feedback on actions & arrival', s.soundEffects, 'soundEffects')
+        + togSq('eyeOff', 'blue', 'Hide message previews', 'Mask sender names on lock-screen alerts', s.notifHidePreview, 'notifHidePreview')
+        + row(sq('shield', 'org'), 'Disguise notification preset', E(s.notifPreset), I('next', 15), 'data-go="disguise-notify"')
         + '</div></div></div>';
     });
 
@@ -390,9 +399,9 @@
       return '<div class="scr">'
         + hdr('Blocked contacts', uids.length + ' blocked', backBtn('privacy-settings'), '')
         + '<div class="body nonav">'
-        + (uids.length ? uids.map(function (u) {
-          return row(ico('block', 'org'), 'Blocked user', u, '<button class="pill" data-act="unblock" data-uid="' + E(u) + '">Unblock</button>', '');
-        }).join('') : emptyP('check', 'No blocked accounts', 'People you block cannot message or call your @handle.', ''))
+        + (uids.length ? '<div class="ios-grp" style="margin-top:14px">' + uids.map(function (u) {
+          return row(sq('block', 'org'), 'Blocked user', u, '<button class="pill" data-act="unblock" data-uid="' + E(u) + '">Unblock</button>', '');
+        }).join('') + '</div>' : emptyP('check', 'No blocked accounts', 'People you block cannot message or call your @handle.', btn('Back to Privacy', 'outline', 'data-go="privacy-settings"')))
         + '</div></div>';
     });
 
@@ -400,18 +409,20 @@
       var s = LV.settings;
       var msgCount = 0;
       Object.keys(JFE.messagesByChat || {}).forEach(function (cid) { msgCount += Object.keys(JFE.messagesByChat[cid] || {}).length; });
+      var advStorage = togSq('download', 'green', 'Auto-download on Wi-Fi', 'Preload compressed photos', s.autoDownloadWifi, 'autoDownloadWifi')
+        + togSq('download', 'blue', 'Auto-download on Cellular', 'Conserve mobile data when off', s.autoDownloadCell, 'autoDownloadCell');
+      var exporting = LV.saveState.exportjson === 'saving';
+      var exported = LV.saveState.exportjson === 'done';
       return '<div class="scr">'
-        + hdr('Storage & Backup', 'Zero cloud bloat', backBtn('settings'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 12px">'
-        + '<b>Cached messages: ' + msgCount + '</b>'
-        + '<p style="font-size:12px;color:var(--mute);margin:4px 0 8px">Active threads load last 80 messages cleanly with canvas image compression.</p>'
-        + btn(I('download', 17) + ' Export encrypted JSON backup', '', 'data-act="exportjson"')
+        + hdr('Storage & Backup', 'On-device storage', backBtn('settings'), '')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp" style="padding:14px">'
+        + '<b style="font-size:15px">Cached messages: ' + msgCount + '</b>'
+        + '<p style="font-size:12.5px;color:var(--mute);margin:4px 0 12px;line-height:1.45">Active threads cache the latest 80 messages cleanly with on-device image compression.</p>'
+        + btn(exporting ? '<span class="btn-spin"></span> Preparing backup...' : (exported ? I('check', 16) + ' Backup exported' : I('download', 17) + ' Export encrypted JSON backup'), exporting ? 'is-loading' : '', 'data-act="exportjson"')
         + '</div>'
-        + '<div class="card" style="margin:0">'
-        + togRow('download', 'lime', 'Auto-download on Wi-Fi', 'Preload compressed photos', s.autoDownloadWifi, 'autoDownloadWifi')
-        + togRow('download', 'ink', 'Auto-download on Cellular', 'Save mobile data when off', s.autoDownloadCell, 'autoDownloadCell')
-        + '</div></div></div>';
+        + advSec('stor_adv', 'Advanced media download settings', 'Wi-Fi & cellular compression defaults', advStorage, false)
+        + '</div></div>';
     });
 
     add('backup', function () { return SCREENS['storage'](); });
@@ -423,11 +434,11 @@
       return '<div class="scr">'
         + hdr('Burn Account', 'Irreversible erase', backBtn('privacy-settings'), '')
         + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0 0 14px">'
-        + '<b style="color:var(--orange)">Erase identity permanently</b>'
-        + '<p style="font-size:13px;color:var(--mute);margin-top:6px">Deletes your @handle from `/v2/handles`, erases `/v2/users`, clears your inbox metadata, and removes your Firebase login credential.</p>'
+        + '<div class="ios-grp" style="margin:0 0 14px;padding:14px">'
+        + '<b style="color:#d92d20;font-size:15px">Erase identity permanently</b>'
+        + '<p style="font-size:13px;color:var(--mute);margin-top:6px;line-height:1.45">Deletes your @handle from the directory, erases profile records, clears local history, and signs out permanently. You will be asked to confirm on the next step.</p>'
         + '</div>'
-        + btn(I('trash2', 17) + ' Burn my account permanently', 'red', 'data-act="doburn"')
+        + btn(I('trash2', 17) + ' Burn my account permanently', 'red', 'data-go="burn-confirm"')
         + '</div></div>';
     });
 
@@ -445,8 +456,8 @@
         + '</div></div>'
         + '<div class="sec" style="padding-left:0">Recent ledger entries</div>'
         + (LV.settings.walletHistory.length
-          ? LV.settings.walletHistory.map(function (h) { return row(ico('wallet', 'lime'), E(h.to), E(h.note), (h.dir === 'out' ? '-' : '+') + h.amt + ' pts', ''); }).join('')
-          : emptyP('wallet', 'No transactions yet', 'Track shared IOUs or peer splits locally.', ''))
+          ? LV.settings.walletHistory.map(function (h) { return row(sq('wallet', 'green'), E(h.to), E(h.note), (h.dir === 'out' ? '-' : '+') + h.amt + ' pts', ''); }).join('')
+          : emptyP('wallet', 'No transactions yet', 'Track shared IOUs or peer splits locally.', btn('Record local entry', 'outline', 'data-go="send-money"')))
         + '</div></div>';
     });
 
@@ -454,7 +465,10 @@
       return '<div class="scr">'
         + hdr('Record Send', '', backBtn('wallet'), '')
         + '<div class="body pad nonav">'
-        + '<div class="inw" style="margin-bottom:10px"><input id="wal-to" placeholder="Recipient name or @handle"/></div>'
+        + '<div class="sec" style="padding-left:0">Recipient</div>'
+        + '<div class="inw' + errCls('walTo') + '" style="margin-bottom:' + (LV.fieldErrs.walTo ? '0' : '10px') + '"><input id="wal-to" placeholder="Recipient name or @handle"/></div>'
+        + fieldErr('walTo')
+        + '<div class="sec" style="padding-left:0">Points</div>'
         + '<div class="inw" style="margin-bottom:14px"><input id="wal-amt" type="number" value="250" placeholder="Amount"/></div>'
         + btn('Record local transfer', '', 'data-act="paynow"')
         + '</div></div>';
@@ -580,16 +594,16 @@
     add('settings-more', function () {
       return '<div class="scr">'
         + hdr('Help & About', 'JChatt v2.1', backBtn('settings'), '')
-        + '<div class="body pad nonav">'
-        + '<div class="card" style="margin:0">'
-        + row(ico('book', 'lime'), 'Help center', 'How @ID, 12-word restore & pairing work', I('next', 16), 'data-go="help-center"')
-        + row(ico('info', 'ink'), 'About JChatt v2', 'Firebase RTDB + WebRTC + Capacitor Android', I('next', 16), 'data-go="about"')
-        + row(ico('shield', 'ink'), 'Privacy Policy (GDPR / CCPA)', 'Zero-knowledge data covenants', I('next', 16), 'data-go="privacy-policy"')
-        + row(ico('file', 'ink'), 'Terms of Service', 'E2EE Acceptable use & liability terms', I('next', 16), 'data-go="terms-of-service"')
-        + row(ico('lock', 'ink'), 'Cryptographic Whitepaper', 'Protocol specification', I('next', 16), 'data-go="security-whitepaper"')
-        + row(ico('bell', 'ink'), 'Warrant Canary', 'Transparency declaration', I('next', 16), 'data-go="warrant-canary"')
-        + row(ico('globe', 'ink'), 'Landing Page & Web', 'Visit jjcodersjchatt.web.app', I('next', 16), 'data-go="landing"')
-        + row(ico('globe', 'ink'), 'Language', E(LV.settings.language), I('next', 16), 'data-go="language-picker"')
+        + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp">'
+        + row(sq('book', 'green'), 'Help center', 'How @ID, 12-word restore & pairing work', I('next', 15), 'data-go="help-center"')
+        + row(sq('info', 'blue'), 'About JChatt v2', 'Firebase RTDB + WebRTC + Capacitor Android', I('next', 15), 'data-go="about"')
+        + row(sq('shield', 'indigo'), 'Privacy Policy (GDPR / CCPA)', 'Zero-knowledge data covenants', I('next', 15), 'data-go="privacy-policy"')
+        + row(sq('file', 'slate'), 'Terms of Service', 'E2EE Acceptable use & liability terms', I('next', 15), 'data-go="terms-of-service"')
+        + row(sq('lock', 'blue'), 'Cryptographic Whitepaper', 'Protocol specification', I('next', 15), 'data-go="security-whitepaper"')
+        + row(sq('bell', 'org'), 'Warrant Canary', 'Transparency declaration', I('next', 15), 'data-go="warrant-canary"')
+        + row(sq('globe', 'teal'), 'Landing Page & Web', 'Visit jjcodersjchatt.web.app', I('next', 15), 'data-go="landing"')
+        + row(sq('globe', 'indigo'), 'Language', E(LV.settings.language), I('next', 15), 'data-go="language-picker"')
         + '</div></div></div>';
     });
 
@@ -657,7 +671,7 @@
       var d = LV.viewingDoc || { name: 'Document', size: '—' };
       return '<div class="scr">'
         + hdr(E(d.name), E(d.size), backBtn('chat'), '')
-        + '<div class="body">' + emptyP('file', d.name, 'Encrypted document preview verified locally.', '') + '</div></div>';
+        + '<div class="body">' + emptyP('file', d.name, 'Encrypted document preview verified locally.', btn('Back to conversation', 'outline', 'data-go="chat"')) + '</div></div>';
     });
     add('call-lobby', function () { return SCREENS['calls'](); });
     add('screen-share', function () { return SCREENS['call-video'](); });

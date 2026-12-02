@@ -62,7 +62,7 @@
     'timer-sheet': 1, 'attach-sheet': 1, 'stickers': 1, 'poll-create': 1, 'msg-actions': 1,
     'forward-picker': 1, 'chat-info': 1, 'group-info': 1, 'safety': 1, 'chat-media': 1,
     'chat-search': 1, 'message-info': 1, 'mute-sheet': 1, 'delete-chat-sheet': 1,
-    'clear-chat-sheet': 1, 'block-confirm': 1, 'leave-group-confirm': 1, 'logout-confirm': 1,
+    'clear-chat-sheet': 1, 'block-confirm': 1, 'leave-group-confirm': 1, 'logout-confirm': 1, 'burn-confirm': 1,
     'voice-record': 1, 'photo-view': 1, 'doc-viewer': 1, 'status-compose': 1, 'status-view': 1,
     'ai-summary': 1, 'user-profile': 1, 'archive': 1, 'folders': 1, 'starred': 1
   };
@@ -278,17 +278,17 @@
       }
     } else if (tab === 'settings' || tab === 'shield') {
       var pages = tab === 'shield'
-        ? [['shield', 'Security Shield', 'shield'], ['masks', 'Identity Masks', 'mask'], ['devices', 'Linked Devices', 'laptop'], ['disguise', 'App Disguise', 'calc'], ['vault-lock', 'Hidden Vault', 'lock'], ['network', 'Network & Relay', 'globe']]
-        : [['profile-edit', 'Account & Profile', 'user'], ['appearance', 'Appearance & Themes', 'palette'], ['privacy-settings', 'Privacy & Locks', 'lock'], ['notifications', 'Notifications', 'bell'], ['storage', 'Storage & Backup', 'cloud'], ['devices', 'Linked Devices', 'laptop'], ['invite', 'Invite & QR', 'share'], ['wallet', 'Local Ledger', 'wallet'], ['explore', '36+ Mini-Apps', 'compass'], ['help-center', 'Help & About', 'info']];
+        ? [['shield', 'Security Shield', 'shield', 'green'], ['masks', 'Identity Masks', 'mask', 'blue'], ['devices', 'Linked Devices', 'laptop', 'indigo'], ['disguise', 'App Disguise', 'calc', 'org'], ['vault-lock', 'Hidden Vault', 'lock', 'teal'], ['network', 'Network & Relay', 'globe', 'blue']]
+        : [['profile-edit', 'Account & Profile', 'user', 'blue'], ['appearance', 'Appearance & Themes', 'palette', 'indigo'], ['privacy-settings', 'Privacy & Locks', 'lock', 'blue'], ['notifications', 'Notifications', 'bell', 'org'], ['storage', 'Storage & Backup', 'cloud', 'green'], ['devices', 'Linked Devices', 'laptop', 'indigo'], ['invite', 'Invite & QR', 'share', 'green'], ['wallet', 'Local Ledger', 'wallet', 'teal'], ['explore', 'Workspace Utilities', 'compass', 'org'], ['help-center', 'Help & About', 'info', 'slate']];
       var subId = LV.wSettingsPage || pages[0][0];
       if (!JCS.SCREENS[subId]) subId = pages[0][0];
 
-      listCol = '<div class="wlist"><div class="whd"><b>' + (tab === 'shield' ? 'Shield' : 'Settings') + '</b></div>'
+      listCol = '<div class="wlist"><div class="whd"><b>' + (tab === 'shield' ? 'Shield' : 'Profile & Settings') + '</b></div>'
         + '<div style="flex:1;overflow:auto">'
         + pages.map(function (p) {
-          return JCS.row(JCS.ico(p[2], subId === p[0] ? 'lime' : ''), E(p[1]), '', '', 'data-act="wsettings" data-v="' + p[0] + '"', 'wrow ' + (subId === p[0] ? 'on' : ''));
+          return JCS.row(JCS.sq(p[2], p[3]), E(p[1]), '', '', 'data-act="wsettings" data-v="' + p[0] + '"', 'wrow ' + (subId === p[0] ? 'on' : ''));
         }).join('')
-        + '<div style="padding:12px">' + JCS.btn(I('logout', 16) + ' Sign out', 'red', 'data-act="dologout"') + '</div>'
+        + '<div style="padding:12px">' + JCS.btn(I('logout', 16) + ' Sign out', 'subtle-red', 'data-act="dologout"') + '</div>'
         + '</div></div>';
       // Render chosen settings/shield subscreen directly inside .wmain!
       mainCol = '<div class="wmain" style="position:relative;overflow:hidden">'
@@ -322,6 +322,25 @@
         + '<p style="color:var(--mute);margin-bottom:16px">' + (inc.video ? 'Incoming video call' : 'Incoming voice call') + '</p>'
         + '<div class="ctl"><button class="end" data-act="declinecall">' + I('phoneOff', 20) + '</button>'
         + '<button style="background:var(--lime);color:var(--ink)" data-act="answercall">' + I(inc.video ? 'video' : 'calls', 20) + '</button></div></div>';
+    }
+    if (m === 'confirm-delete-chat') {
+      var dc = JFE.chats[LV.curChatId] || {};
+      return '<div class="wscrim" data-act="wclose"></div><div class="wmod" style="padding:22px;max-width:400px">'
+        + '<h3 style="margin-bottom:8px;font-size:18px;font-weight:700">Delete conversation?</h3>'
+        + '<p style="font-size:13.5px;color:var(--mute);line-height:1.45;margin-bottom:18px">All messages with ' + E(dc.name || dc.handle || 'this peer') + ' on this device will be permanently removed from your inbox.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + JCS.btn('Delete conversation', 'red', 'data-act="delchat_exec"')
+        + JCS.btn('Cancel', 'outline', 'data-act="wclose"')
+        + '</div></div>';
+    }
+    if (m === 'confirm-logout') {
+      return '<div class="wscrim" data-act="wclose"></div><div class="wmod" style="padding:22px;max-width:400px">'
+        + '<h3 style="margin-bottom:8px;font-size:18px;font-weight:700">Sign out from JChatt?</h3>'
+        + '<p style="font-size:13.5px;color:var(--mute);line-height:1.45;margin-bottom:18px">This closes your current device session. Make sure you have your 12-word phrase if you want to restore later.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + JCS.btn(I('logout', 16) + ' Sign out', 'red', 'data-act="dologout_exec"')
+        + JCS.btn('Cancel', 'outline', 'data-act="wclose"')
+        + '</div></div>';
     }
     if (JCS.SCREENS[m]) {
       return '<div class="wscrim" data-act="wclose"></div><div class="wmod" style="height:min(580px,85vh)"><div style="position:relative;flex:1;min-height:0">' + JCS.SCREENS[m]() + '</div></div>';
@@ -616,7 +635,24 @@
     },
     tgshield: function () {
       LV.shieldExpanded = !LV.shieldExpanded;
+      if (LV.advOpen) LV.advOpen.shield_adv = LV.shieldExpanded;
       render();
+    },
+    toggle_adv: function (el) {
+      var id = el.getAttribute('data-id');
+      if (!id) return;
+      LV.advOpen[id] = !LV.advOpen[id];
+      if (id === 'shield_adv') LV.shieldExpanded = !!LV.advOpen[id];
+      render();
+    },
+    reset_search: function () {
+      LV.searchQ = '';
+      LV.searchFilter = 'all';
+      render();
+      setTimeout(function () {
+        var inp = document.getElementById('glob-search');
+        if (inp) inp.focus();
+      }, 20);
     },
     open_cmd_palette: function () {
       LV.cmdOpen = true;
@@ -768,13 +804,17 @@
       if (nEl) LV.draftCreate.name = nEl.value;
       var h = JCA.normalizeHandle(LV.draftCreate.handle);
       if (!h || h.length < 4) {
-        LV.draftCreate.error = 'Private ID must be at least 3 characters (e.g. @alex.r).';
+        LV.draftCreate.error = 'Handle must be at least 3 characters (e.g. @alex.r).';
+        LV.fieldErrs.cidHandle = LV.draftCreate.error;
         render();
+        var eh = document.getElementById('cid-handle');
+        if (eh) eh.focus();
         return;
       }
       var phrase = JCA.generatePhrase();
       LV.draftCreate.busy = true;
       LV.draftCreate.error = '';
+      LV.fieldErrs.cidHandle = '';
       render();
       var res = await JFE.createAccount({
         handle: h,
@@ -785,6 +825,7 @@
       LV.draftCreate.busy = false;
       if (res.error) {
         LV.draftCreate.error = res.message || 'Could not create private ID.';
+        LV.fieldErrs.cidHandle = LV.draftCreate.error;
         render();
         return;
       }
@@ -826,19 +867,44 @@
     rtab: function (el) {
       LV.draftRestore.tab = el.getAttribute('data-v');
       LV.draftRestore.error = '';
+      LV.fieldErrs.resHandle = '';
+      LV.fieldErrs.resPhrase = '';
+      LV.fieldErrs.resCode = '';
       render();
     },
     dorestore: async function () {
       if (LV.draftRestore.busy) return;
       var r = LV.draftRestore;
+      LV.fieldErrs.resHandle = '';
+      LV.fieldErrs.resPhrase = '';
+      LV.fieldErrs.resCode = '';
       if (r.tab === 'phrase') {
         var rh = document.getElementById('res-handle');
         var rp = document.getElementById('res-phrase');
         if (rh) r.handle = rh.value;
         if (rp) r.phrase = rp.value;
+        if (!JCA.normalizeHandle(r.handle) || JCA.normalizeHandle(r.handle).length < 3) {
+          LV.fieldErrs.resHandle = 'Enter your registered @private.id.';
+          render();
+          if (rh) rh.focus();
+          return;
+        }
+        var wc = String(r.phrase || '').trim().split(/\s+/).filter(Boolean).length;
+        if (wc < 12) {
+          LV.fieldErrs.resPhrase = 'Enter all 12 recovery words separated by spaces (' + wc + '/12 entered).';
+          render();
+          if (rp) rp.focus();
+          return;
+        }
       } else {
         var rc = document.getElementById('res-code');
         if (rc) r.code = rc.value;
+        if (String(r.code || '').replace(/[^a-zA-Z0-9]/g, '').length < 6) {
+          LV.fieldErrs.resCode = 'Enter the 8-character code shown on your primary device.';
+          render();
+          if (rc) rc.focus();
+          return;
+        }
       }
       r.busy = true;
       r.error = '';
@@ -849,6 +915,8 @@
       r.busy = false;
       if (res.error) {
         r.error = res.message || 'Sign in failed';
+        if (r.tab === 'code') LV.fieldErrs.resCode = r.error;
+        else LV.fieldErrs.resPhrase = r.error;
         render();
         return;
       }
@@ -864,22 +932,49 @@
       var p2 = document.getElementById('sec-dpin');
       var pin = p1 ? p1.value.replace(/\D/g, '').slice(0, 4) : '';
       var dpin = p2 ? p2.value.replace(/\D/g, '').slice(0, 4) : '';
-      if (pin && pin.length !== 4) { toast('Real PIN must be 4 digits'); return; }
-      if (dpin && dpin.length !== 4) { toast('Duress PIN must be 4 digits'); return; }
-      if (pin && dpin && pin === dpin) { toast('Duress PIN must differ from real PIN'); return; }
+      LV.fieldErrs.secPin = '';
+      LV.fieldErrs.secDpin = '';
+      if (pin && pin.length !== 4) {
+        LV.fieldErrs.secPin = 'Unlock PIN must be exactly 4 digits.';
+        render();
+        if (p1) p1.focus();
+        return;
+      }
+      if (dpin && dpin.length !== 4) {
+        LV.fieldErrs.secDpin = 'Duress PIN must be exactly 4 digits.';
+        LV.advOpen.duress_pin = true;
+        render();
+        if (p2) p2.focus();
+        return;
+      }
+      if (pin && dpin && pin === dpin) {
+        LV.fieldErrs.secDpin = 'Duress PIN must differ from your primary Unlock PIN.';
+        LV.advOpen.duress_pin = true;
+        render();
+        if (p2) p2.focus();
+        return;
+      }
       LV.settings.lockPin = pin;
       LV.settings.duressPin = dpin;
       LV.settings.vaultPin = pin || '2468';
       LV.settings.appLock = !!pin;
       LV.save();
-      go('recovery-phrase', 'push');
+      LV.saveState.savepins = 'done';
+      render();
+      setTimeout(function () {
+        LV.saveState.savepins = '';
+        go('recovery-phrase', 'push');
+      }, 260);
     },
     copyphrase: function () {
       var text = (LV.settings.phrase || []).join(' ');
       if (navigator.clipboard && text) navigator.clipboard.writeText(text).catch(function () {});
       LV.settings.phraseBackedUp = true;
       LV.save();
+      LV.saveState.copyphrase = 'done';
       toast('12-word phrase copied');
+      render();
+      setTimeout(function () { LV.saveState.copyphrase = ''; if (LV.route === 'recovery-phrase') render(); }, 2200);
     },
     backedup: function () {
       LV.settings.phraseBackedUp = true;
@@ -922,7 +1017,15 @@
       var inp = document.getElementById('add-handle');
       if (inp) LV.draftAdd.handle = inp.value;
       var q = JCA.normalizeHandle(LV.draftAdd.handle);
-      if (!q) { LV.draftAdd.error = 'Enter a @private-id'; LV.draftAdd.result = null; render(); return; }
+      LV.fieldErrs.addHandle = '';
+      if (!q || q.length < 3) {
+        LV.draftAdd.error = 'Enter a valid @private-id (e.g. @alex.r)';
+        LV.fieldErrs.addHandle = LV.draftAdd.error;
+        LV.draftAdd.result = null;
+        render();
+        if (inp) inp.focus();
+        return;
+      }
       LV.draftAdd.searching = true;
       LV.draftAdd.error = '';
       render();
@@ -942,6 +1045,7 @@
         LV.draftAdd.searching = false;
         LV.draftAdd.error = err.message || 'Lookup failed';
       }
+      LV.fieldErrs.addHandle = LV.draftAdd.error || '';
       render();
     },
     addandchat: async function () {
@@ -985,8 +1089,13 @@
     gcreate: async function () {
       var inp = document.getElementById('grp-name');
       if (inp) LV.draftGroup.name = inp.value;
-      var pickedUids = Object.keys(LV.draftGroup.picked);
-      if (!LV.draftGroup.name.trim()) { toast('Enter a group name'); return; }
+      LV.fieldErrs.grpName = '';
+      if (!LV.draftGroup.name.trim()) {
+        LV.fieldErrs.grpName = 'Enter a group name before creating.';
+        render();
+        if (inp) inp.focus();
+        return;
+      }
       var contacts = JCS.knownContacts().filter(function (c) { return !!LV.draftGroup.picked[c.uid]; });
       var chatId = await JFE.createGroup(LV.draftGroup.name.trim(), contacts);
       LV.draftGroup = { name: '', picked: {} };
@@ -1090,12 +1199,21 @@
     sendpoll: async function () {
       var qEl = document.getElementById('poll-q');
       if (qEl) LV.draftPoll.q = qEl.value;
+      LV.fieldErrs.pollQ = '';
+      LV.fieldErrs.pollOpts = '';
       var opts = [];
       document.querySelectorAll('.poll-opt').forEach(function (el) {
         if (el.value.trim()) opts.push(el.value.trim());
       });
-      if (!LV.draftPoll.q.trim() || opts.length < 2) {
-        toast('Enter a question and at least 2 options');
+      if (!LV.draftPoll.q.trim()) {
+        LV.fieldErrs.pollQ = 'Enter a question for this poll.';
+        render();
+        if (qEl) qEl.focus();
+        return;
+      }
+      if (opts.length < 2) {
+        LV.fieldErrs.pollOpts = 'Add at least 2 answer choices.';
+        render();
         return;
       }
       await JFE.sendMessage(LV.curChatId, { kind: 'poll', poll: { q: LV.draftPoll.q.trim(), opts: opts, votes: {} } });
@@ -1329,10 +1447,19 @@
       if (!isDesktopShellRoute()) go('chat', 'pop');
       else render();
     },
-    delchat: async function () {
+    delchat: function () {
+      if (isDesktopShellRoute()) {
+        LV.wmodal = 'confirm-delete-chat';
+        render();
+      } else {
+        go('delete-chat-sheet', 'push');
+      }
+    },
+    delchat_exec: async function () {
       await JFE.deleteChatForMe(LV.curChatId);
       LV.curChatId = null;
-      toast('Conversation removed');
+      LV.wmodal = null;
+      toast('Conversation deleted');
       if (isDesktopShellRoute()) render();
       else go('chats', 'pop');
     },
@@ -1340,8 +1467,11 @@
     poststatus: async function () {
       var tx = document.getElementById('st-text');
       if (tx) LV.draftStatus.text = tx.value;
+      LV.fieldErrs.stText = '';
       if (!LV.draftStatus.text.trim() && !LV.draftStatus.imgData) {
-        toast('Add text or an image first');
+        LV.fieldErrs.stText = 'Write an update or attach a photo first.';
+        render();
+        if (tx) tx.focus();
         return;
       }
       await JFE.postStatus(LV.draftStatus.text.trim(), LV.draftStatus.bg, LV.draftStatus.imgData);
@@ -1408,8 +1538,10 @@
         var res = await JFE.createInviteLink(true);
         LV.currentInviteUrl = res.url;
         if (navigator.clipboard) navigator.clipboard.writeText(res.url).catch(function () {});
+        LV.saveState.mkinvite = 'done';
         toast('One-time invite copied');
         render();
+        setTimeout(function () { LV.saveState.mkinvite = ''; if (LV.route === 'invite') render(); }, 2500);
       } catch (e) { toast(e.message || 'Sign in first'); }
     },
     mkqr: function () { ACT.mkinvite(); },
@@ -1628,13 +1760,28 @@
     saveprof: async function () {
       var n = document.getElementById('prof-name');
       var b = document.getElementById('prof-bio');
+      var nVal = n ? n.value.trim() : ((JFE.me && JFE.me.name) || '');
+      LV.fieldErrs.profName = '';
+      if (!nVal) {
+        LV.fieldErrs.profName = 'Display name cannot be blank.';
+        render();
+        if (n) n.focus();
+        return;
+      }
+      LV.saveState.saveprof = 'saving';
+      render();
       await JFE.updateProfile({
-        name: n ? n.value.trim() : (JFE.me && JFE.me.name),
+        name: nVal,
         bio: b ? b.value.trim() : (JFE.me && JFE.me.bio)
       });
+      LV.saveState.saveprof = 'done';
       toast('Profile saved');
-      if (!isDesktopShellRoute()) go('settings', 'pop');
-      else render();
+      render();
+      setTimeout(function () {
+        LV.saveState.saveprof = '';
+        if (!isDesktopShellRoute()) go('settings', 'pop');
+        else render();
+      }, 360);
     },
     addmask: async function () {
       var me = JFE.me || {};
@@ -1654,28 +1801,53 @@
       render();
     },
     exportjson: function () {
+      LV.saveState.exportjson = 'saving';
+      render();
       var blob = new Blob([JSON.stringify({ me: JFE.me, chats: JFE.chats, settings: LV.settings }, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'jchatt-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
+      LV.saveState.exportjson = 'done';
       toast('Backup exported');
+      render();
+      setTimeout(function () { LV.saveState.exportjson = ''; if (LV.route === 'storage') render(); }, 2500);
     },
-    dologout: async function () {
+    dologout: function () {
+      if (isDesktopShellRoute()) {
+        LV.wmodal = 'confirm-logout';
+        render();
+      } else {
+        go('logout-confirm', 'push');
+      }
+    },
+    dologout_exec: async function () {
       await JFE.logout();
       LV.curChatId = null;
       LV.wmodal = null;
       go('welcome-1', 'pop');
     },
-    doburn: async function () {
+    doburn: function () {
+      go('burn-confirm', 'push');
+    },
+    doburn_exec: async function () {
       await JFE.burnAccount();
       LV.resetAllPrefs();
       LV.curChatId = null;
-      toast('Account burned');
+      LV.wmodal = null;
+      toast('Account erased permanently');
       go('welcome-1', 'pop');
     },
     paynow: function () {
-      var to = (document.getElementById('wal-to') || {}).value || 'Peer';
+      var toEl = document.getElementById('wal-to');
+      var to = toEl ? toEl.value.trim() : '';
+      LV.fieldErrs.walTo = '';
+      if (!to) {
+        LV.fieldErrs.walTo = 'Enter a recipient name or @handle.';
+        render();
+        if (toEl) toEl.focus();
+        return;
+      }
       var amt = Math.max(1, parseInt((document.getElementById('wal-amt') || {}).value || '0', 10));
       LV.settings.walletBalance = Math.max(0, LV.settings.walletBalance - amt);
       LV.settings.walletHistory.unshift({ to: to, note: 'Sent locally', amt: amt, dir: 'out' });
@@ -1829,27 +2001,57 @@
       LV.chatSearchQ = t.value;
     } else if (t.id === 'cid-handle') {
       LV.draftCreate.handle = t.value;
+      if (LV.fieldErrs.cidHandle || LV.draftCreate.error) { LV.fieldErrs.cidHandle = ''; LV.draftCreate.error = ''; clearFieldErrDom(t); }
     } else if (t.id === 'cid-name') {
       LV.draftCreate.name = t.value;
     } else if (t.id === 'add-handle') {
       LV.draftAdd.handle = t.value;
+      if (LV.fieldErrs.addHandle || LV.draftAdd.error) { LV.fieldErrs.addHandle = ''; LV.draftAdd.error = ''; clearFieldErrDom(t); }
     } else if (t.id === 'grp-name') {
       LV.draftGroup.name = t.value;
+      if (LV.fieldErrs.grpName) { LV.fieldErrs.grpName = ''; clearFieldErrDom(t); }
     } else if (t.id === 'res-handle') {
       LV.draftRestore.handle = t.value;
+      if (LV.fieldErrs.resHandle) { LV.fieldErrs.resHandle = ''; clearFieldErrDom(t); }
     } else if (t.id === 'res-phrase') {
       LV.draftRestore.phrase = t.value;
+      if (LV.fieldErrs.resPhrase || LV.draftRestore.error) { LV.fieldErrs.resPhrase = ''; LV.draftRestore.error = ''; clearFieldErrDom(t); }
     } else if (t.id === 'res-code') {
       LV.draftRestore.code = t.value;
+      if (LV.fieldErrs.resCode || LV.draftRestore.error) { LV.fieldErrs.resCode = ''; LV.draftRestore.error = ''; clearFieldErrDom(t); }
+    } else if (t.id === 'sec-pin') {
+      if (LV.fieldErrs.secPin) { LV.fieldErrs.secPin = ''; clearFieldErrDom(t); }
+    } else if (t.id === 'sec-dpin') {
+      if (LV.fieldErrs.secDpin) { LV.fieldErrs.secDpin = ''; clearFieldErrDom(t); }
+    } else if (t.id === 'prof-name') {
+      if (LV.fieldErrs.profName) { LV.fieldErrs.profName = ''; clearFieldErrDom(t); }
+    } else if (t.id === 'wal-to') {
+      if (LV.fieldErrs.walTo) { LV.fieldErrs.walTo = ''; clearFieldErrDom(t); }
     } else if (t.id === 'st-text') {
       LV.draftStatus.text = t.value;
+      if (LV.fieldErrs.stText) { LV.fieldErrs.stText = ''; clearFieldErrDom(t); }
     } else if (t.id === 'poll-q') {
       LV.draftPoll.q = t.value;
+      if (LV.fieldErrs.pollQ) { LV.fieldErrs.pollQ = ''; clearFieldErrDom(t); }
     } else if (t.classList && t.classList.contains('poll-opt')) {
       var idx = parseInt(t.getAttribute('data-idx'), 10);
       LV.draftPoll.opts[idx] = t.value;
+      LV.fieldErrs.pollOpts = '';
     }
   });
+
+  function clearFieldErrDom(inp) {
+    var box = inp && inp.closest ? inp.closest('.inw') : null;
+    if (box) {
+      box.classList.remove('has-err');
+      var sib = box.nextElementSibling;
+      if (sib && sib.classList && sib.classList.contains('field-err')) sib.remove();
+    } else if (inp) {
+      inp.classList.remove('has-err');
+      var sib2 = inp.nextElementSibling;
+      if (sib2 && sib2.classList && sib2.classList.contains('field-err')) sib2.remove();
+    }
+  }
 
   document.addEventListener('keydown', function (ev) {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {

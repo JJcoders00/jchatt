@@ -108,6 +108,9 @@
     cmdIdx: 0,
     privacyTier: 'balanced',
     shieldExpanded: false,
+    advOpen: {},
+    fieldErrs: {},
+    saveState: {},
     seedQuiz: { targets: [2, 8], picked: {}, wrongWord: '' },
     replyTo: null,
     selMsgId: null,
@@ -218,6 +221,35 @@
     return '<span class="sq-ic sq-' + (tone || 'blue') + '">' + I(name, sz || 16) + '</span>';
   }
 
+  function errCls(key) {
+    return (LV.fieldErrs && LV.fieldErrs[key]) ? ' has-err' : '';
+  }
+
+  function fieldErr(key) {
+    var msg = LV.fieldErrs && LV.fieldErrs[key];
+    if (!msg) return '';
+    return '<div class="field-err" role="alert">' + I('alert', 14) + '<span>' + E(msg) + '</span></div>';
+  }
+
+  function advSec(id, title, sub, bodyHtml, isInline, forceOpen) {
+    var open = !!(forceOpen || (LV.advOpen && LV.advOpen[id]));
+    return '<div class="adv-sec ' + (isInline ? 'inline ' : '') + (open ? 'open' : '') + '">'
+      + '<button type="button" class="adv-hd" data-act="toggle_adv" data-id="' + E(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<div class="adv-hd-t"><b>' + E(title) + '</b>' + (sub ? '<span>' + E(sub) + '</span>' : '') + '</div>'
+      + '<span class="adv-chev">' + I('next', 16) + '</span>'
+      + '</button>'
+      + (open ? '<div class="adv-bd' + (isInline ? ' pad' : '') + '">' + bodyHtml + '</div>' : '')
+      + '</div>';
+  }
+
+  function togSq(iconName, tone, title, sub, isOn, toggleKey, extraAttr) {
+    return '<button class="row" data-act="tg" data-k="' + E(toggleKey) + '" ' + (extraAttr || '') + '>'
+      + sq(iconName, tone)
+      + '<div class="rt"><b>' + E(title) + '</b>' + (sub ? '<p>' + E(sub) + '</p>' : '') + '</div>'
+      + '<span class="sw ' + (isOn ? 'on' : '') + '"></span>'
+      + '</button>';
+  }
+
   function togRow(iconName, iconCls, title, sub, isOn, toggleKey, extraAttr) {
     return '<button class="row" data-act="tg" data-k="' + E(toggleKey) + '" ' + (extraAttr || '') + '>'
       + ico(iconName, iconCls)
@@ -257,17 +289,22 @@
   }
 
   function navBar(activeTab) {
+    var me = (global.JFE && global.JFE.me) || {};
     var tabs = [
       ['chats', 'chats', 'Chats'],
       ['updates', 'updates', 'Updates'],
       ['calls', 'calls', 'Calls'],
-      ['shield', 'shield', 'Shield'],
-      ['settings', 'settings', 'You']
+      ['shield', 'shield', 'Shield']
     ];
-    return '<div class="nav">' + tabs.map(function (t) {
+    var leftHtml = tabs.map(function (t) {
       var on = activeTab === t[0];
       return '<button class="' + (on ? 'on' : '') + '" data-tab="' + t[0] + '">' + I(t[1], 19) + '<span>' + t[2] + '</span></button>';
-    }).join('') + '</div>';
+    }).join('');
+    var profOn = activeTab === 'settings';
+    var profHtml = '<button class="' + (profOn ? 'on' : '') + '" data-tab="settings" aria-label="Profile">'
+      + '<span class="nav-av">' + av(me.handle || 'me', 24, me.avatar, false) + '</span>'
+      + '<span>Profile</span></button>';
+    return '<div class="nav">' + leftHtml + profHtml + '</div>';
   }
 
   function emptyP(iconName, title, sub, ctasHtml) {
@@ -275,7 +312,7 @@
       + ico(iconName, 'lime', 28)
       + '<h3>' + E(title) + '</h3>'
       + '<p>' + E(sub) + '</p>'
-      + (ctasHtml ? '<div style="display:grid;gap:8px;width:min(260px,100%);margin-top:8px">' + ctasHtml + '</div>' : '')
+      + (ctasHtml ? '<div style="display:grid;gap:8px;width:min(270px,100%);margin-top:10px">' + ctasHtml + '</div>' : '')
       + '</div>';
   }
 
@@ -530,22 +567,22 @@
           + '</div>';
       }
       return '<div class="scr ob-duo">'
-        + duoTop(20, '', '<button style="color:var(--mute);font-weight:700;font-size:13px" data-go="restore-account">Sign in</button>')
+        + duoTop(20, '', '<button style="color:#007d63;font-weight:600;font-size:14px;min-height:40px;padding:0 6px" data-go="restore-account">Sign in</button>')
         + '<div class="duo-body" style="align-items:center;text-align:center">'
         + (reconnectCard ? '<div style="width:100%;margin-bottom:18px;text-align:left">' + reconnectCard + '</div>' : '')
-        + '<div class="duo-bear" style="margin-bottom:14px">' + global.JCA.mascot('wave', 152) + '</div>'
-        + '<h1 style="font-size:26px;font-weight:900;letter-spacing:-0.025em;line-height:1.18;margin-bottom:10px;max-width:300px">Private chats. Zero phone numbers.</h1>'
-        + '<p style="font-size:14.5px;line-height:1.48;color:var(--wolf,#777777);max-width:292px;margin-bottom:22px">Client-side AES-256-GCM keys, vanishing threads, and calculator stealth in 30 seconds.</p>'
-        + '<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mute)">'
-        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#58cc02">' + I('lock', 14) + '</span> E2EE Seed</span>'
-        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#1cb0f6">' + I('timer', 14) + '</span> Self-Destruct</span>'
-        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#ff9600">' + I('mask', 14) + '</span> Calc Disguise</span>'
+        + '<div class="duo-bear" style="margin-bottom:16px">' + global.JCA.mascot('wave', 148) + '</div>'
+        + '<h1 style="font-size:26px;font-weight:800;letter-spacing:-0.025em;line-height:1.18;margin-bottom:10px;max-width:300px">Private chats. Zero phone numbers.</h1>'
+        + '<p style="font-size:14.5px;line-height:1.5;color:var(--mute);max-width:296px;margin-bottom:20px">End-to-end encrypted messaging with local keys, vanishing threads, and discreet lock.</p>'
+        + '<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:var(--mute)">'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#00a884">' + I('lock', 14) + '</span> Local Keys</span>'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#00a884">' + I('timer', 14) + '</span> Self-Destruct</span>'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:#00a884">' + I('mask', 14) + '</span> Stealth Lock</span>'
         + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Get started', '', 'data-go="welcome-2"')
-        + btn('I already have a handle', 'outline', 'data-go="restore-account"')
-        + '<div style="font-size:11px;color:var(--mute);text-align:center;line-height:1.45">'
-        + 'By continuing you accept the <button data-act="openlegal" data-v="terms" style="color:#1899d6;font-weight:700;padding:0">Terms</button> &amp; <button data-act="openlegal" data-v="privacy" style="color:#1899d6;font-weight:700;padding:0">Privacy Policy</button>.'
+        + btn('I already have an account', 'outline', 'data-go="restore-account"')
+        + '<div style="font-size:12px;color:var(--mute);text-align:center;line-height:1.5;padding-top:2px">'
+        + 'By continuing you accept our <button data-act="openlegal" data-v="terms" style="color:#007d63;font-weight:600;padding:4px 3px">Terms</button> &amp; <button data-act="openlegal" data-v="privacy" style="color:#007d63;font-weight:600;padding:4px 3px">Privacy Policy</button>'
         + '</div></div></div>';
     },
 
@@ -557,18 +594,18 @@
         { id: 'vault', ic: 'lock', cls: 'org', title: 'Strict Vault', sub: 'Screenshot shield + require PIN lock on every open' }
       ];
       return '<div class="scr ob-duo">'
-        + duoTop(40, 'welcome-1', '<button style="color:var(--mute);font-weight:700;font-size:13px" data-go="restore-account">Sign in</button>')
+        + duoTop(40, 'welcome-1', '<button style="color:#007d63;font-weight:600;font-size:14px;min-height:40px;padding:0 6px" data-go="restore-account">Sign in</button>')
         + '<div class="duo-body">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('think', 92) + '</div>'
-        + '<div class="duo-speech">Pick how private your new account should start. You can tune everything later.</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('think', 78) + '</div>'
+        + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Choose privacy preset</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">You can customize every option anytime in Settings.</p></div>'
         + '</div>'
         + '<div class="duo-list">'
         + tiers.map(function (t) {
           var on = tier === t.id;
           return '<button class="duo-card ' + (on ? 'on' : '') + '" data-act="picktier" data-v="' + t.id + '">'
             + ico(t.ic, t.cls)
-            + '<div style="flex:1;min-width:0"><b style="display:block;font-size:14.5px;margin-bottom:2px">' + E(t.title) + '</b><span style="display:block;font-size:12px;color:var(--mute)">' + E(t.sub) + '</span></div>'
+            + '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px;font-weight:600;margin-bottom:2px">' + E(t.title) + '</b><span style="display:block;font-size:12.5px;color:var(--mute)">' + E(t.sub) + '</span></div>'
             + '<span class="duo-ck">' + (on ? I('check', 13) : '') + '</span>'
             + '</button>';
         }).join('')
@@ -583,16 +620,16 @@
         + duoTop(56, 'welcome-2', '')
         + '<div class="duo-body">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('secret', 92) + '</div>'
-        + '<div class="duo-speech">Your identity lives inside 12 recovery words — never linked to a phone number or SIM.</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('secret', 78) + '</div>'
+        + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Identity without a SIM</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">Secured by a 12-word recovery phrase created only on your device.</p></div>'
         + '</div>'
         + '<div class="duo-facts">'
-        + '<div class="duo-fact">' + ico('key', 'lime') + '<div><b>Generated on your device</b><span>Only you hold your private handle credentials and phrase.</span></div></div>'
-        + '<div class="duo-fact">' + ico('users', 'ink') + '<div><b>Separate identity masks</b><span>Keep Work, Personal, and Ghost personas clean and isolated.</span></div></div>'
+        + '<div class="duo-fact">' + ico('key', 'lime') + '<div><b>Generated on your device</b><span>Only you hold your private handle credentials and recovery phrase.</span></div></div>'
+        + '<div class="duo-fact">' + ico('users', 'ink') + '<div><b>Separate identity masks</b><span>Keep Personal, Work, and Ghost handles neatly isolated.</span></div></div>'
         + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Create my private ID', '', 'data-go="create-id"')
-        + btn('Restore existing ID or link device', 'outline', 'data-go="restore-account"')
+        + btn('Restore existing account', 'outline', 'data-go="restore-account"')
         + '</div></div>';
     },
 
@@ -603,39 +640,44 @@
       var avChoices = global.JCA.ASSETS.humans.slice(0, 6).concat(global.JCA.ASSETS.mascots.slice(0, 4));
       var curAv = d.avatar || '';
       var invBanner = LV.pendingInvitePreview
-        ? '<div class="card" style="background:#e2f4d0;color:#0a2230;margin:0 0 12px"><b>Invite ready from ' + E(LV.pendingInvitePreview.name || LV.pendingInvitePreview.handle) + '</b><p style="font-size:12px">Finish creating your ID and your chat will open immediately.</p></div>'
+        ? '<div class="card" style="background:#e6f7f3;color:#0a2230;margin:0 0 14px"><b>Invite ready from ' + E(LV.pendingInvitePreview.name || LV.pendingInvitePreview.handle) + '</b><p style="font-size:12.5px">Finish creating your ID and your encrypted chat opens automatically.</p></div>'
         : '';
-      return '<div class="scr ob-duo">'
-        + duoTop(70, 'welcome-3', '')
-        + '<div class="duo-body">'
-        + invBanner
-        + '<div style="display:grid;place-items:center;margin-bottom:8px">' + av(d.handle, 72, curAv) + '</div>'
-        + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:center;margin-bottom:6px">Choose avatar</div>'
+      var optionalCustomHtml = '<div style="display:grid;place-items:center;margin:4px 0 8px">' + av(d.handle, 64, curAv) + '</div>'
         + '<div class="av-pick-row">'
         + avChoices.map(function (u) {
           var sel = curAv === u;
           return '<button class="av-pick ' + (sel ? 'on' : '') + '" data-act="pickcreateav" data-v="' + E(u) + '"><img src="' + E(u) + '" alt="Avatar"/></button>';
         }).join('')
         + '</div>'
-        + '<div class="sec" style="padding-left:0">Private Handle</div>'
-        + '<div class="inw" style="margin-bottom:10px">'
-        + '<input id="cid-handle" type="text" value="' + E(d.handle) + '" placeholder="@your.private.id"/>'
-        + '<button title="Randomize" data-act="randhandle">' + I('refresh', 18) + '</button>'
+        + '<div class="sec" style="padding:4px 0 6px">Display Name (optional)</div>'
+        + '<div class="inw" style="margin-bottom:12px">'
+        + '<input id="cid-name" type="text" value="' + E(d.name) + '" placeholder="Friendly name shown to contacts"/>'
         + '</div>'
-        + '<div class="sec" style="padding-left:0">Display Name</div>'
-        + '<div class="inw" style="margin-bottom:10px">'
-        + '<input id="cid-name" type="text" value="' + E(d.name) + '" placeholder="Optional friendly name"/>'
-        + '</div>'
-        + '<div class="sec" style="padding-left:0">Starting Mask</div>'
-        + '<div style="display:flex;gap:8px;margin-bottom:8px">'
+        + '<div class="sec" style="padding:2px 0 6px">Starting Mask</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
         + ['Personal', 'Work', 'Ghost'].map(function (mk) {
           return '<button class="pill ' + (d.mask === mk ? 'on' : '') + '" data-act="pickmask" data-v="' + mk + '">' + mk + '</button>';
         }).join('')
+        + '</div>';
+      var signupErr = (LV.fieldErrs && LV.fieldErrs.cidHandle) || d.error || '';
+      return '<div class="scr ob-duo">'
+        + duoTop(70, 'welcome-3', '')
+        + '<div class="duo-body" style="justify-content:flex-start">'
+        + invBanner
+        + '<div style="margin:6px 0 18px">'
+        + '<h2 style="font-size:23px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Pick your private @ID</h2>'
+        + '<p style="font-size:13.5px;color:var(--mute);line-height:1.45">Only an @handle is needed to start. No phone number or email required.</p>'
         + '</div>'
-        + (d.error ? '<div class="err-inline" style="margin-bottom:8px">' + E(d.error) + '</div>' : '')
+        + '<div class="sec" style="padding-left:0">Private Handle</div>'
+        + '<div class="inw' + (signupErr ? ' has-err' : '') + '" style="margin-bottom:' + (signupErr ? '0' : '6px') + '">'
+        + '<input id="cid-handle" type="text" value="' + E(d.handle) + '" placeholder="@your.private.id" aria-invalid="' + (signupErr ? 'true' : 'false') + '"/>'
+        + '<button type="button" title="Randomize" style="min-width:40px;min-height:40px;display:grid;place-items:center" data-act="randhandle">' + I('refresh', 18) + '</button>'
+        + '</div>'
+        + (signupErr ? '<div class="field-err" role="alert">' + I('alert', 14) + '<span>' + E(signupErr) + '</span></div>' : '<p style="font-size:12px;color:var(--mute);margin:0 4px 14px">People can reach you by sharing this handle or a one-time QR.</p>')
+        + advSec('signup_opts', 'Add display name, avatar & mask', 'Optional · You can change this anytime in Profile', optionalCustomHtml, true)
         + '</div>'
         + '<div class="duo-foot">'
-        + btn(d.busy ? 'Creating encrypted identity...' : 'Continue', '', 'data-act="signup"')
+        + btn(d.busy ? '<span class="btn-spin"></span> Creating encrypted ID...' : 'Continue', d.busy ? 'is-loading' : '', 'data-act="signup"')
         + '<button class="btn ghost" data-go="restore-account">Already have an ID or link code?</button>'
         + '</div></div>';
     },
@@ -646,18 +688,21 @@
       try {
         exAcc = JSON.parse(localStorage.getItem('jchatt_saved_account') || localStorage.getItem('jchatt_cache_me') || 'null');
       } catch (e) {}
+      var hErr = (LV.fieldErrs && LV.fieldErrs.resHandle) || '';
+      var pErr = (LV.fieldErrs && LV.fieldErrs.resPhrase) || (!hErr && r.tab === 'phrase' ? (r.error || '') : '');
+      var cErr = (LV.fieldErrs && LV.fieldErrs.resCode) || (r.tab === 'code' ? (r.error || '') : '');
       return '<div class="scr ob-duo">'
-        + duoTop(35, 'welcome-1', '<span style="font-size:12px;font-weight:700;color:var(--mute)">Restore</span>')
+        + duoTop(35, 'welcome-1', '<span style="font-size:12.5px;font-weight:600;color:var(--mute)">Sign in</span>')
         + '<div class="duo-body" style="justify-content:flex-start">'
         + '<div style="margin-bottom:14px">'
-        + '<h2 style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px">Restore or Link</h2>'
-        + '<p style="font-size:13px;color:var(--mute)">Zero-knowledge device handoff</p>'
+        + '<h2 style="font-size:22px;font-weight:800;letter-spacing:-.025em;margin-bottom:2px">Restore or Link</h2>'
+        + '<p style="font-size:13.5px;color:var(--mute)">Sign in on this device with zero tracking.</p>'
         + '</div>'
         + (exAcc && (exAcc.handle || exAcc.name)
-          ? '<div class="card" style="background:#e3fad8;border:1.5px solid #b5ea9c;color:#0a2230;margin-bottom:14px;text-align:left">'
-            + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#2b7a00">Quick Reconnect</div>'
-            + '<div style="font-size:15px;font-weight:700;margin:3px 0 6px">' + E(exAcc.handle || exAcc.name) + '</div>'
-            + btn('Sign in as ' + E(exAcc.handle || exAcc.name), 'ink', 'data-act="reconnect_saved"')
+          ? '<div class="card" style="background:#e6f7f3;border:1px solid rgba(0,168,132,0.28);color:#0a2230;margin:0 0 14px;text-align:left">'
+            + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#007d63">Saved on this device</div>'
+            + '<div style="font-size:15px;font-weight:700;margin:3px 0 8px">' + E(exAcc.handle || exAcc.name) + '</div>'
+            + btn('Continue as ' + E(exAcc.handle || exAcc.name), 'ink', 'data-act="reconnect_saved"')
             + '</div>'
           : '')
         + '<div style="display:flex;gap:8px;margin-bottom:14px">'
@@ -666,11 +711,14 @@
         + '</div>'
         + (r.tab === 'phrase'
           ? '<div class="sec" style="padding-left:0">Your Private ID</div>'
-            + '<div class="inw" style="margin-bottom:10px"><input id="res-handle" type="text" value="' + E(r.handle) + '" placeholder="@your.private.id"/></div>'
+            + '<div class="inw' + (hErr ? ' has-err' : '') + '" style="margin-bottom:' + (hErr ? '0' : '10px') + '"><input id="res-handle" type="text" value="' + E(r.handle) + '" placeholder="@your.private.id"/></div>'
+            + (hErr ? '<div class="field-err" role="alert">' + I('alert', 14) + '<span>' + E(hErr) + '</span></div>' : '')
             + '<div class="sec" style="padding-left:0">12-Word Recovery Phrase</div>'
-            + '<textarea id="res-phrase" rows="3" style="width:100%;border-radius:16px;padding:12px;border:1.5px solid #e5e5e5;font:inherit;background:#fff;color:var(--text)" placeholder="Enter all 12 words separated by spaces...">' + E(r.phrase) + '</textarea>'
+            + '<textarea id="res-phrase" rows="3" class="' + (pErr ? 'has-err' : '') + '" style="width:100%;border-radius:14px;padding:12px;border:1px solid var(--line);font:inherit;background:var(--paper);color:var(--text)" placeholder="Enter all 12 words separated by spaces...">' + E(r.phrase) + '</textarea>'
+            + (pErr ? '<div class="field-err" role="alert">' + I('alert', 14) + '<span>' + E(pErr) + '</span></div>' : '')
           : '<div class="sec" style="padding-left:0">One-Time Device Code</div>'
-            + '<div class="inw" style="margin-bottom:10px"><input id="res-code" type="text" value="' + E(r.code) + '" placeholder="ABCD-EF23" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"/></div>'
+            + '<div class="inw' + (cErr ? ' has-err' : '') + '" style="margin-bottom:' + (cErr ? '0' : '10px') + '"><input id="res-code" type="text" value="' + E(r.code) + '" placeholder="ABCD-EF23" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"/></div>'
+            + (cErr ? '<div class="field-err" role="alert">' + I('alert', 14) + '<span>' + E(cErr) + '</span></div>' : '')
             + '<div class="handoff-card">'
             + '<b style="font-size:13px">Link your existing JChatt account</b>'
             + '<div class="handoff-steps">'
@@ -679,29 +727,33 @@
             + '<div class="handoff-step"><span class="handoff-num">3</span><span>Enter the 8-character code above or scan the QR</span></div>'
             + '</div></div>'
         )
-        + (r.error ? '<div class="err-inline" style="margin:10px 0">' + E(r.error) + '</div>' : '')
         + '</div>'
         + '<div class="duo-foot">'
-        + btn(r.busy ? 'Verifying with Firebase...' : (r.tab === 'phrase' ? 'Restore my account' : 'Link this device'), '', 'data-act="dorestore"')
+        + btn(r.busy ? '<span class="btn-spin"></span> Verifying credentials...' : (r.tab === 'phrase' ? 'Restore account' : 'Link this device'), r.busy ? 'is-loading' : '', 'data-act="dorestore"')
         + btn('Create a brand new ID', 'outline', 'data-go="create-id"')
         + '</div></div>';
     },
 
     'secure-device': function () {
       var s = LV.settings;
+      var duressHtml = '<div class="sec" style="padding:2px 0 6px">Duress Decoy PIN (optional)</div>'
+        + '<div class="inw' + errCls('secDpin') + '"><input id="sec-dpin" type="password" maxlength="4" inputmode="numeric" value="' + E(s.duressPin || '') + '" placeholder="Opens empty decoy inbox (e.g. 9999)"/></div>'
+        + fieldErr('secDpin')
+        + '<p style="font-size:12px;color:var(--mute);margin-top:6px;line-height:1.45">Entering this secondary PIN reveals a decoy chat list while keeping real threads sealed.</p>';
       return '<div class="scr ob-duo">'
-        + duoTop(80, 'create-id', '<button style="color:var(--lime-d);font-weight:700;font-size:13px" data-go="recovery-phrase">Skip</button>')
-        + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('shield', 84) + '</div>'
-        + '<div class="duo-speech">Lock down this device. Set a real PIN and an optional decoy Duress PIN.</div>'
+        + duoTop(80, 'create-id', '<button style="color:#007d63;font-weight:600;font-size:14px;min-height:40px;padding:0 6px" data-go="recovery-phrase">Skip</button>')
+        + '<div class="duo-body" style="justify-content:flex-start">'
+        + '<div style="margin:6px 0 16px">'
+        + '<h2 style="font-size:23px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Lock this device</h2>'
+        + '<p style="font-size:13.5px;color:var(--mute);line-height:1.45">Protect your messages when your phone is unlocked.</p>'
         + '</div>'
-        + '<div class="card" style="margin:0 0 12px">' + togRow('fingerprint', 'lime', 'Fingerprint / Face Unlock', 'Touch sensor to open', s.biometric, 'biometric') + togRow('lock', 'lime', 'App Lock PIN', 'Ask for 4-digit PIN on open', s.appLock, 'appLock') + '</div>'
-        + '<div class="sec" style="padding-left:0">Real Unlock PIN (4 digits)</div>'
-        + '<div class="inw" style="margin-bottom:10px"><input id="sec-pin" type="password" maxlength="4" inputmode="numeric" value="' + E(s.lockPin || '') + '" placeholder="Leave blank or set 4 digits (e.g. 2468)"/></div>'
-        + '<div class="sec" style="padding-left:0">Duress Decoy PIN (optional)</div>'
-        + '<div class="inw" style="margin-bottom:8px"><input id="sec-dpin" type="password" maxlength="4" inputmode="numeric" value="' + E(s.duressPin || '') + '" placeholder="Opens harmless decoy inbox (e.g. 9999)"/></div>'
-        + '<p style="font-size:12px;color:var(--mute);margin-bottom:14px">Entering your Duress PIN opens an ordinary decoy inbox while keeping your real chats hidden.</p>'
-        + '<div class="duo-foot">' + btn('Save & see recovery phrase', '', 'data-act="savepins"') + '</div>'
+        + '<div class="ios-grp" style="margin:0 0 14px">' + togSq('fingerprint', 'green', 'Fingerprint / Face Unlock', 'Touch sensor to open', s.biometric, 'biometric') + togSq('lock', 'blue', 'Require 4-digit PIN', 'Prompt on every launch', s.appLock, 'appLock') + '</div>'
+        + '<div class="sec" style="padding-left:0">4-Digit Unlock PIN</div>'
+        + '<div class="inw' + errCls('secPin') + '" style="margin-bottom:' + (LV.fieldErrs.secPin ? '0' : '12px') + '"><input id="sec-pin" type="password" maxlength="4" inputmode="numeric" value="' + E(s.lockPin || '') + '" placeholder="Leave blank or enter 4 digits (e.g. 2468)"/></div>'
+        + fieldErr('secPin')
+        + advSec('duress_pin', 'Advanced: Duress decoy PIN', 'Secondary PIN opens a harmless decoy inbox', duressHtml, true, !!(s.duressPin || LV.fieldErrs.secDpin))
+        + '</div>'
+        + '<div class="duo-foot">' + btn(LV.saveState.savepins === 'done' ? I('check', 16) + ' Saved!' : 'Save &amp; continue', '', 'data-act="savepins"') + '</div>'
         + '</div>';
     },
 
@@ -715,17 +767,18 @@
       var doneCount = (qz.picked[tA] ? 1 : 0) + (qz.picked[tB] ? 1 : 0);
       return '<div class="scr ob-duo">'
         + duoTop(90, 'secure-device', '')
+        + '<div class="duo-body" style="justify-content:flex-start">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot(doneCount === 2 ? 'celebrate' : 'happy', 84) + '</div>'
-        + '<div class="duo-speech">' + (doneCount === 2 ? 'Locked in! Keep these 12 words somewhere offline and safe.' : 'Write these 12 words down offline. Without them, no one can restore your @ID.') + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot(doneCount === 2 ? 'celebrate' : 'happy', 74) + '</div>'
+        + '<div class="duo-speech"><h2 style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px">' + (doneCount === 2 ? 'Recovery key confirmed' : 'Save your 12 recovery words') + '</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">' + (doneCount === 2 ? 'Keep this written offline in a safe place.' : 'Write these words down offline. Only you can restore your @ID.') + '</p></div>'
         + '</div>'
         + '<div class="seed-grid">'
         + words.map(function (w, i) { return '<div class="seed-word"><em>' + (i + 1) + '.</em>' + E(w) + '</div>'; }).join('')
         + '</div>'
         + '<div class="seed-quiz-box' + (doneCount === 2 ? ' row-shine' : '') + '">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700">'
-        + '<span>' + (doneCount === 2 ? 'Quick check passed' : 'Quick check: tap word #' + (qz.targets[0] + 1) + ' &amp; #' + (qz.targets[1] + 1)) + '</span>'
-        + '<span style="color:var(--lime-d)">' + doneCount + '/2</span>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600">'
+        + '<span>' + (doneCount === 2 ? 'Quick check passed' : 'Verify: tap word #' + (qz.targets[0] + 1) + ' &amp; #' + (qz.targets[1] + 1)) + '</span>'
+        + '<span style="color:#007d63">' + doneCount + '/2</span>'
         + '</div>'
         + '<div class="seed-quiz-row">'
         + pool.map(function (pw) {
@@ -733,9 +786,9 @@
           var isErr = qz.wrongWord === pw;
           return '<button class="seed-quiz-pill ' + (isOk ? 'ok' : (isErr ? 'err' : '')) + '" data-act="seedquiz" data-v="' + E(pw) + '">' + (isOk ? I('check', 12) + ' ' : '') + E(pw) + '</button>';
         }).join('')
-        + '</div></div>'
+        + '</div></div></div>'
         + '<div class="duo-foot">'
-        + btn(I('copy', 16) + ' Copy phrase safely', 'outline', 'data-act="copyphrase"')
+        + btn(LV.saveState.copyphrase === 'done' ? I('check', 16) + ' Copied to clipboard' : I('copy', 16) + ' Copy phrase safely', 'outline', 'data-act="copyphrase"')
         + btn('I wrote it down · Continue', '', 'data-act="backedup"')
         + '</div></div>';
     },
@@ -743,14 +796,15 @@
     'permissions': function () {
       return '<div class="scr ob-duo">'
         + duoTop(96, 'recovery-phrase', '')
+        + '<div class="duo-body">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('happy', 88) + '</div>'
-        + '<div class="duo-speech">Almost ready! Optional permissions help alerts and voice calls arrive reliably.</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('happy', 78) + '</div>'
+        + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px">Notifications &amp; Audio</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">Optional permissions so alerts and calls work reliably.</p></div>'
         + '</div>'
         + '<div class="duo-list">'
-        + '<button class="duo-card" data-act="reqnotif">' + ico('bell', 'lime') + '<div style="flex:1"><b style="display:block;font-size:14.5px">Message notifications</b><span style="display:block;font-size:12px;color:var(--mute)">Disguised previews without leaking message text</span></div>' + I('next', 16) + '</button>'
-        + '<button class="duo-card" data-act="reqmedia">' + ico('mic', 'ink') + '<div style="flex:1"><b style="display:block;font-size:14.5px">Microphone &amp; camera</b><span style="display:block;font-size:12px;color:var(--mute)">Only used during voice notes, calls &amp; QR scans</span></div>' + I('next', 16) + '</button>'
-        + '</div>'
+        + '<button class="duo-card" data-act="reqnotif">' + sq('bell', 'org') + '<div style="flex:1"><b style="display:block;font-size:14.5px;font-weight:600">Message notifications</b><span style="display:block;font-size:12.5px;color:var(--mute)">Disguised previews without leaking message text</span></div>' + I('next', 16) + '</button>'
+        + '<button class="duo-card" data-act="reqmedia">' + sq('mic', 'blue') + '<div style="flex:1"><b style="display:block;font-size:14.5px;font-weight:600">Microphone &amp; camera</b><span style="display:block;font-size:12.5px;color:var(--mute)">Only active during calls, voice notes &amp; QR scans</span></div>' + I('next', 16) + '</button>'
+        + '</div></div>'
         + '<div class="duo-foot">'
         + btn('Finish setup', '', 'data-go="account-ready"')
         + '</div></div>';
@@ -759,12 +813,12 @@
     'account-ready': function () {
       var me = global.JFE.me || {};
       return '<div class="scr ob-duo">'
-        + duoTop(100, '', '')
+        + duoTop(100, 'permissions', '')
         + '<div style="flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:12px 0">'
         + '<div class="duo-bear">' + global.JCA.mascot('celebrate', 132) + '</div>'
-        + '<span class="pill on row-shine" style="font-weight:700">' + I('check', 13) + ' Ready to chat privately</span>'
+        + '<span class="pill on row-shine" style="font-weight:600">' + I('check', 13) + ' Encrypted Vault Ready</span>'
         + '<h2 style="font-size:26px;font-weight:800;letter-spacing:-.03em">You are live on JChatt</h2>'
-        + '<p style="font-size:13.5px;color:var(--mute);max-width:300px;line-height:1.5">Your handle <b style="color:var(--text)">' + E(me.handle || '@user') + '</b> is active with end-to-end encryption.</p>'
+        + '<p style="font-size:14px;color:var(--mute);max-width:300px;line-height:1.5">Your handle <b style="color:var(--text)">' + E(me.handle || '@user') + '</b> is active with end-to-end encryption.</p>'
         + '</div>'
         + '<div class="duo-foot">'
         + btn('Open my inbox', '', 'data-act="enterapp"')
@@ -889,7 +943,7 @@
         + '<div class="sec">Contacts (24h encrypted)</div>';
 
       if (!others.length) {
-        body += emptyP('updates', 'No contact updates yet', 'Statuses from people in your encrypted inbox appear here automatically.', '');
+        body += emptyP('updates', 'No contact updates yet', 'Statuses shared by your contacts disappear automatically after 24 hours.', btn('Share your first status', 'outline', 'data-go="status-compose"'));
       } else {
         body += others.map(function (st) {
           var viewed = st.viewers && st.viewers[Engine.uid];
@@ -947,59 +1001,51 @@
     // --- Tab 4: Shield ---
     'shield': function () {
       var s = LV.settings;
-      var score = shieldScore();
       var disObj = global.JCA.DIS.find(function (d) { return d.id === s.disguise; }) || global.JCA.DIS[0];
       var nextTip = !s.phraseBackedUp
-        ? { t: 'Confirm your 12-word recovery backup', g: 'recovery-phrase' }
-        : (!s.appLock ? { t: 'Enable 4-digit App Lock PIN', g: 'secure-device' }
-          : (s.disguise === 'default' ? { t: 'Try stealth Calculator disguise', g: 'disguise' }
-            : { t: 'Review linked devices & active sessions', g: 'devices' }));
+        ? { t: 'Back up your 12-word recovery phrase', sub: 'Required if you lose or switch this phone', cta: 'Back up now', g: 'recovery-phrase' }
+        : (!s.appLock ? { t: 'Turn on 4-digit App Lock PIN', sub: 'Prevent anyone near your phone from opening chats', cta: 'Set up PIN', g: 'secure-device' }
+          : (s.disguise === 'default' ? { t: 'Device protection active', sub: 'Optional: disguise launcher as Calculator or Notes', cta: 'App Disguise', g: 'disguise' }
+            : { t: 'Everything protected', sub: 'E2EE keys verified, lock armed, and disguise active', cta: 'Linked Devices', g: 'devices' }));
+      var sst = (global.JFE && global.JFE.getSyncStatus) ? global.JFE.getSyncStatus() : { pendingCount: 0, online: true };
+      var syncLabel = sst.pendingCount > 0 ? (sst.pendingCount + ' queued') : (sst.online ? 'All synced' : 'Offline ready');
+      var advBody = '<div style="padding:12px 14px">'
+        + '<div class="ndisclose-grid" style="margin-top:0;padding-top:0;border-top:0">'
+        + '<div class="ndisclose-stat"><span>Message cipher</span><b>AES-256-GCM</b></div>'
+        + '<div class="ndisclose-stat"><span>Session ratchet</span><b>Forward v3</b></div>'
+        + '<div class="ndisclose-stat"><span>Offline queue</span><b>' + E(syncLabel) + '</b></div>'
+        + '<div class="ndisclose-stat"><span>Recovery backup</span><b>' + (s.phraseBackedUp ? 'Verified' : 'Pending') + '</b></div>'
+        + '</div></div>'
+        + '<div style="border-top:0.5px solid var(--line)">'
+        + row(sq('shield', 'blue'), 'Privacy &amp; anti-screenshot', 'Relay calls, read receipts &amp; lock', I('next', 15), 'data-go="privacy-settings"')
+        + row(sq('globe', 'teal'), 'Network &amp; onion relay', s.onionRoute ? 'Relay armed' : 'Direct P2P / Firebase', I('next', 15), 'data-go="network"')
+        + '</div>';
 
       return '<div class="scr">'
-        + hdr('<span class="ttl big">Shield</span>', 'On-device privacy status', '', rb('settings', 'data-go="privacy-settings"'))
+        + hdr('<span class="ttl big">Shield</span>', 'Device privacy &amp; vault', '', rb('settings', 'data-go="privacy-settings"'))
         + '<div class="body pad" style="padding-left:0;padding-right:0">'
-        + '<div class="card" style="margin:0 16px 16px;display:flex;align-items:center;gap:16px">'
-        + '<div class="ringc" style="--p:' + score + '"><div><b>' + score + '</b><small>/ 100</small></div></div>'
-        + '<div style="flex:1;min-width:0"><b style="font-size:16px">' + (score >= 85 ? 'Hardened' : 'Good protection') + '</b>'
-        + '<p style="font-size:12.5px;color:var(--mute);margin:4px 0 9px">' + E(nextTip.t) + '</p>'
-        + '<button class="pill on" data-go="' + nextTip.g + '">Review &#8594;</button>'
+        + '<div class="ios-grp" style="padding:14px;display:flex;align-items:center;gap:14px">'
+        + '<span class="sq-ic ' + (s.phraseBackedUp && s.appLock ? 'sq-green' : 'sq-blue') + '" style="width:46px;height:46px;border-radius:13px">' + I('shield', 22) + '</span>'
+        + '<div style="flex:1;min-width:0">'
+        + '<b style="display:block;font-size:15.5px;letter-spacing:-.01em">' + E(nextTip.t) + '</b>'
+        + '<p style="font-size:12.5px;color:var(--mute);margin:2px 0 8px;line-height:1.35">' + E(nextTip.sub) + '</p>'
+        + '<button class="pill on" data-go="' + nextTip.g + '">' + E(nextTip.cta) + '</button>'
         + '</div></div>'
-        + '<div class="sec">Vault &amp; Disguise</div>'
-        + '<div class="ios-grp">'
-        + row(sq('lock', 'green'), 'Hidden Vault', 'Separate PIN space', I('next', 15), 'data-go="vault-lock"')
-        + row(sq('mask', 'blue'), 'Identity Masks', 'Switch display persona', I('next', 15), 'data-go="masks"')
-        + row(sq(disObj.ic, 'org'), 'App Disguise', E(disObj.name), I('next', 15), 'data-go="disguise"')
-        + row(sq('laptop', 'indigo'), 'Linked Devices', 'Link Web &amp; Phone', I('next', 15), 'data-go="devices"')
-        + '</div>'
-        + '<div class="ios-grp" style="padding:12px 14px">'
-        + '<button class="ndisclose-hd" data-act="tgshield">'
-        + '<span>' + I('shield', 14) + ' Encryption &amp; vault status</span>'
-        + '<span style="font-size:11px;color:var(--mute)">' + (LV.shieldExpanded ? 'Hide' : 'Details') + '</span>'
-        + '</button>'
-        + (LV.shieldExpanded
-          ? (function () {
-              var sst = (global.JFE && global.JFE.getSyncStatus) ? global.JFE.getSyncStatus() : { pendingCount: 0, online: true };
-              var syncLabel = sst.pendingCount > 0 ? (sst.pendingCount + ' queued') : (sst.online ? 'All synced' : 'Offline ready');
-              return '<div class="ndisclose-grid">'
-                + '<div class="ndisclose-stat"><span>Message cipher</span><b>AES-256-GCM</b></div>'
-                + '<div class="ndisclose-stat"><span>Session ratchet</span><b>Forward v3</b></div>'
-                + '<div class="ndisclose-stat"><span>Offline queue</span><b>' + E(syncLabel) + '</b></div>'
-                + '<div class="ndisclose-stat"><span>Recovery backup</span><b>' + (s.phraseBackedUp ? 'Verified' : 'Pending') + '</b></div>'
-                + '</div>';
-            })()
-          : '')
-        + '</div>'
-        + '<div class="sec">Keys &amp; Relay</div>'
+        + '<div class="sec">Protection &amp; Disguise</div>'
         + '<div class="ios-grp">'
         + row(sq('key', 'green'), 'Recovery phrase &amp; keys', s.phraseBackedUp ? 'Verified offline' : 'Backup recommended', I('next', 15), 'data-go="recovery-phrase"')
-        + row(sq('shield', 'blue'), 'Privacy &amp; anti-screenshot', 'Relay calls, read receipts', I('next', 15), 'data-go="privacy-settings"')
-        + row(sq('globe', 'teal'), 'Network &amp; onion relay', s.onionRoute ? 'Relay armed' : 'Direct P2P / Firebase', I('next', 15), 'data-go="network"')
-        + '</div></div>'
+        + row(sq('lock', 'blue'), 'Hidden Vault', 'Separate PIN space for chats', I('next', 15), 'data-go="vault-lock"')
+        + row(sq(disObj.ic, 'org'), 'App Disguise', E(disObj.name), I('next', 15), 'data-go="disguise"')
+        + row(sq('mask', 'indigo'), 'Identity Masks', 'Switch display persona', I('next', 15), 'data-go="masks"')
+        + row(sq('laptop', 'teal'), 'Linked Devices', 'Pair Web &amp; secondary phones', I('next', 15), 'data-go="devices"')
+        + '</div>'
+        + advSec('shield_adv', 'Advanced diagnostics & network', 'Cipher telemetry, offline queue & onion relay', advBody, false, !!(LV.shieldExpanded || (LV.advOpen && LV.advOpen.shield_adv)))
+        + '</div>'
         + navBar('shield')
         + '</div>';
     },
 
-    // --- Tab 5: You / Settings ---
+    // --- Tab 5: Profile (Rightmost per J-Curve Law) ---
     'settings': function () {
       var me = global.JFE.me || {};
       var s = LV.settings;
@@ -1010,27 +1056,31 @@
 
       var accountSwitcherHtml = '';
       if (multiAcc.length > 0) {
-        accountSwitcherHtml = '<div class="card" style="margin:0 0 12px;background:var(--in);border-color:var(--line)">'
+        accountSwitcherHtml = '<div class="ios-grp" style="padding:12px 14px">'
           + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-          + '<b style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)">Saved Accounts (' + (multiAcc.length) + ')</b>'
-          + '<button class="pill" style="background:var(--lime);color:var(--ink);font-weight:700" data-act="add_new_account">+ Add Account</button>'
+          + '<b style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)">Accounts (' + (multiAcc.length) + ')</b>'
+          + '<button class="pill on" data-act="add_new_account">+ Add Account</button>'
           + '</div>'
           + multiAcc.map(function (acc) {
             var isCurrent = acc.uid === me.uid || acc.handle === me.handle;
-            return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;' + (isCurrent ? 'font-weight:700;' : 'opacity:0.85;') + '">'
+            return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;' + (isCurrent ? 'font-weight:600;' : 'opacity:0.85;') + '">'
               + av(acc.handle || 'user', 36, acc.avatar, true)
               + '<div style="flex:1;min-width:0">'
-              + '<div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(acc.name || acc.handle) + (isCurrent ? ' <span style="font-size:11px;color:var(--lime-d)">Active</span>' : '') + '</div>'
+              + '<div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(acc.name || acc.handle) + (isCurrent ? ' <span style="font-size:11px;color:#007d63">Active</span>' : '') + '</div>'
               + '<div style="font-size:12px;color:var(--mute)">' + E(acc.handle) + '</div>'
               + '</div>'
-              + (!isCurrent ? '<button class="pill" data-act="switch_account" data-uid="' + E(acc.uid) + '" style="font-weight:700">Switch</button>' : '')
+              + (!isCurrent ? '<button class="pill" data-act="switch_account" data-uid="' + E(acc.uid) + '">Switch</button>' : '')
               + '</div>';
           }).join('')
           + '</div>';
       }
 
+      var toolsHtml = row(sq('search', 'slate'), 'Quick commands', 'Jump between chats or lock', '<span class="kbd">&#8984;K</span>', 'data-act="open_cmd_palette"')
+        + row(sq('wallet', 'teal'), 'Private ledger', 'Local IOU &amp; contact balances', I('next', 15), 'data-go="wallet"')
+        + row(sq('compass', 'org'), 'Mini-Apps &amp; Digests', 'On-device workspace utilities', I('next', 15), 'data-go="explore"');
+
       return '<div class="scr">'
-        + hdr('<span class="ttl big">You</span>', me.handle || '', '', rb('qr', 'data-go="my-qr"'))
+        + hdr('<span class="ttl big">Profile</span>', me.handle || '', '', rb('qr', 'data-go="my-qr"'))
         + '<div class="body pad" style="padding-left:0;padding-right:0">'
         + '<div class="ios-grp" style="margin-top:2px">'
         + row(av(me.handle || 'me', 54, me.avatar, false), E(me.name || me.handle || 'Account'), E(me.bio || 'Available on JChatt') + (me.handle ? ' · ' + E(me.handle) : ''), I('edit', 17), 'data-go="profile-edit"')
@@ -1039,22 +1089,18 @@
         + '<div class="sec">Preferences</div>'
         + '<div class="ios-grp">'
         + row(sq('palette', 'indigo'), 'Appearance', (s.darkMode ? 'Dark' : 'Light') + ' · ' + E(s.theme), I('next', 15), 'data-go="appearance"')
-        + row(sq('lock', 'blue'), 'Privacy', 'Locks &amp; receipts', I('next', 15), 'data-go="privacy-settings"')
-        + row(sq('bell', 'org'), 'Notifications', 'Disguised alerts', I('next', 15), 'data-go="notifications"')
+        + row(sq('lock', 'blue'), 'Privacy &amp; Locks', 'Receipts, PIN &amp; screenshots', I('next', 15), 'data-go="privacy-settings"')
+        + row(sq('bell', 'org'), 'Notifications', 'Disguised alerts &amp; sound', I('next', 15), 'data-go="notifications"')
         + row(sq('cloud', 'green'), 'Storage &amp; Backup', 'Media &amp; JSON export', I('next', 15), 'data-go="storage"')
         + '</div>'
-        + '<div class="sec">Tools &amp; Network</div>'
+        + '<div class="sec">Account &amp; Support</div>'
         + '<div class="ios-grp">'
-        + row(sq('wallet', 'teal'), 'Wallet', 'Local demo vault', I('next', 15), 'data-go="wallet"')
-        + row(sq('compass', 'org'), '36+ Mini-Apps', 'Spaces, tools &amp; AI', I('next', 15), 'data-go="explore"')
-        + row(sq('share', 'green'), 'Invite a friend', 'Generate a one-time link or QR', I('next', 15), 'data-go="invite"')
-        + row(sq('search', 'slate'), 'Quick commands', 'Jump between chats or lock anytime', '<span class="kbd">&#8984;K</span>', 'data-act="open_cmd_palette"')
-        + '</div>'
-        + '<div class="sec">Account</div>'
-        + '<div class="ios-grp">'
-        + row(sq('help', 'blue'), 'Help &amp; About JChatt', 'Support, changelog &amp; audit info', I('next', 15), 'data-go="settings-more"')
+        + row(sq('share', 'green'), 'Invite a friend', 'Create a one-time link or QR', I('next', 15), 'data-go="invite"')
+        + row(sq('help', 'blue'), 'Help &amp; About JChatt', 'FAQ, changelog &amp; privacy docs', I('next', 15), 'data-go="settings-more"')
         + row(sq('logout', 'red'), 'Sign out or lock', 'Return to welcome or lock screen', I('next', 15), 'data-go="logout-confirm"')
-        + '</div></div>'
+        + '</div>'
+        + advSec('profile_tools', 'Advanced workspace tools', 'Quick commands, local ledger & utilities', toolsHtml, false)
+        + '</div>'
         + navBar('settings')
         + '</div>';
     },
@@ -1159,11 +1205,13 @@
         + hdr('Create Live Poll', 'Synced instantly to chat', backBtn('chat'), '')
         + '<div class="body pad nonav">'
         + '<div class="sec" style="padding-left:0">Question</div>'
-        + '<div class="inw" style="margin-bottom:12px"><input id="poll-q" type="text" value="' + E(p.q) + '" placeholder="Ask the chat..."/></div>'
+        + '<div class="inw' + errCls('pollQ') + '" style="margin-bottom:' + (LV.fieldErrs.pollQ ? '0' : '12px') + '"><input id="poll-q" type="text" value="' + E(p.q) + '" placeholder="Ask the chat..."/></div>'
+        + fieldErr('pollQ')
         + '<div class="sec" style="padding-left:0">Options</div>'
         + p.opts.map(function (o, idx) {
           return '<div class="inw" style="margin-bottom:8px"><input class="poll-opt" data-idx="' + idx + '" type="text" value="' + E(o) + '" placeholder="Option ' + (idx + 1) + '"/></div>';
         }).join('')
+        + fieldErr('pollOpts')
         + '<div style="margin-top:14px">' + btn('Send Poll to Chat', '', 'data-act="sendpoll"') + '</div>'
         + '</div></div>';
     },
@@ -1190,7 +1238,7 @@
       return '<div class="scr">'
         + hdr('Shared Media', media.length + ' photos', backBtn('chat-info'), '')
         + '<div class="body nonav">'
-        + (media.length ? '<div class="mg">' + media.map(function (m) { return '<div class="sq" data-act="openphoto" data-id="' + E(m.id) + '"><img src="' + E(m.imgData) + '"/></div>'; }).join('') + '</div>' : emptyP('photo', 'No shared media yet', 'Photos shared in this conversation will appear here.', ''))
+        + (media.length ? '<div class="mg">' + media.map(function (m) { return '<div class="sq" data-act="openphoto" data-id="' + E(m.id) + '"><img src="' + E(m.imgData) + '"/></div>'; }).join('') + '</div>' : emptyP('photo', 'No shared media yet', 'Photos shared in this conversation will appear here.', btn('Back to conversation', 'outline', 'data-go="chat"')))
         + '</div></div>';
     },
 
@@ -1223,34 +1271,60 @@
     },
 
     'delete-chat-sheet': function () {
-      return SCREENS['chat-info']() + sheet('Delete chat?',
-        '<p style="font-size:13px;color:var(--mute);margin-bottom:12px">Remove this thread from your inbox list.</p>'
-        + btn('Delete chat from my inbox', 'red', 'data-act="delchat"'), 'chat-info');
+      return SCREENS['chat-info']() + sheet('Delete conversation?',
+        '<p style="font-size:13.5px;color:var(--mute);margin-bottom:14px;line-height:1.45">All messages in this chat will be permanently removed from your inbox on this device.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + btn('Delete conversation', 'red', 'data-act="delchat_exec"')
+        + btn('Cancel', 'outline', 'data-go="chat-info"')
+        + '</div>', 'chat-info');
     },
 
     'clear-chat-sheet': function () {
-      return SCREENS['chat-info']() + sheet('Clear messages?',
-        '<p style="font-size:13px;color:var(--mute);margin-bottom:12px">Hides all loaded messages in this thread on your account.</p>'
-        + btn('Clear history on this device', 'red', 'data-act="clrchat"'), 'chat-info');
+      return SCREENS['chat-info']() + sheet('Clear message history?',
+        '<p style="font-size:13.5px;color:var(--mute);margin-bottom:14px;line-height:1.45">This erases all loaded messages in this thread from your view. Your peer keeps their copy.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + btn('Clear messages on this device', 'red', 'data-act="clrchat"')
+        + btn('Cancel', 'outline', 'data-go="chat-info"')
+        + '</div>', 'chat-info');
     },
 
     'block-confirm': function () {
       var chat = global.JFE.chats[LV.curChatId] || {};
       var blocked = !!(chat.peerUid && global.JFE.blocked[chat.peerUid]);
-      return SCREENS['chat-info']() + sheet(blocked ? 'Unblock peer?' : 'Block peer?',
-        '<p style="font-size:13px;color:var(--mute);margin-bottom:12px">' + (blocked ? 'Allow messages and calls again.' : 'They will no longer reach you via DM, calls, or statuses.') + '</p>'
-        + btn(blocked ? 'Unblock contact' : 'Block contact', blocked ? '' : 'red', 'data-act="blockchat"'), 'chat-info');
+      return SCREENS['chat-info']() + sheet(blocked ? 'Unblock contact?' : 'Block contact?',
+        '<p style="font-size:13.5px;color:var(--mute);margin-bottom:14px;line-height:1.45">' + (blocked ? 'They will be able to message and call you again.' : 'Blocked contacts cannot message you, call you, or view status updates.') + '</p>'
+        + '<div style="display:grid;gap:8px">'
+        + btn(blocked ? 'Unblock contact' : 'Block contact', blocked ? '' : 'red', 'data-act="blockchat"')
+        + btn('Cancel', 'outline', 'data-go="chat-info"')
+        + '</div>', 'chat-info');
     },
 
     'leave-group-confirm': function () {
-      return SCREENS['group-info']() + sheet('Leave group?',
-        btn('Leave & remove group', 'red', 'data-act="delchat"'), 'group-info');
+      return SCREENS['group-info']() + sheet('Leave & remove group?',
+        '<p style="font-size:13.5px;color:var(--mute);margin-bottom:14px;line-height:1.45">You will stop receiving group messages and this thread will be removed.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + btn('Leave group', 'red', 'data-act="delchat_exec"')
+        + btn('Cancel', 'outline', 'data-go="group-info"')
+        + '</div>', 'group-info');
     },
 
     'logout-confirm': function () {
       return SCREENS['settings']() + sheet('Account session',
-        (LV.settings.appLock ? btn(I('lock', 17) + ' Lock app now', 'ink', 'data-act="locknow"') : '')
-        + '<div style="margin-top:8px">' + btn(I('logout', 17) + ' Sign out from this device', 'red', 'data-act="dologout"') + '</div>', 'settings');
+        '<p style="font-size:13.5px;color:var(--mute);margin-bottom:14px;line-height:1.45">Lock keeps your session signed in behind your PIN. Signing out clears this device session.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + (LV.settings.appLock ? btn(I('lock', 17) + ' Lock app now', 'ink', 'data-act="locknow"') : '')
+        + btn(I('logout', 17) + ' Sign out from this device', 'red', 'data-act="dologout_exec"')
+        + btn('Cancel', 'outline', 'data-go="settings"')
+        + '</div>', 'settings');
+    },
+
+    'burn-confirm': function () {
+      return SCREENS['burn-account']() + sheet('Permanently erase account?',
+        '<p style="font-size:13.5px;color:var(--mute);margin-bottom:14px;line-height:1.45">This action cannot be undone. Your @handle, cloud identity, and local recovery keys will be destroyed permanently.</p>'
+        + '<div style="display:grid;gap:8px">'
+        + btn(I('trash2', 17) + ' Yes, erase permanently', 'red', 'data-act="doburn_exec"')
+        + btn('Cancel', 'outline', 'data-go="burn-account"')
+        + '</div>', 'burn-account');
     },
 
     // --- Discovery, QR, Contacts & Invite ---
@@ -1271,16 +1345,17 @@
 
     'add-contact': function () {
       var a = LV.draftAdd;
+      var errMsg = (LV.fieldErrs && LV.fieldErrs.addHandle) || a.error || '';
       return '<div class="scr">'
-        + hdr('Add by @private-id', 'Global Firebase lookup', backBtn('new-chat'), '')
+        + hdr('Add by @private-id', 'Global handle lookup', backBtn('new-chat'), '')
         + '<div class="body pad nonav">'
         + '<div class="sec" style="padding-left:0">Enter Friend\'s Private ID</div>'
-        + '<div class="inw" style="margin-bottom:10px"><input id="add-handle" type="text" value="' + E(a.handle) + '" placeholder="@friend.handle"/></div>'
-        + btn(a.searching ? 'Searching...' : 'Look up @ID', '', 'data-act="lookupid"')
-        + (a.error ? '<div class="err-inline" style="margin-top:10px">' + E(a.error) + '</div>' : '')
-        + (a.result ? '<div class="card" style="margin:14px 0 0">'
+        + '<div class="inw' + (errMsg ? ' has-err' : '') + '" style="margin-bottom:' + (errMsg ? '0' : '12px') + '"><input id="add-handle" type="text" value="' + E(a.handle) + '" placeholder="@friend.handle"/></div>'
+        + (errMsg ? '<div class="field-err" role="alert">' + I('alert', 14) + '<span>' + E(errMsg) + '</span></div>' : '')
+        + btn(a.searching ? '<span class="btn-spin"></span> Searching...' : 'Look up @ID', a.searching ? 'is-loading' : '', 'data-act="lookupid"')
+        + (a.result ? '<div class="ios-grp" style="margin:16px 0 0">'
           + row(av(a.result.handle, 48, a.result.avatar, a.result.online), E(a.result.name || a.result.handle), E(a.result.handle) + ' · ' + E(a.result.bio || 'On JChatt'), '', '')
-          + '<div style="margin-top:8px">' + btn('Message now', '', 'data-act="addandchat"') + '</div></div>' : '')
+          + '<div style="padding:0 14px 14px">' + btn('Message now', '', 'data-act="addandchat"') + '</div></div>' : '')
         + '</div></div>';
     },
 
@@ -1290,12 +1365,14 @@
       return '<div class="scr">'
         + hdr('New group', Object.keys(g.picked).length + ' selected', backBtn('new-chat'), rb('check', 'data-act="gcreate"'))
         + '<div class="body pad nonav">'
-        + '<div class="inw" style="margin-bottom:12px"><input id="grp-name" type="text" value="' + E(g.name) + '" placeholder="Group name (e.g. Weekend Trip)"/></div>'
+        + '<div class="sec" style="padding-left:0">Group Name</div>'
+        + '<div class="inw' + errCls('grpName') + '" style="margin-bottom:' + (LV.fieldErrs.grpName ? '0' : '12px') + '"><input id="grp-name" type="text" value="' + E(g.name) + '" placeholder="Group name (e.g. Weekend Trip)"/></div>'
+        + fieldErr('grpName')
         + '<div class="sec" style="padding-left:0">Select members from contacts</div>'
-        + (contacts.length ? contacts.map(function (c) {
+        + (contacts.length ? '<div class="ios-grp" style="margin:0">' + contacts.map(function (c) {
           var on = !!g.picked[c.uid];
           return row(av(c.handle, 40, c.avatar), E(c.name), E(c.handle), '<span class="ck ' + (on ? 'on' : '') + '">' + (on ? I('check', 13) : '') + '</span>', 'data-act="gsel" data-uid="' + E(c.uid) + '"');
-        }).join('') : emptyP('users', 'Add a contact first', 'Connect with at least one @private-id first, or create a group note.', btn('Add @ID', '', 'data-go="add-contact"')))
+        }).join('') + '</div>' : emptyP('users', 'Add a contact first', 'Connect with at least one @private-id first, or start a personal group note.', btn('Add @ID', '', 'data-go="add-contact"')))
         + '</div></div>';
     },
 
@@ -1355,7 +1432,7 @@
         + (results.length ? results.map(function (r) {
           var c = r.chat;
           return row(av(c.name || c.handle, 42, c.avatar), hi(c.name || c.handle), r.sub, fmtTime(r.ts), 'data-act="open" data-id="' + E(c.id) + '"');
-        }).join('') : emptyP('search', 'No matches', 'Try another name, phrase, or filter tab.', ''))
+        }).join('') : emptyP('search', 'No matches found', 'Try another name, phrase, or switch category filters.', btn('Reset search & filters', 'outline', 'data-act="reset_search"')))
         + '</div></div>';
     },
 
@@ -1389,7 +1466,7 @@
           : '<p style="font-size:13px;color:var(--mute)">Generate a private single-use link stored encrypted in Firebase `/v2/invites`. Expires cleanly after one peer joins.</p>')
         + '</div>'
         + '<div style="display:grid;gap:8px">'
-        + btn(I('share', 17) + ' Generate & Copy One-Time Link', '', 'data-act="mkinvite"')
+        + btn(LV.saveState.mkinvite === 'done' ? I('check', 16) + ' Invite Link Copied' : I('share', 17) + ' Generate & Copy One-Time Link', '', 'data-act="mkinvite"')
         + '</div></div></div>';
     },
 
@@ -1400,7 +1477,7 @@
         + '<div class="body nonav">'
         + (archived.length ? archived.map(function (c) {
           return row(av(c.name || c.handle, 44, c.avatar), E(c.name || c.handle), E(c.lastText || ''), '<button class="pill" data-act="unarch" data-id="' + E(c.id) + '">Restore</button>', 'data-act="open" data-id="' + E(c.id) + '"');
-        }).join('') : emptyP('archive', 'Nothing archived', 'Archived threads appear here quietly.', ''))
+        }).join('') : emptyP('archive', 'No archived threads', 'Threads you archive quietly from chat settings appear here.', btn('Back to Chats', 'outline', 'data-go="chats"')))
         + '</div></div>';
     },
 
@@ -1427,7 +1504,7 @@
         + '<div class="body nonav">'
         + (items.length ? items.map(function (it) {
           return row(ico('star', 'lime'), E(it.msg.text || it.msg.kind), E(it.msg.fromName || ''), fmtTime(it.msg.ts), 'data-act="open" data-id="' + E(it.chatId) + '"');
-        }).join('') : emptyP('star', 'No starred messages', 'Tap any bubble in a chat and choose Star to bookmark it here.', ''))
+        }).join('') : emptyP('star', 'No starred messages', 'Long-press any message in a chat and choose Star to bookmark it here.', btn('Back to Profile', 'outline', 'data-go="settings"')))
         + '</div></div>';
     },
 
@@ -1438,7 +1515,8 @@
         + hdr('Post 24h Status', '', backBtn('updates'), rb('photo', 'data-act="pickstphoto"'))
         + '<div style="flex:1;display:grid;place-items:center;padding:24px">'
         + (st.imgData ? '<img src="' + E(st.imgData) + '" style="max-height:220px;border-radius:16px;margin-bottom:12px"/>' : '')
-        + '<textarea id="st-text" rows="4" style="width:100%;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:14px;font:18px/1.35 Sora,sans-serif;text-align:center" placeholder="Type a private update...">' + E(st.text) + '</textarea>'
+        + '<textarea id="st-text" rows="4" class="' + errCls('stText') + '" style="width:100%;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:14px;font:18px/1.35 Sora,sans-serif;text-align:center" placeholder="Type a private update...">' + E(st.text) + '</textarea>'
+        + (LV.fieldErrs.stText ? '<div class="field-err" style="color:#ffd2cf;justify-content:center">' + I('alert', 14) + '<span>' + E(LV.fieldErrs.stText) + '</span></div>' : '')
         + '</div>'
         + '<div style="padding:14px 18px;display:grid;gap:12px">'
         + '<div class="sw3" style="justify-content:center">' + colors.map(function (c) { return '<button class="dotc" style="background:' + c + '" data-act="stcol" data-v="' + c + '"></button>'; }).join('') + '</div>'
@@ -1547,31 +1625,31 @@
     var Engine = global.JFE;
     var chat = Engine.chats[LV.curChatId] || {};
     var blocked = !!(chat.peerUid && Engine.blocked[chat.peerUid]);
-    var body = '<div style="display:grid;place-items:center;padding:12px 0">'
+    var advHtml = row(sq('lock', LV.settings.vaultChatIds[LV.curChatId] ? 'teal' : 'slate'), 'Move to Hidden Vault', 'Require Vault PIN to view', '<span class="sw ' + (LV.settings.vaultChatIds[LV.curChatId] ? 'on' : '') + '"></span>', 'data-act="lockchat"')
+      + (!isGroup ? row(sq('block', 'org'), blocked ? 'Unblock contact' : 'Block contact', 'Stop incoming messages &amp; calls', I('next', 15), 'data-go="block-confirm"') : '')
+      + row(sq('trash', 'red'), 'Clear messages', 'Erase thread on this device', I('next', 15), 'data-go="clear-chat-sheet"')
+      + row(sq('trash2', 'red'), isGroup ? 'Leave &amp; remove group' : 'Delete conversation', 'Remove thread from your inbox', I('next', 15), 'data-go="' + (isGroup ? 'leave-group-confirm' : 'delete-chat-sheet') + '"');
+
+    var body = '<div style="display:grid;place-items:center;padding:14px 16px">'
       + av(chat.name || chat.handle || 'peer', 78, chat.avatar)
-      + '<h2 style="margin-top:10px">' + E(chat.name || 'Chat') + '</h2>'
-      + '<p style="font-size:12px;color:var(--mute)">' + E(chat.handle || (isGroup ? (Object.keys(chat.members || {}).length + ' participants') : '')) + '</p>'
+      + '<h2 style="margin-top:10px;font-size:20px;font-weight:700">' + E(chat.name || 'Chat') + '</h2>'
+      + '<p style="font-size:13px;color:var(--mute)">' + E(chat.handle || (isGroup ? (Object.keys(chat.members || {}).length + ' participants') : '')) + '</p>'
       + '</div>'
-      + '<div class="card">'
-      + row(ico('timer', 'lime'), 'Disappearing timer', (chat.timer || 'off').toUpperCase(), I('next', 16), 'data-go="timer-sheet"')
-      + row(ico('lock', 'ink'), 'Verify safety number', 'Compare 60-digit fingerprint', I('next', 16), 'data-go="safety"')
-      + row(ico('photo', 'ink'), 'Shared media', 'Photos & files in this thread', I('next', 16), 'data-go="chat-media"')
-      + row(ico('search', 'ink'), 'Search inside thread', 'On-device instant filter', I('next', 16), 'data-go="chat-search"')
+      + '<div class="ios-grp">'
+      + row(sq('timer', 'green'), 'Disappearing timer', (chat.timer || 'off').toUpperCase(), I('next', 15), 'data-go="timer-sheet"')
+      + row(sq('lock', 'blue'), 'Verify safety number', 'Compare 60-digit fingerprint', I('next', 15), 'data-go="safety"')
+      + row(sq('photo', 'indigo'), 'Shared media', 'Photos &amp; files in this thread', I('next', 15), 'data-go="chat-media"')
+      + row(sq('search', 'slate'), 'Search inside thread', 'On-device instant filter', I('next', 15), 'data-go="chat-search"')
       + '</div>'
-      + '<div class="card">'
-      + row(ico('pin', chat.pinned ? 'lime' : ''), chat.pinned ? 'Unpin conversation' : 'Pin conversation', 'Keep at top of inbox', '<span class="sw ' + (chat.pinned ? 'on' : '') + '"></span>', 'data-act="pinchat"')
-      + row(ico('bellOff', chat.muted ? 'org' : ''), 'Mute notifications', chat.muted ? 'Muted' : 'Active alerts', '<span class="sw ' + (chat.muted ? 'on' : '') + '"></span>', 'data-go="mute-sheet"')
-      + row(ico('archive', 'ink'), chat.archived ? 'Unarchive chat' : 'Archive chat', 'Hide from main list', '<span class="sw ' + (chat.archived ? 'on' : '') + '"></span>', 'data-act="archchat"')
-      + row(ico('lock', LV.settings.vaultChatIds[LV.curChatId] ? 'lime' : ''), 'Move to Hidden Vault', 'Require Vault PIN to view', '<span class="sw ' + (LV.settings.vaultChatIds[LV.curChatId] ? 'on' : '') + '"></span>', 'data-act="lockchat"')
+      + '<div class="ios-grp">'
+      + row(sq('pin', chat.pinned ? 'green' : 'slate'), chat.pinned ? 'Unpin conversation' : 'Pin conversation', 'Keep at top of inbox', '<span class="sw ' + (chat.pinned ? 'on' : '') + '"></span>', 'data-act="pinchat"')
+      + row(sq('bellOff', chat.muted ? 'org' : 'slate'), 'Mute notifications', chat.muted ? 'Muted' : 'Active alerts', '<span class="sw ' + (chat.muted ? 'on' : '') + '"></span>', 'data-go="mute-sheet"')
+      + row(sq('archive', 'indigo'), chat.archived ? 'Unarchive chat' : 'Archive chat', 'Hide from main list', '<span class="sw ' + (chat.archived ? 'on' : '') + '"></span>', 'data-act="archchat"')
       + '</div>'
-      + '<div class="card">'
-      + (!isGroup ? row(ico('block', 'org'), blocked ? 'Unblock contact' : 'Block contact', '', '', 'data-go="block-confirm"') : '')
-      + row(ico('trash', 'org'), 'Clear messages', 'Erase loaded thread on this device', '', 'data-go="clear-chat-sheet"')
-      + row(ico('trash2', 'org'), isGroup ? 'Leave & remove group' : 'Delete conversation', '', '', 'data-go="' + (isGroup ? 'leave-group-confirm' : 'delete-chat-sheet') + '"')
-      + '</div>';
+      + advSec('chat_adv', 'Privacy vault & destructive options', 'Hidden Vault, block contact, clear or delete thread', advHtml, false);
     return '<div class="scr">'
       + hdr(isGroup ? 'Group info' : 'Contact info', '', backBtn(isGroup ? 'chat-group' : 'chat'), '')
-      + '<div class="body pad nonav">' + body + '</div></div>';
+      + '<div class="body pad nonav" style="padding-left:0;padding-right:0">' + body + '</div></div>';
   }
 
   function renderCallScreen(isVideo) {
@@ -1660,6 +1738,10 @@
     chip: chip,
     ico: ico,
     sq: sq,
+    errCls: errCls,
+    fieldErr: fieldErr,
+    advSec: advSec,
+    togSq: togSq,
     togRow: togRow,
     row: row,
     fmtTime: fmtTime,

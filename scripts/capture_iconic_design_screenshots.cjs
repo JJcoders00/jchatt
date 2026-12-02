@@ -223,7 +223,7 @@ async function capture() {
   console.log('Capturing 1440x900 Desktop 3-Column Web Workspace...');
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
   await page.goto(WEB_HTML, { waitUntil: 'networkidle0' });
-  await new Promise(r => setTimeout(r, 350));
+  await new Promise(r => setTimeout(r, 900));
   await page.evaluate(() => {
     const Engine = window.JFE;
     const now = Date.now();
