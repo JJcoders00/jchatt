@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-20T11:38:02.261Z",
+  "timestamp": "2026-12-06T11:20:46.033Z",
   "security": {
     "passed": 10,
     "failed": 0,
@@ -46,14 +46,14 @@
         "details": "Cleartext HTTP traffic strictly disabled via Android networkSecurityConfig."
       },
       {
-        "name": "Dedicated Background Sync Process",
+        "name": "Unified-Process Background Sync Service (WAL-Safe)",
         "status": "PASS",
-        "details": "Sync service isolated in :sync process matching Telegram production design."
+        "details": "JChattSyncService runs in the unified app process so SQLite WAL state is shared safely without multi-process IPC race."
       },
       {
         "name": "Zero Dangerous document.write / eval in HTML",
         "status": "PASS",
-        "details": "Audited 6 core static HTML files for dangerous dynamic evaluation patterns."
+        "details": "Audited 7 core static HTML files for dangerous dynamic evaluation patterns."
       }
     ]
   },
@@ -105,7 +105,7 @@
     ]
   },
   "design": {
-    "passed": 10,
+    "passed": 11,
     "failed": 0,
     "warnings": 0,
     "checks": [
@@ -126,6 +126,11 @@
       },
       {
         "name": "Viewport & Responsive Meta in index.html",
+        "status": "PASS",
+        "details": "Includes responsive viewport tag with viewport-fit=cover for notch/island support."
+      },
+      {
+        "name": "Viewport & Responsive Meta in web.html",
         "status": "PASS",
         "details": "Includes responsive viewport tag with viewport-fit=cover for notch/island support."
       },

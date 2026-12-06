@@ -5,9 +5,13 @@ const IDB_STORE = 'kv';
 const FIREBASE_DB_URL = 'https://jjcodersjchatt-default-rtdb.firebaseio.com';
 
 const PRECACHE_URLS = [
+  './',
+  './index.html',
   './web.html',
   './styles.css',
   './favicon.svg',
+  './icon-192.png',
+  './images/mascot/mascot_hero.png',
   './manifest.json',
   './js/crypto-and-assets.js',
   './js/sound-engine.js',

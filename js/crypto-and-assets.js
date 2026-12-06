@@ -88,6 +88,22 @@
     return hex;
   }
 
+  async function sha256HexAsync(data) {
+    var bytes = data instanceof Uint8Array ? data : utf8Bytes(data);
+    if (global.crypto && global.crypto.subtle && typeof global.crypto.subtle.digest === 'function') {
+      try {
+        var digestBuf = await global.crypto.subtle.digest('SHA-256', bytes);
+        var digestU8 = new Uint8Array(digestBuf);
+        var hex = '';
+        for (var i = 0; i < digestU8.length; i++) {
+          hex += (digestU8[i] < 16 ? '0' : '') + digestU8[i].toString(16);
+        }
+        return hex;
+      } catch (e) {}
+    }
+    return sha256(bytes);
+  }
+
   function safeBtoa(bin) {
     if (typeof btoa !== 'undefined') return btoa(bin);
     if (typeof Buffer !== 'undefined') return Buffer.from(bin, 'binary').toString('base64');
@@ -109,9 +125,7 @@
       if (i % 32 === 0) keyBlock = sha256Bytes(secretKey + ':' + (i / 32));
       out[i] = plain[i] ^ keyBlock[i % 32];
     }
-    var bin = '';
-    for (var j = 0; j < out.length; j++) bin += String.fromCharCode(out[j]);
-    return safeBtoa(bin);
+    return uint8ToBase64(out);
   }
 
   function openJson(b64, secretKey) {
@@ -129,15 +143,26 @@
   }
 
   function uint8ToBase64(u8) {
-    var s = '';
-    for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
-    return safeBtoa(s);
+    var bytes = u8 instanceof Uint8Array ? u8 : new Uint8Array(u8);
+    if (typeof btoa === 'undefined' && typeof Buffer !== 'undefined') {
+      return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+    }
+    var chunks = [];
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)));
+    }
+    return safeBtoa(chunks.join(''));
   }
 
   function base64ToUint8(b64) {
+    if (typeof atob === 'undefined' && typeof Buffer !== 'undefined') {
+      var buf = Buffer.from(b64, 'base64');
+      return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+    }
     var s = safeAtob(b64);
-    var u8 = new Uint8Array(s.length);
-    for (var i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+    var len = s.length;
+    var u8 = new Uint8Array(len);
+    for (var i = 0; i < len; i++) u8[i] = s.charCodeAt(i);
     return u8;
   }
 
@@ -220,8 +245,14 @@
         );
         var pubRaw = await global.crypto.subtle.exportKey('spki', keyPair.publicKey);
         var pubB64 = uint8ToBase64(new Uint8Array(pubRaw));
+        var privB64 = '';
+        try {
+          var privRaw = await global.crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+          privB64 = uint8ToBase64(new Uint8Array(privRaw));
+        } catch (e) {}
         return {
           publicKeyB64: pubB64,
+          privateKeyB64: privB64,
           publicKey: keyPair.publicKey,
           privateKey: keyPair.privateKey
         };
@@ -231,8 +262,92 @@
     var pubSim = sha256Bytes(seed);
     return {
       publicKeyB64: uint8ToBase64(pubSim),
+      privateKeyB64: uint8ToBase64(seed),
       seed: seed
     };
+  }
+
+  // Derives a 256-bit wrapping key from handleHash + recovery phrase (PBKDF2-SHA256 with HKDF fallback)
+  async function deriveIdentityWrapKey(handleHash, phraseWords) {
+    var canonP = Array.isArray(phraseWords)
+      ? phraseWords.join(' ').trim().toLowerCase().replace(/\s+/g, ' ')
+      : String(phraseWords || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    var hStr = String(handleHash || '');
+    var ikmBytes = utf8Bytes('jchatt:idwrap:' + hStr + ':' + canonP);
+    var saltBytes = utf8Bytes('jchatt:identity:wrap:v1:' + hStr);
+    if (global.crypto && global.crypto.subtle) {
+      try {
+        var baseKey = await global.crypto.subtle.importKey('raw', ikmBytes, 'PBKDF2', false, ['deriveBits']);
+        var bits = await global.crypto.subtle.deriveBits(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+          baseKey,
+          256
+        );
+        return new Uint8Array(bits);
+      } catch (e) {}
+    }
+    return hkdfSha256(ikmBytes, saltBytes, 'jchatt:identity:wrap', 32);
+  }
+
+  // Wraps ECDH P-256 identity private key for encrypted backup under (handleHash, phrase)
+  async function wrapIdentityPrivateKey(keyPairOrPriv, handleHash, phraseWords) {
+    if (!keyPairOrPriv) return null;
+    var wrapKey = await deriveIdentityWrapKey(handleHash, phraseWords);
+    var fmt = 'seed';
+    var privB64 = keyPairOrPriv.privateKeyB64 || '';
+    var pubB64 = keyPairOrPriv.publicKeyB64 || '';
+    if (!privB64 && keyPairOrPriv.privateKey && global.crypto && global.crypto.subtle) {
+      try {
+        var pkcs8 = await global.crypto.subtle.exportKey('pkcs8', keyPairOrPriv.privateKey);
+        privB64 = uint8ToBase64(new Uint8Array(pkcs8));
+        fmt = 'pkcs8';
+      } catch (e) {}
+    } else if (privB64 && keyPairOrPriv.privateKey) {
+      fmt = 'pkcs8';
+    } else if (!privB64 && keyPairOrPriv.seed) {
+      privB64 = uint8ToBase64(keyPairOrPriv.seed instanceof Uint8Array ? keyPairOrPriv.seed : new Uint8Array(keyPairOrPriv.seed));
+      fmt = 'seed';
+    }
+    if (!privB64) return null;
+    var box = await encryptPayloadInternal({ fmt: fmt, privB64: privB64, pubB64: pubB64 }, wrapKey);
+    return {
+      v: 1,
+      alg: 'PBKDF2-AES-GCM',
+      fmt: fmt,
+      publicKeyB64: pubB64,
+      box: box
+    };
+  }
+
+  // Unwraps ECDH P-256 identity private key during restoreAccount() / claimPairingCode()
+  async function unwrapIdentityPrivateKey(wrappedObj, handleHash, phraseWords) {
+    if (!wrappedObj || !wrappedObj.box) return null;
+    try {
+      var wrapKey = await deriveIdentityWrapKey(handleHash, phraseWords);
+      var opened = await decryptPayloadInternal(wrappedObj.box, wrapKey);
+      if (!opened || !opened.privB64) return null;
+      var privBytes = base64ToUint8(opened.privB64);
+      var privateKey = null;
+      if (opened.fmt === 'pkcs8' && global.crypto && global.crypto.subtle) {
+        try {
+          privateKey = await global.crypto.subtle.importKey(
+            'pkcs8',
+            privBytes,
+            { name: 'ECDH', namedCurve: 'P-256' },
+            true,
+            ['deriveKey', 'deriveBits']
+          );
+        } catch (e) {}
+      }
+      return {
+        publicKeyB64: opened.pubB64 || wrappedObj.publicKeyB64 || '',
+        privateKeyB64: opened.privB64,
+        privateKey: privateKey,
+        seed: opened.fmt === 'seed' ? privBytes : null
+      };
+    } catch (e) {
+      return null;
+    }
   }
 
   // Content-Addressed Media Envelope Encryption (Audio, Video, Photo, Docs)
@@ -252,7 +367,7 @@
 
     var cek = randBytes(32); // 256-bit Content Encryption Key
     var iv = randBytes(12);  // 96-bit random IV
-    var rawSha256 = sha256(rawBytes);
+    var rawSha256 = await sha256HexAsync(rawBytes);
 
     var cipherMediaBytes = null;
     if (global.crypto && global.crypto.subtle) {
@@ -318,7 +433,7 @@
       }
 
       if (!rawBytes) return null;
-      var actualSha256 = sha256(rawBytes);
+      var actualSha256 = await sha256HexAsync(rawBytes);
       if (desc.sha256 && desc.sha256 !== actualSha256) {
         console.warn('[E2EE Media] Integrity check failed! Possible tampering.');
         return null;
@@ -381,6 +496,23 @@
     }
   }
 
+  function extractDataUriMime(dataStr, fallbackMime) {
+    if (typeof dataStr !== 'string' || dataStr.indexOf('data:') !== 0) return fallbackMime;
+    var b64Idx = dataStr.indexOf(';base64,');
+    if (b64Idx > 5) {
+      var m = dataStr.slice(5, b64Idx).trim();
+      if (m) return m;
+    }
+    var commaIdx = dataStr.indexOf(',');
+    if (commaIdx > 5) {
+      var semiIdx = dataStr.indexOf(';');
+      var endIdx = (semiIdx > 5 && semiIdx < commaIdx) ? semiIdx : commaIdx;
+      var m2 = dataStr.slice(5, endIdx).trim();
+      if (m2) return m2;
+    }
+    return fallbackMime;
+  }
+
   // Military-Grade Level-3 Double Ratchet & Envelope E2EE Encryption
   async function encryptMessagePayload(payloadObj, chatKey) {
     if (!payloadObj) return null;
@@ -400,21 +532,25 @@
     var processedPayload = Object.assign({}, payloadObj);
 
     if (processedPayload.audioData && processedPayload.audioData.length > 50) {
-      var encAudio = await encryptMediaEnvelope(processedPayload.audioData, 'audio/webm;codecs=opus', messageKey);
+      var audioMime = extractDataUriMime(processedPayload.audioData, processedPayload.audioMime || 'audio/webm;codecs=opus');
+      processedPayload.audioMime = audioMime;
+      var encAudio = await encryptMediaEnvelope(processedPayload.audioData, audioMime, messageKey);
       processedPayload.encryptedAudio = encAudio;
       processedPayload.audioData = ''; // Cleared so plaintext audio never touches RTDB
     }
 
     if (processedPayload.imgData && processedPayload.imgData.length > 50) {
-      var encImg = await encryptMediaEnvelope(processedPayload.imgData, 'image/jpeg', messageKey);
+      var imgMime = extractDataUriMime(processedPayload.imgData, 'image/jpeg');
+      var encImg = await encryptMediaEnvelope(processedPayload.imgData, imgMime, messageKey);
       processedPayload.encryptedImage = encImg;
       processedPayload.imgData = ''; // Cleared so plaintext image never touches RTDB
     }
 
     if (processedPayload.doc && processedPayload.doc.data && processedPayload.doc.data.length > 50) {
-      var encDoc = await encryptMediaEnvelope(processedPayload.doc.data, processedPayload.doc.mime || 'application/pdf', messageKey);
+      var docMime = extractDataUriMime(processedPayload.doc.data, processedPayload.doc.mime || 'application/pdf');
+      var encDoc = await encryptMediaEnvelope(processedPayload.doc.data, docMime, messageKey);
       processedPayload.encryptedDoc = encDoc;
-      processedPayload.doc = Object.assign({}, processedPayload.doc, { data: '' });
+      processedPayload.doc = Object.assign({}, processedPayload.doc, { mime: docMime, data: '' });
     }
 
     var encEnvelope = await encryptPayloadInternal(processedPayload, messageKey);
@@ -445,6 +581,7 @@
           var audioDec = await decryptMediaEnvelope(decObj.encryptedAudio, messageKey);
           if (audioDec && audioDec.dataUri) {
             decObj.audioData = audioDec.dataUri;
+            if (audioDec.mimeType) decObj.audioMime = audioDec.mimeType;
           }
         }
 
@@ -582,9 +719,24 @@
     };
   }
 
-  function safetyNumbers(aId, bId) {
-    var pair = [String(aId || 'self'), String(bId || 'peer')].sort().join('|');
-    var hex = sha256('safety:' + pair) + sha256('safety2:' + pair);
+  function safetyNumbers(aId, bId, myPubKeyB64, peerPubKeyB64) {
+    var hex;
+    if (myPubKeyB64 && peerPubKeyB64) {
+      var e1 = [String(aId || 'self'), String(myPubKeyB64)];
+      var e2 = [String(bId || 'peer'), String(peerPubKeyB64)];
+      var entries = [e1, e2].sort(function (x, y) {
+        if (x[0] < y[0]) return -1;
+        if (x[0] > y[0]) return 1;
+        if (x[1] < y[1]) return -1;
+        if (x[1] > y[1]) return 1;
+        return 0;
+      });
+      var keyPair = JSON.stringify(entries);
+      hex = sha256('safety:v2:' + keyPair) + sha256('safety2:v2:' + keyPair);
+    } else {
+      var pair = [String(aId || 'self'), String(bId || 'peer')].sort().join('|');
+      hex = sha256('safety:' + pair) + sha256('safety2:' + pair);
+    }
     var groups = [];
     for (var i = 0; i < 12; i++) {
       var val = parseInt(hex.slice(i * 5, i * 5 + 5), 16) % 100000;
@@ -931,22 +1083,186 @@
     laugh: './images/stickers/sticker_laugh.png',
     secret: './images/stickers/sticker_secret.png',
     shocked: './images/stickers/sticker_shocked.png',
+    concerned: './images/stickers/sticker_shocked.png',
     think: './images/stickers/sticker_thinking.png',
     sleep: './images/avatars/mascot/mascot_av_12.png',
     shield: './images/logo/logo_holding_chat.png'
   };
 
+  // Original Animated Multi-Part SVG Polar Guardian Bear ("Koda")
+  function buildKodaSvg(mood, sz) {
+    var isSecret = (mood === 'secret' || mood === 'shield');
+    var isCelebrate = (mood === 'celebrate' || mood === 'laugh');
+    var isLaugh = (mood === 'laugh');
+    var isThink = (mood === 'think');
+    var isWave = (mood === 'wave');
+    var isConcerned = (mood === 'concerned' || mood === 'shocked');
+    var isShocked = (mood === 'shocked');
+    var isSleep = (mood === 'sleep');
+
+    var brows = '';
+    if (isConcerned) {
+      brows = '<path d="M41 44c3.5-2.8 7.5-3.2 10.5-1" fill="none" stroke="#131f24" stroke-width="2.6" stroke-linecap="round"/>'
+        + '<path d="M87 44c-3.5-2.8-7.5-3.2-10.5-1" fill="none" stroke="#131f24" stroke-width="2.6" stroke-linecap="round"/>';
+    } else if (isThink) {
+      brows = '<path d="M41 44c3.5-1.5 7.5-1.5 10.5 0" fill="none" stroke="#131f24" stroke-width="2.5" stroke-linecap="round"/>'
+        + '<path d="M76 41.5c3.5-2.8 7.5-2.8 11-.5" fill="none" stroke="#131f24" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (isCelebrate || isWave) {
+      brows = '<path d="M41.5 42c3.2-2.2 6.8-2.2 9.8 0" fill="none" stroke="#131f24" stroke-width="2.4" stroke-linecap="round"/>'
+        + '<path d="M76.7 42c3.2-2.2 6.8-2.2 9.8 0" fill="none" stroke="#131f24" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+
+    var eyesBlock = '';
+    if (isSleep) {
+      eyesBlock = '<g class="koda-eyes">'
+        + '<g class="koda-pupils" opacity="0">'
+        + '<circle cx="46.5" cy="53.5" r="2" fill="#131f24"/>'
+        + '<circle cx="81.5" cy="53.5" r="2" fill="#131f24"/>'
+        + '</g>'
+        + '<g class="koda-eyelids" style="transform:none;animation:none">'
+        + '<path d="M41 54c2.8 3.2 7.6 3.2 10.4 0" fill="none" stroke="#131f24" stroke-width="2.8" stroke-linecap="round"/>'
+        + '<path d="M76.6 54c2.8 3.2 7.6 3.2 10.4 0" fill="none" stroke="#131f24" stroke-width="2.8" stroke-linecap="round"/>'
+        + '</g>'
+        + '</g>';
+    } else {
+      var eyeRx = isShocked ? 6.2 : 5.4;
+      var eyeRy = isShocked ? 6.8 : 6.1;
+      var pupilDx = isThink ? 1.8 : 0;
+      var pupilDy = isThink ? -1.8 : 0;
+      eyesBlock = '<g class="koda-eyes">'
+        + '<ellipse cx="46.5" cy="53.5" rx="' + eyeRx + '" ry="' + eyeRy + '" fill="#131f24"/>'
+        + '<ellipse cx="81.5" cy="53.5" rx="' + eyeRx + '" ry="' + eyeRy + '" fill="#131f24"/>'
+        + '<g class="koda-pupils" transform="translate(' + pupilDx + ',' + pupilDy + ')">'
+        + '<circle cx="48.2" cy="51.4" r="2.1" fill="#ffffff"/>'
+        + '<circle cx="83.2" cy="51.4" r="2.1" fill="#ffffff"/>'
+        + '<circle cx="44.8" cy="55.3" r="1.0" fill="rgba(255,255,255,0.75)"/>'
+        + '<circle cx="79.8" cy="55.3" r="1.0" fill="rgba(255,255,255,0.75)"/>'
+        + '</g>'
+        + '<g class="koda-eyelids">'
+        + '<ellipse cx="46.5" cy="53.5" rx="6.6" ry="7.2" fill="#ffffff"/>'
+        + '<ellipse cx="81.5" cy="53.5" rx="6.6" ry="7.2" fill="#ffffff"/>'
+        + '</g>'
+        + '</g>';
+    }
+
+    var mouthBlock = '';
+    if (isLaugh || isCelebrate) {
+      mouthBlock = '<path d="M56.5 67.2c2.5 5.6 12.5 5.6 15 0z" fill="#131f24"/>'
+        + '<path d="M60 70.2c2.4 1.6 5.6 1.6 8 0" fill="#ff7a8a"/>';
+    } else if (isConcerned) {
+      mouthBlock = isShocked
+        ? '<ellipse cx="64" cy="69.5" rx="4.2" ry="4.8" fill="#131f24"/>'
+        : '<path d="M58.5 70.5c3-2.8 8-2.8 11 0" fill="none" stroke="#131f24" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (isSecret) {
+      mouthBlock = '<circle cx="64" cy="68.5" r="2.4" fill="#131f24"/>';
+    } else if (isThink) {
+      mouthBlock = '<path d="M60 68.5c3 0.5 6-0.5 8.2-1.8" fill="none" stroke="#131f24" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (isSleep) {
+      mouthBlock = '<path d="M60.5 68.2c2 1.6 5 1.6 7 0" fill="none" stroke="#131f24" stroke-width="2.3" stroke-linecap="round"/>';
+    } else {
+      mouthBlock = '<path d="M57.5 66.8c2.2 3.2 5.4 3.4 6.5 0.6 1.1 2.8 4.3 2.6 6.5-0.6" fill="none" stroke="#131f24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+
+    var pawLeft = isCelebrate
+      ? '<g class="koda-paw-l"><ellipse cx="29" cy="70" rx="10" ry="12" transform="rotate(-32 29 70)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/><circle cx="29" cy="67" r="4" fill="#ffd6dc"/></g>'
+      : '<g class="koda-paw-l"><ellipse cx="34" cy="91" rx="10" ry="12" transform="rotate(14 34 91)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/><circle cx="34" cy="93" r="3.6" fill="#ffd6dc"/></g>';
+
+    var pawRight = '';
+    if (isWave) {
+      pawRight = '<g class="koda-paw-r">'
+        + '<ellipse cx="101" cy="59" rx="10" ry="12.5" transform="rotate(28 101 59)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/>'
+        + '<circle cx="101.5" cy="56.5" r="4.2" fill="#ffd6dc"/>'
+        + '<circle cx="96.5" cy="51.5" r="1.6" fill="#ffd6dc"/><circle cx="101.5" cy="50" r="1.6" fill="#ffd6dc"/><circle cx="106" cy="52" r="1.6" fill="#ffd6dc"/>'
+        + '</g>';
+    } else if (isCelebrate) {
+      pawRight = '<g class="koda-paw-r">'
+        + '<ellipse cx="99" cy="70" rx="10" ry="12" transform="rotate(32 99 70)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/>'
+        + '<circle cx="99" cy="67" r="4" fill="#ffd6dc"/>'
+        + '</g>';
+    } else if (isThink) {
+      pawRight = '<g class="koda-paw-r">'
+        + '<ellipse cx="83" cy="77" rx="9" ry="11" transform="rotate(-24 83 77)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/>'
+        + '</g>';
+    } else if (isSecret) {
+      pawRight = '<g class="koda-paw-r">'
+        + '<ellipse cx="70" cy="74" rx="7.5" ry="10.5" transform="rotate(-10 70 74)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/>'
+        + '</g>';
+    } else {
+      pawRight = '<g class="koda-paw-r">'
+        + '<ellipse cx="94" cy="91" rx="10" ry="12" transform="rotate(-14 94 91)" fill="#ffffff" stroke="#131f24" stroke-width="2.6"/>'
+        + '<circle cx="94" cy="93" r="3.6" fill="#ffd6dc"/>'
+        + '</g>';
+    }
+
+    var shieldProp = isSecret
+      ? '<g class="koda-shield">'
+        + '<path d="M96 76l16 6.2v11.5c0 10.2-6.8 18-16 21.8-9.2-3.8-16-11.6-16-21.8V82.2L96 76Z" fill="#00a884" stroke="#131f24" stroke-width="2.5" stroke-linejoin="round"/>'
+        + '<path d="M96 80l12 4.6v8.8c0 7.9-5.1 13.8-12 16.9-6.9-3.1-12-9-12-16.9v-8.8L96 80Z" fill="#58cc02"/>'
+        + '<rect x="91" y="92" width="10" height="8.5" rx="2" fill="#ffffff"/>'
+        + '<path d="M93.2 92v-2.8a2.8 2.8 0 0 1 5.6 0V92" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>'
+        + '</g>'
+      : '';
+
+    var zzzProp = isSleep
+      ? '<g class="koda-zzz" fill="#1cb0f6" font-family="Nunito,sans-serif" font-weight="900">'
+        + '<text x="95" y="34" font-size="13">Z</text>'
+        + '<text x="106" y="23" font-size="10" opacity="0.85">z</text>'
+        + '</g>'
+      : '';
+
+    var sparks = '<g class="koda-sparks">'
+      + '<path class="sp1" d="M18 22l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2Z" fill="#ffc800"/>'
+      + '<path class="sp2" d="M110 24l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8Z" fill="#58cc02"/>'
+      + '<circle class="sp3" cx="22" cy="96" r="3.2" fill="#1cb0f6"/>'
+      + '</g>';
+
+    return '<svg class="koda-rig" width="' + sz + '" height="' + sz + '" viewBox="0 0 128 128" aria-hidden="true">'
+      + sparks
+      + zzzProp
+      + '<g class="koda-body">'
+      + '<ellipse cx="64" cy="115" rx="28" ry="5.5" fill="rgba(10,34,48,0.12)"/>'
+      + '<path d="M35 84c0-14 12-22 29-22s29 8 29 22v16c0 9-9 14-29 14s-29-5-29-14V84Z" fill="#ffffff" stroke="#131f24" stroke-width="2.8"/>'
+      + '<ellipse cx="64" cy="94" rx="17" ry="14" fill="#f1f7fb"/>'
+      + '<path d="M38 77c7 8 16 11 26 11s19-3 26-11c2 4 3 8 2 11-8 6-18 9-28 9s-20-3-28-9c-1-3 0-7 2-11Z" fill="#58cc02" stroke="#131f24" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M55 87l5 12h8l5-12" fill="#58a700" stroke="#131f24" stroke-width="2" stroke-linejoin="round"/>'
+      + '<circle cx="64" cy="88" r="5.5" fill="#00a884" stroke="#131f24" stroke-width="2"/>'
+      + '<path d="M62.3 88l1.2 1.3 2.5-2.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<g class="koda-head">'
+      + '<circle cx="35" cy="31" r="11.5" fill="#ffffff" stroke="#131f24" stroke-width="2.8"/>'
+      + '<circle cx="35" cy="31" r="6" fill="#ffd6dc"/>'
+      + '<circle cx="93" cy="31" r="11.5" fill="#ffffff" stroke="#131f24" stroke-width="2.8"/>'
+      + '<circle cx="93" cy="31" r="6" fill="#ffd6dc"/>'
+      + '<path d="M27 54c0-20 15-31 37-31s37 11 37 31c0 18-13 28-37 28S27 72 27 54Z" fill="#ffffff" stroke="#131f24" stroke-width="2.8"/>'
+      + '<ellipse cx="64" cy="65.5" rx="16.5" ry="12.5" fill="#f4f8fb"/>'
+      + '<ellipse cx="37.5" cy="61.5" rx="5.5" ry="3.4" fill="#ffb8c4" opacity="0.72"/>'
+      + '<ellipse cx="90.5" cy="61.5" rx="5.5" ry="3.4" fill="#ffb8c4" opacity="0.72"/>'
+      + brows
+      + eyesBlock
+      + '<path d="M58.5 58.5c0-2.5 11-2.5 11 0 0 2.8-3.2 5.2-5.5 5.2s-5.5-2.4-5.5-5.2Z" fill="#131f24"/>'
+      + '<ellipse cx="62" cy="57.4" rx="1.8" ry="0.9" fill="rgba(255,255,255,0.5)"/>'
+      + mouthBlock
+      + '</g>'
+      + pawLeft
+      + pawRight
+      + shieldProp
+      + '</g>'
+      + '</svg>';
+  }
+
   function mascot(mood, size, customUrl) {
     var sz = size || 88;
     var m = String(mood || 'happy').replace(/[^a-z0-9_-]/gi, '');
-    var src = customUrl || BEAR[m] || ASSETS.mascotHero;
-    return '<span class="jc-mascot m-' + m + '" data-act="poke_bear" data-mood="' + m + '" role="button" tabindex="0" aria-label="Tap JChatt mascot" style="width:' + sz + 'px;height:' + sz + 'px">'
+    if (!m) m = 'happy';
+    if (customUrl) {
+      var safeUrl = escHtml(customUrl);
+      return '<span class="jc-mascot m-' + m + '" data-act="poke_bear" data-mood="' + m + '" role="button" tabindex="0" aria-label="Koda, JChatt privacy mascot" style="width:' + sz + 'px;height:' + sz + 'px">'
+        + '<i class="jc-mascot-aura" aria-hidden="true"></i>'
+        + '<img class="jc-mascot-img" src="' + safeUrl + '" alt="Koda mascot" width="' + sz + '" height="' + sz + '" onerror="this.style.display=\'none\'"/>'
+        + '</span>';
+    }
+    return '<span class="jc-mascot m-' + m + '" data-act="poke_bear" data-mood="' + m + '" role="button" tabindex="0" aria-label="Koda, JChatt privacy mascot" style="width:' + sz + 'px;height:' + sz + 'px">'
       + '<i class="jc-mascot-aura" aria-hidden="true"></i>'
-      + '<img class="jc-mascot-img" src="' + src + '" alt="JChatt mascot" width="' + sz + '" height="' + sz + '" onerror="this.style.display=\'none\'"/>'
-      + '<svg class="jc-mascot-sparks" viewBox="0 0 64 64" aria-hidden="true">'
-      + '<path class="sp1" d="M53 9l1.5 3.4 3.4 1.5-3.4 1.5L53 18.8l-1.5-3.4-3.4-1.5 3.4-1.5Z"/>'
-      + '<path class="sp2" d="M11 43l1.2 2.6 2.6 1.2-2.6 1.2L11 50.6 9.8 48 7.2 46.8l2.6-1.2Z"/>'
-      + '</svg>'
+      + buildKodaSvg(m, sz)
       + '</span>';
   }
 
@@ -956,11 +1272,21 @@
       + '</svg>';
   }
 
+  function isReducedMotion() {
+    try {
+      if (global.LV && global.LV.settings && global.LV.settings.reducedMotion) return true;
+      if (global.JCS && global.JCS.LV && global.JCS.LV.settings && global.JCS.LV.settings.reducedMotion) return true;
+      if (typeof document !== 'undefined' && document.documentElement && (document.documentElement.classList.contains('reduced-motion') || (document.body && document.body.classList.contains('reduced-motion')))) return true;
+      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (e) {}
+    return false;
+  }
+
   // Telegram Web K farthest-corner pointer-origin ripple
   function triggerRipple(el, clientX, clientY) {
     if (!el || !el.getBoundingClientRect) return;
     try {
-      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (isReducedMotion()) return;
       var host = el.querySelector(':scope > .c-ripple');
       if (!host) {
         el.classList.add('rp');
@@ -993,7 +1319,7 @@
   // Lightweight Duolingo-inspired particle celebration (confetti + mascot spark burst)
   function spawnParticles(originEl, count, isConfetti) {
     try {
-      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (isReducedMotion()) return;
       var rect = originEl && originEl.getBoundingClientRect ? originEl.getBoundingClientRect() : null;
       var cx = rect && rect.width ? (rect.left + rect.width / 2) : (global.innerWidth / 2);
       var cy = rect && rect.height ? (rect.top + rect.height / 2) : (global.innerHeight * 0.42);
@@ -1035,13 +1361,29 @@
     return ASSETS.humans[sum % ASSETS.humans.length];
   }
 
+  function isSafeImgUrl(url) {
+    if (typeof url !== 'string') return false;
+    var u = url.trim();
+    if (!u || /[\x00-\x1f]/.test(u)) return false;
+    if (/^https?:\/\//i.test(u)) return true;
+    if (/^data:image\//i.test(u)) return true;
+    if (/^\.\//.test(u)) return true;
+    if (/^\/(?!\/)/.test(u)) return true;
+    if (/^images\//i.test(u)) return true;
+    return false;
+  }
+
   function face(seedOrName, size, photoUrl) {
-    var sz = size || 44;
-    var src = photoUrl || pickAvatar(seedOrName);
+    var sz = Math.max(16, Math.min(256, parseInt(size, 10) || 44));
+    var candidate = typeof photoUrl === 'string' ? photoUrl.trim() : '';
+    var src = isSafeImgUrl(candidate) ? candidate : pickAvatar(seedOrName);
     var label = String(seedOrName || '?').replace(/^@/, '').trim();
-    var initials = label.split(/[\s._-]+/).slice(0, 2).map(function (w) { return (w[0] || '').toUpperCase(); }).join('') || 'JC';
+    var rawInitials = label.split(/[\s._-]+/).slice(0, 2).map(function (w) { return (w[0] || '').toUpperCase(); }).join('');
+    var initials = rawInitials.replace(/[^A-Za-z0-9]/g, '').slice(0, 2) || 'JC';
+    var fbFont = Math.max(11, Math.round(sz * 0.35));
     return '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">'
-      + '<img src="' + src + '" alt="' + escHtml(label) + '" loading="lazy" onerror="this.outerHTML=\'<svg viewBox=\\\'0 0 40 40\\\'><rect width=\\\'40\\\' height=\\\'40\\\' fill=\\\'#123140\\\'/><text x=\\\'20\\\' y=\\\'25\\\' text-anchor=\\\'middle\\\' fill=\\\'#82d82f\\\' font-size=\\\'14\\\' font-weight=\\\'800\\\'>' + escHtml(initials) + '</text></svg>\'"/>'
+      + '<img src="' + escHtml(src) + '" alt="' + escHtml(label) + '" loading="lazy" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'grid\'"/>'
+      + '<span class="av-fb" aria-hidden="true" style="display:none;width:100%;height:100%;place-items:center;background:#123140;color:#82d82f;font-size:' + fbFont + 'px;font-weight:800">' + initials + '</span>'
       + '</span>';
   }
 
@@ -1144,6 +1486,9 @@
     hkdfSha256: hkdfSha256,
     ratchetKdf: ratchetKdf,
     generateIdentityKeyPair: generateIdentityKeyPair,
+    deriveIdentityWrapKey: deriveIdentityWrapKey,
+    wrapIdentityPrivateKey: wrapIdentityPrivateKey,
+    unwrapIdentityPrivateKey: unwrapIdentityPrivateKey,
     encryptMediaEnvelope: encryptMediaEnvelope,
     decryptMediaEnvelope: decryptMediaEnvelope,
     sealJson: sealJson,

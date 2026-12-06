@@ -36,7 +36,7 @@
       }).join('');
       var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'];
       var bioBtn = (mode === 'app' && LV.settings.biometric)
-        ? '<button style="margin-top:14px;background:none;border:none;color:#53bdeb;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px" data-act="show_bio_screen">'
+        ? '<button type="button" style="margin-top:14px;background:none;border:none;color:#53bdeb;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px" data-act="show_bio_screen">'
           + I('fingerprint', 18) + ' Use Fingerprint Sensor'
           + '</button>'
         : '';
@@ -77,7 +77,7 @@
         + '<button class="btn" style="background:#00a884;color:#fff;border-radius:24px;padding:12px 32px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,168,132,0.3)" data-act="dobioauth">'
         + I('fingerprint', 20) + ' Touch Sensor'
         + '</button>'
-        + '<button style="margin-top:24px;background:none;border:none;color:#53bdeb;font-size:14px;font-weight:600;cursor:pointer;padding:10px" data-act="show_pin_pad">'
+        + '<button type="button" style="margin-top:24px;background:none;border:none;color:#53bdeb;font-size:14px;font-weight:600;cursor:pointer;padding:10px 16px;min-height:44px" data-act="show_pin_pad">'
         + 'Enter PIN instead'
         + '</button>'
         + '</div></div>';
@@ -103,7 +103,7 @@
         + '<div class="body nonav">'
         + (lockedChats.length ? lockedChats.map(function (c) {
           return row(av(c.name || c.handle, 44, c.avatar), E(c.name || c.handle), E(c.lastText || 'Vaulted chat'), I('lock', 15), 'data-act="open" data-id="' + E(c.id) + '"');
-        }).join('') : emptyP('lock', 'Vault is empty', 'Open any chat\'s Info page and toggle "Move to Hidden Vault".', ''))
+        }).join('') : emptyP('lock', 'Vault is empty', 'Open any chat\'s Info page and toggle "Move to Hidden Vault".', btn('Back to Shield', 'outline', 'data-go="shield"'), 'secret'))
         + '</div></div>';
     });
 
@@ -163,14 +163,16 @@
         + '</div></div>';
     });
 
-    // --- 3. Disguise & 5 Real Interactive Camouflage Modes ---
+    // --- 3. Disguise & Real Interactive Camouflage Modes ---
     add('disguise', function () {
       var cur = JCA.DIS.find(function (d) { return d.id === LV.settings.disguise; }) || JCA.DIS[0];
+      var advDisguise = row(sq('bell', 'blue'), 'Disguised notifications', 'Hide sender names on lock screen', I('next', 15), 'data-go="disguise-notify"')
+        + row(sq('lock', 'indigo'), 'Stealth controls &amp; panic', 'Customize decoy PIN &amp; tamper alerts', I('next', 15), 'data-go="disguise-more"');
       return '<div class="scr">'
         + hdr('App Disguise', 'Stealth mode launcher', backBtn('shield'), '')
         + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
         + '<div class="ios-grp">'
-        + row(sq(cur.ic, 'org'), 'Active: ' + E(cur.name), E(cur.sub), cur.id !== 'default' ? '<button class="pill on" data-go="fake-' + (cur.id === 'fit' ? 'fitness' : cur.id) + '">Test now</button>' : '', '')
+        + row(sq(cur.ic, 'org'), 'Active: ' + E(cur.name), E(cur.sub), cur.id !== 'default' ? '<button type="button" class="pill on" style="min-height:44px" data-go="fake-' + (cur.id === 'fit' ? 'fitness' : cur.id) + '">Test now</button>' : '', '')
         + '</div>'
         + '<div class="sec">Choose launcher camouflage</div>'
         + '<div class="ios-grp">'
@@ -179,11 +181,8 @@
           return row('<span class="dic" style="width:32px;height:32px;border-radius:8px;background:' + d.bg + ';color:' + d.fg + '">' + I(d.ic, 17) + '</span>', E(d.name), E(d.sub), sel ? I('check', 18) : '', 'data-act="dsel" data-v="' + d.id + '"');
         }).join('')
         + '</div>'
-        + '<div class="sec">Alerts &amp; Panic Rules</div>'
-        + '<div class="ios-grp">'
-        + row(sq('bell', 'blue'), 'Disguised notifications', 'Hide sender names on lock screen', I('next', 15), 'data-go="disguise-notify"')
-        + row(sq('lock', 'indigo'), 'Stealth controls &amp; panic', 'Customize decoy PIN &amp; tamper alerts', I('next', 15), 'data-go="disguise-more"')
-        + '</div></div></div>';
+        + advSec('disguise_adv', 'Alerts &amp; panic rules', 'Disguised notifications, decoy PIN &amp; tamper log', advDisguise, false)
+        + '</div></div>';
     });
 
     add('disguise-icons', function () { return SCREENS['disguise'](); });
@@ -320,22 +319,22 @@
       var me = JFE.me || {};
       var avatarGrid = JCA.ASSETS.humans.slice(0, 12).map(function (u) {
         var sel = me.avatar === u;
-        return '<button style="padding:3px;border-radius:50%;border:2.5px solid ' + (sel ? '#00a884' : 'transparent') + '" data-act="setav" data-v="' + E(u) + '">'
-          + '<img src="' + E(u) + '" width="48" height="48" style="border-radius:50%;display:block;object-fit:cover"/></button>';
+        return '<button type="button" style="min-width:48px;min-height:48px;padding:3px;border-radius:50%;border:2.5px solid ' + (sel ? '#00a884' : 'transparent') + '" data-act="setav" data-v="' + E(u) + '" aria-label="Select avatar">'
+          + '<img src="' + E(u) + '" width="44" height="44" alt="Avatar" style="border-radius:50%;display:block;object-fit:cover"/></button>';
       }).join('');
       var savingProf = LV.saveState.saveprof === 'saving';
       var savedProf = LV.saveState.saveprof === 'done';
       return '<div class="scr">'
-        + hdr('Edit profile', E(me.handle || ''), backBtn('settings'), rb('check', 'data-act="saveprof"'))
+        + hdr('Edit profile', E(me.handle || ''), backBtn('settings'), rb('check', 'data-act="saveprof" aria-label="Save profile"'))
         + '<div class="body pad nonav">'
         + '<div style="display:grid;place-items:center;margin-bottom:12px">' + av(me.handle || 'me', 76, me.avatar) + '</div>'
-        + '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px">' + avatarGrid + '</div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px">' + avatarGrid + '</div>'
         + '<div class="sec" style="padding-left:0">Display Name</div>'
-        + '<div class="inw' + errCls('profName') + '" style="margin-bottom:' + (LV.fieldErrs.profName ? '0' : '12px') + '"><input id="prof-name" type="text" value="' + E(me.name || '') + '" placeholder="Required display name"/></div>'
+        + '<div class="inw' + errCls('profName') + '" style="margin-bottom:' + (LV.fieldErrs.profName ? '0' : '12px') + '"><input id="prof-name" type="text" value="' + E(me.name || '') + '" placeholder="Required display name" aria-invalid="' + (LV.fieldErrs.profName ? 'true' : 'false') + '"/></div>'
         + fieldErr('profName')
         + '<div class="sec" style="padding-left:0">Bio (optional)</div>'
         + '<div class="inw" style="margin-bottom:16px"><input id="prof-bio" type="text" value="' + E(me.bio || '') + '" placeholder="A short line about yourself"/></div>'
-        + btn(savingProf ? '<span class="btn-spin"></span> Saving...' : (savedProf ? I('check', 16) + ' Profile saved' : 'Save profile'), savingProf ? 'is-loading' : '', 'data-act="saveprof"')
+        + btn(savingProf ? '<span class="btn-spin"></span> Saving...' : (savedProf ? '<span class="save-pill">' + I('check', 14) + ' Saved!</span>' : 'Save profile'), savingProf ? 'is-loading' : '', 'data-act="saveprof"')
         + '</div></div>';
     });
 
@@ -357,6 +356,7 @@
         + '<div class="ios-grp">'
         + togSq('moon', 'indigo', 'Dark Mode', 'Obsidian canvas & calm contrast', s.darkMode, 'darkMode')
         + togSq('eye', 'blue', 'Large text mode', 'Boost bubble & label legibility', s.largeText, 'largeText')
+        + togSq('zap', 'teal', 'Reduced motion', 'Minimize animations & transitions', s.reducedMotion, 'reducedMotion')
         + '</div>'
         + advSec('app_adv', 'Accent palette themes', 'Choose custom chat tint', advApp, false)
         + '</div></div>';
@@ -384,14 +384,33 @@
 
     add('notifications', function () {
       var s = LV.settings;
+      var notifPerm = (typeof global.Notification !== 'undefined') ? global.Notification.permission : 'unsupported';
+      var permBadge = notifPerm === 'granted'
+        ? '<span class="save-pill">' + I('check', 13) + ' Enabled</span>'
+        : (notifPerm === 'denied'
+          ? '<span class="tag">Blocked</span>'
+          : '<span class="pill" style="min-height:32px;padding:4px 10px">Not enabled</span>');
+      var advNotif = togSq('zap', 'teal', 'Vibration &amp; haptics', 'Tactile waveforms on message alerts', s.vibration !== false, 'vibration');
       return '<div class="scr">'
-        + hdr('Notifications', 'Disguise & sounds', backBtn('settings'), '')
+        + hdr('Notifications', 'Disguise &amp; alerts', backBtn('settings'), '')
         + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
+        + '<div class="ios-grp" style="padding:14px;display:grid;gap:10px">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+        + '<div><b style="font-size:15px">System notification status</b><p style="font-size:12.5px;color:var(--mute);margin-top:2px">Receive real-time alerts even when backgrounded</p></div>'
+        + permBadge
+        + '</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        + '<div style="flex:1;min-width:140px">' + btn(I('bell', 16) + ' Enable notifications', '', 'data-act="reqnotif"') + '</div>'
+        + '<div style="flex:1;min-width:120px">' + btn(I('zap', 16) + ' Test alert', 'outline', 'data-act="testnotif"') + '</div>'
+        + '</div>'
+        + '</div>'
         + '<div class="ios-grp">'
-        + togSq('bell', 'green', 'In-app sound effects', 'Subtle feedback on actions & arrival', s.soundEffects, 'soundEffects')
+        + togSq('bell', 'green', 'In-app sound effects', 'Subtle feedback on actions &amp; arrival', s.soundEffects, 'soundEffects')
         + togSq('eyeOff', 'blue', 'Hide message previews', 'Mask sender names on lock-screen alerts', s.notifHidePreview, 'notifHidePreview')
         + row(sq('shield', 'org'), 'Disguise notification preset', E(s.notifPreset), I('next', 15), 'data-go="disguise-notify"')
-        + '</div></div></div>';
+        + '</div>'
+        + advSec('notif_adv', 'Advanced alert feedback', 'Vibration &amp; tactile waveform controls', advNotif, false)
+        + '</div></div>';
     });
 
     add('blocked', function () {
@@ -400,8 +419,8 @@
         + hdr('Blocked contacts', uids.length + ' blocked', backBtn('privacy-settings'), '')
         + '<div class="body nonav">'
         + (uids.length ? '<div class="ios-grp" style="margin-top:14px">' + uids.map(function (u) {
-          return row(sq('block', 'org'), 'Blocked user', u, '<button class="pill" data-act="unblock" data-uid="' + E(u) + '">Unblock</button>', '');
-        }).join('') + '</div>' : emptyP('check', 'No blocked accounts', 'People you block cannot message or call your @handle.', btn('Back to Privacy', 'outline', 'data-go="privacy-settings"')))
+          return row(sq('block', 'org'), 'Blocked user', E(u), '<button type="button" class="pill" style="min-height:44px" data-act="unblock" data-uid="' + E(u) + '">Unblock</button>', '');
+        }).join('') + '</div>' : emptyP('check', 'No blocked accounts', 'People you block cannot message or call your @handle.', btn('Back to Privacy', 'outline', 'data-go="privacy-settings"'), 'happy'))
         + '</div></div>';
     });
 
@@ -466,7 +485,7 @@
         + hdr('Record Send', '', backBtn('wallet'), '')
         + '<div class="body pad nonav">'
         + '<div class="sec" style="padding-left:0">Recipient</div>'
-        + '<div class="inw' + errCls('walTo') + '" style="margin-bottom:' + (LV.fieldErrs.walTo ? '0' : '10px') + '"><input id="wal-to" placeholder="Recipient name or @handle"/></div>'
+        + '<div class="inw' + errCls('walTo') + '" style="margin-bottom:' + (LV.fieldErrs.walTo ? '0' : '10px') + '"><input id="wal-to" placeholder="Recipient name or @handle" aria-invalid="' + (LV.fieldErrs.walTo ? 'true' : 'false') + '"/></div>'
         + fieldErr('walTo')
         + '<div class="sec" style="padding-left:0">Points</div>'
         + '<div class="inw" style="margin-bottom:14px"><input id="wal-amt" type="number" value="250" placeholder="Amount"/></div>'
@@ -629,11 +648,6 @@
     add('transparency', function () { return SCREENS['warrant-canary'] ? SCREENS['warrant-canary']() : SCREENS['about'](); });
     add('contact-support', function () { return SCREENS['help-center'](); });
     add('terms', function () { return SCREENS['terms-of-service'] ? SCREENS['terms-of-service']() : SCREENS['about'](); });
-    add('terms-of-service', function () { return SCREENS['terms-of-service'] ? SCREENS['terms-of-service']() : SCREENS['about'](); });
-    add('privacy-policy', function () { return SCREENS['privacy-policy'] ? SCREENS['privacy-policy']() : SCREENS['about'](); });
-    add('security-whitepaper', function () { return SCREENS['security-whitepaper'] ? SCREENS['security-whitepaper']() : SCREENS['about'](); });
-    add('warrant-canary', function () { return SCREENS['warrant-canary'] ? SCREENS['warrant-canary']() : SCREENS['about'](); });
-    add('landing', function () { return SCREENS['landing'] ? SCREENS['landing']() : SCREENS['about'](); });
     add('changelog', function () { return SCREENS['about'](); });
     add('feedback', function () { return SCREENS['help-center'](); });
     add('language-picker', function () {
@@ -667,11 +681,55 @@
         + btn('Message ' + E(p.name || p.handle), '', 'data-act="startchat" data-uid="' + E(p.uid || '') + '"')
         + '</div></div>';
     });
-    add('doc-viewer', function () {
+    add('doc-viewer', function (opts) {
       var d = LV.viewingDoc || { name: 'Document', size: '—' };
+      var isDesk = JCS.isDesktopModalRender && JCS.isDesktopModalRender(opts);
+      var leftNav = isDesk ? '' : backBtn('chat');
+      var rightNav = isDesk ? '<button type="button" class="rb" data-act="wclose" aria-label="Close">' + I('close', 18) + '</button>' : '';
+      var previewHtml = '';
+      if (d.data && /^data:image\//i.test(d.data)) {
+        previewHtml = '<div style="margin-bottom:14px;text-align:center"><img src="' + E(d.data) + '" alt="' + E(d.name || 'Document') + '" style="max-width:100%;max-height:260px;border-radius:14px;object-fit:contain"/></div>';
+      } else if (d.data && /^data:text\//i.test(d.data)) {
+        try {
+          var commaIdx = d.data.indexOf(',');
+          var rawTxt = '';
+          if (commaIdx > -1) {
+            var header = d.data.slice(0, commaIdx);
+            var payloadPart = d.data.slice(commaIdx + 1);
+            if (/;base64/i.test(header)) {
+              var binStr = atob(payloadPart);
+              var bytes = new Uint8Array(binStr.length);
+              for (var bi = 0; bi < binStr.length; bi++) bytes[bi] = binStr.charCodeAt(bi);
+              rawTxt = (typeof TextDecoder !== 'undefined')
+                ? new TextDecoder('utf-8', { fatal: false }).decode(bytes)
+                : binStr;
+            } else {
+              rawTxt = decodeURIComponent(payloadPart);
+            }
+          }
+          if (rawTxt) {
+            previewHtml = '<pre style="background:var(--in);padding:12px;border-radius:12px;font-family:var(--font-mono,monospace);font-size:12px;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin-bottom:14px">' + E(rawTxt.slice(0, 4000)) + '</pre>';
+          }
+        } catch (e) {}
+      }
       return '<div class="scr">'
-        + hdr(E(d.name), E(d.size), backBtn('chat'), '')
-        + '<div class="body">' + emptyP('file', d.name, 'Encrypted document preview verified locally.', btn('Back to conversation', 'outline', 'data-go="chat"')) + '</div></div>';
+        + hdr(E(d.name || 'Document'), E(d.size || 'Encrypted file'), leftNav, rightNav)
+        + '<div class="body pad nonav">'
+        + '<div class="ios-grp" style="margin:0 0 14px;padding:16px">'
+        + '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'
+        + ico('file', 'lime', 26)
+        + '<div style="flex:1;min-width:0">'
+        + '<b style="display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis">' + E(d.name || 'Document') + '</b>'
+        + '<span style="display:block;font-size:12.5px;color:var(--mute)">' + E(d.mimeType || d.mime || 'application/octet-stream') + ' · ' + E(d.size || '—') + '</span>'
+        + '</div></div>'
+        + '<div class="save-pill" style="margin-bottom:12px">' + I('lock', 13) + ' ' + (d.checksum ? 'SHA-256 verified · E2EE envelope' : 'Encrypted attachment') + '</div>'
+        + previewHtml
+        + (d.data ? '' : '<p style="font-size:12.5px;color:var(--mute);line-height:1.45">This message contains encrypted document metadata. Ask the sender to re-share if the file payload is not cached.</p>')
+        + '</div>'
+        + '<div style="display:grid;gap:8px">'
+        + (d.data ? btn(I('download', 17) + ' Download file', '', 'data-act="downloaddoc"') : '')
+        + btn('Back to conversation', 'outline', isDesk ? 'data-act="wclose"' : 'data-go="chat"')
+        + '</div></div></div>';
     });
     add('call-lobby', function () { return SCREENS['calls'](); });
     add('screen-share', function () { return SCREENS['call-video'](); });

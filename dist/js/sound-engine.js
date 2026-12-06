@@ -17,44 +17,79 @@
     }
   } catch (e) {}
 
+  function getLV() {
+    return global.LV || (global.JCS && global.JCS.LV) || null;
+  }
+
   function soundEnabled() {
-    return !(global.LV && global.LV.settings && global.LV.settings.soundEffects === false);
+    var lv = getLV();
+    return !(lv && lv.settings && lv.settings.soundEffects === false);
   }
 
   function hapticEnabled() {
-    return !(global.LV && global.LV.settings && global.LV.settings.vibration === false);
+    var lv = getLV();
+    return !(lv && lv.settings && lv.settings.vibration === false);
   }
 
-  // Native Capacitor Haptics + Web Vibration fallback
+  // Exact Reverse-Engineered Duolingo .hla Haptic Waveforms + Backward-Compatible Aliases
+  var HAPTIC_WAVEFORMS = {
+    cta_press:       { timings: [20], amplitudes: [255], web: 20, cap: 'LIGHT' },
+    press:           { timings: [20], amplitudes: [255], web: 20, cap: 'LIGHT' },
+    cta_release:     { timings: [60, 20, 300], amplitudes: [255, 0, 255], web: [14, 18, 24], cap: 'MEDIUM' },
+    release:         { timings: [60, 20, 300], amplitudes: [255, 0, 255], web: [14, 18, 24], cap: 'MEDIUM' },
+    node_tap:        { timings: [30], amplitudes: [180], web: 12, cap: 'SELECTION' },
+    selection:       { timings: [30], amplitudes: [180], web: 12, cap: 'SELECTION' },
+    checkmark:       { timings: [31], amplitudes: [255], web: 18, cap: 'LIGHT' },
+    toggle:          { timings: [31], amplitudes: [255], web: 18, cap: 'LIGHT' },
+    correct:         { timings: [50, 30, 30], amplitudes: [255, 0, 255], web: [22, 24, 18], cap: 'SUCCESS' },
+    reaction:        { timings: [50, 30, 30], amplitudes: [255, 0, 255], web: [22, 24, 18], cap: 'SUCCESS' },
+    error:           { timings: [30, 10, 50, 10, 40], amplitudes: [255, 0, 255, 0, 255], web: [30, 15, 45, 15, 35], cap: 'ERROR' },
+    shake:           { timings: [30, 10, 50, 10, 40], amplitudes: [255, 0, 255, 0, 255], web: [30, 15, 45, 15, 35], cap: 'ERROR' },
+    warning:         { timings: [30, 10, 50], amplitudes: [220, 0, 220], web: [24, 16, 30], cap: 'WARNING' },
+    notification:    { timings: [33, 75, 100, 250], amplitudes: [0, 255, 0, 255], web: [75, 100, 120], cap: 'MEDIUM' },
+    onboarding_step: { timings: [150, 170, 350], amplitudes: [255, 0, 255], web: [24, 30, 36], cap: 'MEDIUM' },
+    success:         { timings: [50, 50, 350, 50, 50, 40, 50], amplitudes: [255, 0, 255, 0, 255, 0, 255], web: [25, 35, 60, 35, 25], cap: 'SUCCESS' },
+    complete:        { timings: [50, 50, 350, 50, 50, 40, 50], amplitudes: [255, 0, 255, 0, 255, 0, 255], web: [25, 35, 60, 35, 25], cap: 'SUCCESS' },
+    light:           { timings: [18], amplitudes: [160], web: 9, cap: 'LIGHT' },
+    medium:          { timings: [26], amplitudes: [215], web: 16, cap: 'MEDIUM' },
+    heavy:           { timings: [38], amplitudes: [255], web: 26, cap: 'HEAVY' }
+  };
+
+  // Android Native Waveform -> Capacitor Haptics -> Web Vibration API
   function haptic(kind) {
     if (!hapticEnabled()) return;
     try {
+      var k = String(kind || 'light');
+      var wf = HAPTIC_WAVEFORMS[k] || HAPTIC_WAVEFORMS.light;
+
+      if (global.AndroidSync && typeof global.AndroidSync.vibrateWaveform === 'function') {
+        try {
+          global.AndroidSync.vibrateWaveform(JSON.stringify(wf.timings), JSON.stringify(wf.amplitudes));
+          return;
+        } catch (err) {}
+      }
+
       var Cap = global.Capacitor;
       var Plugins = (Cap && Cap.Plugins) || global.Plugins;
       var H = Plugins && (Plugins.Haptics || (Cap && Cap.Plugins && Cap.Plugins.Haptics));
       if (H) {
-        if (kind === 'selection' && H.selectionChanged) {
+        if ((k === 'selection' || k === 'node_tap') && H.selectionChanged) {
           H.selectionChanged().catch(function () {});
           return;
         }
-        if ((kind === 'success' || kind === 'warning' || kind === 'error') && H.notification) {
-          H.notification({ type: kind.toUpperCase() }).catch(function () {});
+        if ((wf.cap === 'SUCCESS' || wf.cap === 'WARNING' || wf.cap === 'ERROR') && H.notification) {
+          H.notification({ type: wf.cap }).catch(function () {});
           return;
         }
         if (H.impact) {
-          var style = kind === 'heavy' ? 'HEAVY' : (kind === 'medium' ? 'MEDIUM' : 'LIGHT');
+          var style = wf.cap === 'HEAVY' ? 'HEAVY' : (wf.cap === 'MEDIUM' ? 'MEDIUM' : 'LIGHT');
           H.impact({ style: style }).catch(function () {});
           return;
         }
       }
       var active = !global.navigator || !global.navigator.userActivation || global.navigator.userActivation.hasBeenActive || userActivated;
       if (active && global.navigator && global.navigator.vibrate) {
-        var pat = kind === 'success' ? [18, 28, 22]
-          : (kind === 'error' ? [26, 38, 26, 38, 18]
-          : (kind === 'press' ? 20
-          : (kind === 'release' ? [14, 18, 24]
-          : (kind === 'heavy' ? 26 : (kind === 'medium' ? 16 : 9)))));
-        global.navigator.vibrate(pat);
+        global.navigator.vibrate(wf.web);
       }
     } catch (e) {}
   }
@@ -247,7 +282,7 @@
 
   // Message Received: Warm dual-harmonic marimba chime
   function playMsgReceived() {
-    haptic('selection');
+    haptic('notification');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -255,6 +290,33 @@
     tone(c, { type: 'sine', f0: 1567.98, dur: 0.06, peak: 0.03 });
     tone(c, { type: 'sine', f0: 1046.50, dur: 0.19, peak: 0.16, delay: 0.075 });
     tone(c, { type: 'sine', f0: 2093.0, dur: 0.09, peak: 0.025, delay: 0.075 });
+  }
+
+  // Quick Emoji Reaction: Crisp sparkle chime (A5 880Hz -> E6 1318.5Hz)
+  function playReaction() {
+    haptic('correct');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    marimbaNote(c, 880.0, 0.07, 0.095, 0, 3400);
+    marimbaNote(c, 1318.51, 0.095, 0.11, 0.045, 4200);
+  }
+
+  // Voice Note Record Start / Stop Pips
+  function playVoiceStart() {
+    haptic('cta_press');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    tone(c, { type: 'sine', f0: 440, f1: 660, dur: 0.075, peak: 0.10, cutoff: 2600 });
+  }
+
+  function playVoiceStop() {
+    haptic('checkmark');
+    if (!soundEnabled()) return;
+    var c = getCtx();
+    if (!c) return;
+    tone(c, { type: 'sine', f0: 660, f1: 440, dur: 0.08, peak: 0.10, cutoff: 2200 });
   }
 
   function ensureNotificationChannel() {
@@ -288,7 +350,8 @@
 
   function sendNotification(title, body, icon) {
     ensureNotificationChannel();
-    var s = (global.LV && global.LV.settings) || {};
+    var lv = getLV();
+    var s = (lv && lv.settings) || {};
     var notifTitle = title || 'JChatt';
     var notifBody = body || 'New encrypted message';
     var notifIcon = icon || './favicon.svg';
@@ -388,7 +451,7 @@
 
   // Feather-light woodblock detent tap for controls, chips & onboarding cards
   function playTap(kind) {
-    haptic(kind || 'light');
+    haptic(kind || 'node_tap');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -397,7 +460,7 @@
 
   // Two-phase Duolingo APK press+release feedback (matched to cta_button_press/release v4 .hla)
   function playCtaPress() {
-    haptic('press');
+    haptic('cta_press');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -405,7 +468,7 @@
   }
 
   function playCtaRelease() {
-    haptic('release');
+    haptic('cta_release');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -419,7 +482,7 @@
     932.33, 987.77, 1046.5, 1174.66, 1318.51
   ];
   function playStreakStep(step) {
-    haptic('selection');
+    haptic('onboarding_step');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -427,9 +490,13 @@
     marimbaNote(c, STREAK_NOTES[idx], 0.145, 0.12, 0, 3200);
   }
 
+  function playOnboardingStep(step) {
+    playStreakStep(step);
+  }
+
   // Tactile switch toggle detent (Apple / Telegram switch feedback)
   function playSwitch(isOn) {
-    haptic('selection');
+    haptic('checkmark');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -446,9 +513,9 @@
     tone(c, { type: 'triangle', f0: 176, f1: 130, dur: 0.125, peak: 0.115, cutoff: 660, delay: 0.085 });
   }
 
-  // Playful chirpy mascot marimba trill when tapping the bear
+  // Playful chirpy mascot marimba trill when tapping Koda
   function playMascotPurr() {
-    haptic('medium');
+    haptic('correct');
     if (!soundEnabled()) return;
     var c = getCtx();
     if (!c) return;
@@ -474,6 +541,7 @@
   }
 
   global.JCSOUND = {
+    HAPTIC_WAVEFORMS: HAPTIC_WAVEFORMS,
     haptic: haptic,
     playIncomingCall: playIncomingCall,
     playRingback: playRingback,
@@ -481,10 +549,14 @@
     playCallEnded: playCallEnded,
     playMsgSent: playMsgSent,
     playMsgReceived: playMsgReceived,
+    playReaction: playReaction,
+    playVoiceStart: playVoiceStart,
+    playVoiceStop: playVoiceStop,
     playTap: playTap,
     playCtaPress: playCtaPress,
     playCtaRelease: playCtaRelease,
     playStreakStep: playStreakStep,
+    playOnboardingStep: playOnboardingStep,
     playSwitch: playSwitch,
     playError: playError,
     playMascotPurr: playMascotPurr,

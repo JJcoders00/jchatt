@@ -207,6 +207,148 @@
     _lifecycleBound: false,
     _authUnsub: null,
     _idTokenUnsub: null,
+    _notifiedMsgIds: new Set(),
+    _initialChatsLoaded: false,
+
+    // --- 0. Identity Keypair Wrapping & Continuity Helpers ---
+    _u8ToB64: function (u8) {
+      var s = '';
+      for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+      if (typeof btoa !== 'undefined') return btoa(s);
+      if (typeof Buffer !== 'undefined') return Buffer.from(s, 'binary').toString('base64');
+      return '';
+    },
+
+    _b64ToU8: function (b64) {
+      var s = typeof atob !== 'undefined' ? atob(b64)
+        : (typeof Buffer !== 'undefined' ? Buffer.from(b64, 'base64').toString('binary') : '');
+      var u8 = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+      return u8;
+    },
+
+    _exportIdentityKeyPair: async function (kp) {
+      if (!kp) return null;
+      var rec = { publicKeyB64: kp.publicKeyB64 || '' };
+      if (kp.privateKey && global.crypto && global.crypto.subtle) {
+        try {
+          rec.privateKeyJwk = await global.crypto.subtle.exportKey('jwk', kp.privateKey);
+        } catch (e) {}
+        if (!rec.privateKeyJwk) {
+          try {
+            var pkcs8 = await global.crypto.subtle.exportKey('pkcs8', kp.privateKey);
+            rec.privateKeyPkcs8 = Engine._u8ToB64(new Uint8Array(pkcs8));
+          } catch (e) {}
+        }
+      }
+      if (kp.seed) {
+        rec.seedB64 = Engine._u8ToB64(kp.seed instanceof Uint8Array ? kp.seed : new Uint8Array(kp.seed));
+      }
+      return rec;
+    },
+
+    _deriveIdentityWrapSecret: function (handleHash, phraseWords) {
+      var canonP = Array.isArray(phraseWords)
+        ? phraseWords.join(' ').trim().toLowerCase().replace(/\s+/g, ' ')
+        : String(phraseWords || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return global.JCA.sha256('jchatt:v3:idwrap:' + String(handleHash || '') + ':' + canonP);
+    },
+
+    _wrapIdentityKey: async function (keyRecord, handleHash, phraseWords) {
+      if (!keyRecord || !global.JCA) return '';
+      var secret = Engine._deriveIdentityWrapSecret(handleHash, phraseWords);
+      if (global.JCA.encryptMessagePayload) {
+        try {
+          return await global.JCA.encryptMessagePayload(keyRecord, secret);
+        } catch (e) {}
+      }
+      if (global.JCA.sealJson) {
+        return 'wrap:stream:' + global.JCA.sealJson(keyRecord, secret);
+      }
+      return '';
+    },
+
+    _unwrapIdentityKey: async function (wrappedStr, handleHash, phraseWords) {
+      if (!wrappedStr || typeof wrappedStr !== 'string' || !global.JCA) return null;
+      var secret = Engine._deriveIdentityWrapSecret(handleHash, phraseWords);
+      try {
+        if (wrappedStr.indexOf('wrap:stream:') === 0 && global.JCA.openJson) {
+          return global.JCA.openJson(wrappedStr.slice(12), secret);
+        }
+        if (global.JCA.decryptMessagePayload) {
+          return await global.JCA.decryptMessagePayload(wrappedStr, secret);
+        }
+      } catch (e) {}
+      return null;
+    },
+
+    _persistIdentityKeyLocal: function (uid, keyRecord) {
+      if (!uid || !keyRecord) return;
+      try {
+        localStorage.setItem('jchatt_identity_key_' + uid, JSON.stringify(keyRecord));
+      } catch (e) {}
+      idbPut('identityKey_' + uid, keyRecord).catch(function () {});
+    },
+
+    _loadIdentityKeyLocal: async function (uid) {
+      if (!uid) return null;
+      try {
+        var raw = localStorage.getItem('jchatt_identity_key_' + uid);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      try {
+        var idbVal = await idbGet('identityKey_' + uid);
+        if (idbVal) {
+          try { localStorage.setItem('jchatt_identity_key_' + uid, JSON.stringify(idbVal)); } catch (e) {}
+          return idbVal;
+        }
+      } catch (e) {}
+      return null;
+    },
+
+    getMyIdentityKeyPair: async function () {
+      if (!Engine.uid) return null;
+      return Engine._loadIdentityKeyLocal(Engine.uid);
+    },
+
+    fetchPeerIdentityKey: async function (peerUid) {
+      if (!peerUid || !Engine.db) return '';
+      var cached = Engine.peerPresence[peerUid] && Engine.peerPresence[peerUid].identityPubKey;
+      if (cached) return cached;
+      try {
+        var ref = Engine.db.ref('v2/users/' + peerUid);
+        if (!ref || typeof ref.once !== 'function') return '';
+        var snap = await ref.once('value');
+        var val = snap && snap.val ? snap.val() : null;
+        if (val) {
+          Engine.peerPresence[peerUid] = Object.assign({}, Engine.peerPresence[peerUid] || {}, val);
+          if (val.identityPubKey) {
+            Object.keys(Engine.chats || {}).forEach(function (cid) {
+              var ch = Engine.chats[cid];
+              if (ch && ch.peerUid === peerUid) {
+                ch.peerIdentityPubKey = val.identityPubKey;
+              }
+            });
+            Engine._emit('presence');
+            return val.identityPubKey;
+          }
+        }
+      } catch (e) {}
+      return '';
+    },
+
+    getSafetyNumbers: function (chatId) {
+      var chat = (Engine.chats && Engine.chats[chatId]) || {};
+      var peerUid = chat.peerUid || chat.id || chatId;
+      var myPub = (Engine.me && Engine.me.identityPubKey) || '';
+      var peerPub = chat.peerIdentityPubKey
+        || (chat.peerUid && Engine.peerPresence[chat.peerUid] && Engine.peerPresence[chat.peerUid].identityPubKey)
+        || '';
+      if (myPub && peerPub) {
+        return global.JCA.safetyNumbers(Engine.uid, peerUid, myPub, peerPub);
+      }
+      return global.JCA.safetyNumbers(Engine.uid, peerUid);
+    },
 
     init: function () {
       if (Engine.ready) return true;
@@ -218,7 +360,59 @@
       Engine.db = firebase.database();
       Engine.ready = true;
 
-      // Hydrate from IndexedDB asynchronously in case localStorage quota evicted older entries
+      // Hydrate chats, messages, and outbox from IndexedDB asynchronously in case localStorage quota evicted older entries
+      idbGet('chats').then(function (idbChats) {
+        if (idbChats && typeof idbChats === 'object' && (!Engine._initialChatsLoaded || !Object.keys(Engine.chats || {}).length)) {
+          var chatsChanged = false;
+          Object.keys(idbChats).forEach(function (cid) {
+            var idbCh = idbChats[cid];
+            if (!idbCh) return;
+            var curCh = Engine.chats[cid];
+            if (!curCh) {
+              Engine.chats[cid] = idbCh;
+              chatsChanged = true;
+            } else if ((idbCh.lastTs || 0) > (curCh.lastTs || 0)) {
+              Engine.chats[cid] = Object.assign({}, idbCh, curCh);
+              chatsChanged = true;
+            }
+          });
+          if (chatsChanged) Engine._emit('chats');
+        }
+      }).catch(function () {});
+
+      idbGet('messages').then(function (idbMsgs) {
+        if (idbMsgs && typeof idbMsgs === 'object') {
+          var msgsChanged = false;
+          Object.keys(idbMsgs).forEach(function (cid) {
+            var idbBox = idbMsgs[cid];
+            if (!idbBox || typeof idbBox !== 'object') return;
+            if (!Engine.messagesByChat[cid]) Engine.messagesByChat[cid] = {};
+            Object.keys(idbBox).forEach(function (mid) {
+              var idbMsg = idbBox[mid];
+              if (!idbMsg) return;
+              var curMsg = Engine.messagesByChat[cid][mid];
+              if (!curMsg) {
+                Engine.messagesByChat[cid][mid] = idbMsg;
+                msgsChanged = true;
+              } else {
+                if (curMsg._mediaStrippedFromLs) {
+                  delete curMsg._mediaStrippedFromLs;
+                  msgsChanged = true;
+                }
+                if (!curMsg.imgData && idbMsg.imgData) { curMsg.imgData = idbMsg.imgData; msgsChanged = true; }
+                if (!curMsg.audioData && idbMsg.audioData) { curMsg.audioData = idbMsg.audioData; msgsChanged = true; }
+                if (curMsg.doc && !curMsg.doc.data && idbMsg.doc && idbMsg.doc.data) {
+                  curMsg.doc = Object.assign({}, curMsg.doc, { data: idbMsg.doc.data });
+                  delete curMsg.doc._strippedFromLs;
+                  msgsChanged = true;
+                }
+              }
+            });
+          });
+          if (msgsChanged) Engine._emit('messages');
+        }
+      }).catch(function () {});
+
       idbGet('outbox').then(function (idbOut) {
         if (idbOut && typeof idbOut === 'object') {
           var merged = false;
@@ -281,7 +475,7 @@
           _syncChannel.onmessage = function (ev) {
             var d = ev && ev.data;
             if (!d) return;
-            if (d.kind === 'outbox_flushed') {
+            if (d.kind === 'outbox_flushed' || d.kind === 'outbox_updated') {
               Engine.outboxByMsgId = loadOutboxMirror();
               Engine.pendingByChat = {};
               Object.keys(Engine.outboxByMsgId).forEach(function (mid) {
@@ -291,12 +485,29 @@
                   Engine.pendingByChat[ent.chatId][mid] = Object.assign({}, ent.record, { _optimistic: true, _queued: true });
                 }
               });
-              Engine.syncDeltaNow('tab_sync');
+              try {
+                var lsMsgs = JSON.parse(localStorage.getItem('jchatt_cache_msgs') || '{}');
+                Object.keys(lsMsgs).forEach(function (cid) {
+                  if (!Engine.messagesByChat[cid]) Engine.messagesByChat[cid] = {};
+                  Object.assign(Engine.messagesByChat[cid], lsMsgs[cid] || {});
+                });
+              } catch (e) {}
+              if (d.kind === 'outbox_flushed') Engine.syncDeltaNow('tab_sync');
               Engine._emit('messages');
+              Engine._emit('chats');
             } else if (d.kind === 'chat_cache_updated') {
               try {
-                Engine.chats = JSON.parse(localStorage.getItem('jchatt_cache_chats') || '{}');
-                Engine.messagesByChat = JSON.parse(localStorage.getItem('jchatt_cache_msgs') || '{}');
+                var nextChats = JSON.parse(localStorage.getItem('jchatt_cache_chats') || '{}');
+                if (nextChats && Object.keys(nextChats).length) {
+                  Engine.chats = Object.assign({}, Engine.chats || {}, nextChats);
+                }
+                var nextMsgs = JSON.parse(localStorage.getItem('jchatt_cache_msgs') || '{}');
+                if (nextMsgs && Object.keys(nextMsgs).length) {
+                  Object.keys(nextMsgs).forEach(function (cid) {
+                    if (!Engine.messagesByChat[cid]) Engine.messagesByChat[cid] = {};
+                    Object.assign(Engine.messagesByChat[cid], nextMsgs[cid] || {});
+                  });
+                }
                 Engine._emit('chats');
                 Engine._emit('messages');
               } catch (e) {}
@@ -496,6 +707,11 @@
               }
             } catch (e) {}
           }
+          if (ch.peerUid && ch.peerIdentityPubKey) {
+            Engine.peerPresence[ch.peerUid] = Object.assign({}, Engine.peerPresence[ch.peerUid] || {}, { identityPubKey: ch.peerIdentityPubKey });
+          } else if (ch.peerUid && !(Engine.peerPresence[ch.peerUid] && Engine.peerPresence[ch.peerUid].identityPubKey)) {
+            Engine.fetchPeerIdentityKey(ch.peerUid).catch(function () {});
+          }
           var localBox = Engine.messagesByChat[cid] || {};
           if (ch.lastMsgId && !localBox[ch.lastMsgId]) {
             changedIds.push(cid);
@@ -554,9 +770,9 @@
       return function () { Engine.listeners.delete(fn); };
     },
 
-    _emit: function (reason) {
+    _emit: function (reason, detail) {
       Engine.listeners.forEach(function (fn) {
-        try { fn(reason); } catch (e) { console.error('[Engine listener]', e); }
+        try { fn(reason, detail); } catch (e) { console.error('[Engine listener]', e); }
       });
     },
 
@@ -639,6 +855,22 @@
         var res = await Engine.auth.createUserWithEmailAndPassword(cred.email, cred.password);
         var uid = res.user.uid;
         Engine.uid = uid;
+
+        var identityPubKey = '';
+        var wrappedIdentityKey = '';
+        var identityKeyRecord = null;
+        if (global.JCA && global.JCA.generateIdentityKeyPair) {
+          try {
+            var kp = await global.JCA.generateIdentityKeyPair();
+            identityKeyRecord = await Engine._exportIdentityKeyPair(kp);
+            if (identityKeyRecord && identityKeyRecord.publicKeyB64) {
+              identityPubKey = identityKeyRecord.publicKeyB64;
+              Engine._persistIdentityKeyLocal(uid, identityKeyRecord);
+              wrappedIdentityKey = await Engine._wrapIdentityKey(identityKeyRecord, cred.handleHash, phrase);
+            }
+          } catch (e) {}
+        }
+
         var profile = {
           uid: uid,
           handle: cred.handle,
@@ -646,6 +878,8 @@
           name: displayName,
           bio: bio,
           avatar: avatar,
+          identityPubKey: identityPubKey,
+          wrappedIdentityKey: wrappedIdentityKey,
           masks: opts.masks || [
             { id: 'main', name: displayName, handle: cred.handle, bio: bio, active: true }
           ],
@@ -662,6 +896,7 @@
             name: displayName,
             bio: bio,
             avatar: avatar,
+            identityPubKey: identityPubKey,
             createdAt: firebase.database.ServerValue.TIMESTAMP
           };
           return up;
@@ -678,6 +913,7 @@
           name: displayName,
           bio: bio,
           avatar: avatar,
+          identityPubKey: identityPubKey,
           savedAt: Date.now()
         };
         _savedAcc = savedAccount;
@@ -720,6 +956,41 @@
         var uid = res.user.uid;
         Engine.uid = uid;
         var profile = await Engine.ensureProfile(uid, cred);
+
+        // Restore or initialize wrapped ECDH identity keypair for consistent safety numbers across devices
+        var identityKeyRec = null;
+        if (profile && profile.wrappedIdentityKey) {
+          identityKeyRec = await Engine._unwrapIdentityKey(profile.wrappedIdentityKey, cred.handleHash, words);
+        }
+        if (!identityKeyRec || !identityKeyRec.publicKeyB64) {
+          identityKeyRec = await Engine._loadIdentityKeyLocal(uid);
+        }
+        if ((!identityKeyRec || !identityKeyRec.publicKeyB64) && global.JCA && global.JCA.generateIdentityKeyPair) {
+          try {
+            var kpNew = await global.JCA.generateIdentityKeyPair();
+            identityKeyRec = await Engine._exportIdentityKeyPair(kpNew);
+          } catch (e) {}
+        }
+        if (identityKeyRec && identityKeyRec.publicKeyB64) {
+          Engine._persistIdentityKeyLocal(uid, identityKeyRec);
+          var needsPubUpdate = !profile || profile.identityPubKey !== identityKeyRec.publicKeyB64 || !profile.wrappedIdentityKey;
+          if (profile) profile.identityPubKey = identityKeyRec.publicKeyB64;
+          if (needsPubUpdate) {
+            try {
+              var wrapped = await Engine._wrapIdentityKey(identityKeyRec, cred.handleHash, words);
+              var ikUp = {};
+              ikUp['v2/users/' + uid + '/identityPubKey'] = identityKeyRec.publicKeyB64;
+              if (wrapped) {
+                ikUp['v2/users/' + uid + '/wrappedIdentityKey'] = wrapped;
+                if (profile) profile.wrappedIdentityKey = wrapped;
+              }
+              ikUp['v2/handles/' + cred.handleHash + '/identityPubKey'] = identityKeyRec.publicKeyB64;
+              await Engine.db.ref().update(ikUp);
+            } catch (e) {}
+          }
+          if (Engine.me) Engine.me.identityPubKey = identityKeyRec.publicKeyB64;
+        }
+
         var savedAccount = {
           uid: uid,
           handle: cred.handle,
@@ -731,6 +1002,7 @@
           name: (profile && profile.name) || cred.handle.replace(/^@/, ''),
           bio: (profile && profile.bio) || '',
           avatar: (profile && profile.avatar) || global.JCA.pickAvatar(cred.handle),
+          identityPubKey: (profile && profile.identityPubKey) || (identityKeyRec && identityKeyRec.publicKeyB64) || '',
           savedAt: Date.now()
         };
         _savedAcc = savedAccount;
@@ -897,9 +1169,11 @@
       }
       var code = partA + '-' + partB;
       var pairId = 'pair_' + partA;
+      var localIk = await Engine._loadIdentityKeyLocal(Engine.uid);
       var box = global.JCA.sealJson({
         h: Engine.me.handle,
         p: Array.isArray(phraseWords) ? phraseWords.join(' ') : String(phraseWords || ''),
+        ik: localIk || null,
         ts: Date.now()
       }, partB + ':jchatt:pair');
       await Engine.db.ref('v2/pairings/' + pairId).set({
@@ -927,12 +1201,25 @@
         var payload = global.JCA.openJson(val.box, partB + ':jchatt:pair');
         var res = await Engine.restoreAccount(payload.h, payload.p);
         if (res.ok) {
+          if (payload.ik && payload.ik.publicKeyB64 && (!res.profile || !res.profile.identityPubKey || res.profile.identityPubKey === payload.ik.publicKeyB64)) {
+            Engine._persistIdentityKeyLocal(res.uid, payload.ik);
+            if (Engine.me) Engine.me.identityPubKey = payload.ik.publicKeyB64;
+            if (res.profile) res.profile.identityPubKey = payload.ik.publicKeyB64;
+            if (_savedAcc) {
+              _savedAcc.identityPubKey = payload.ik.publicKeyB64;
+              try { localStorage.setItem('jchatt_saved_account', JSON.stringify(_savedAcc)); } catch (e) {}
+            }
+          }
           Engine.db.ref('v2/pairings/' + pairId).remove().catch(function () {});
         }
         return res;
       } catch (err) {
         return { error: 'decrypt_failed', message: 'Invalid or expired device link code.' };
       }
+    },
+
+    claimPairCode: function (rawCode) {
+      return Engine.claimPairingCode(rawCode);
     },
 
     createInviteLink: async function (singleUse) {
@@ -1026,6 +1313,13 @@
       if (peer.uid === Engine.uid) throw new Error('Cannot start a chat with yourself');
       var chatId = Engine.dmChatId(Engine.uid, peer.uid);
       var existing = Engine.chats[chatId];
+      var peerPub = peer.identityPubKey || (Engine.peerPresence[peer.uid] && Engine.peerPresence[peer.uid].identityPubKey) || '';
+      if (!peerPub) {
+        peerPub = await Engine.fetchPeerIdentityKey(peer.uid).catch(function () { return ''; });
+      }
+      if (peerPub) {
+        Engine.peerPresence[peer.uid] = Object.assign({}, Engine.peerPresence[peer.uid] || {}, { identityPubKey: peerPub });
+      }
       if (!existing) {
         var up = {};
         var nowTs = firebase.database.ServerValue.TIMESTAMP;
@@ -1035,6 +1329,7 @@
         up['v2/userChats/' + Engine.uid + '/' + chatId + '/handle'] = peer.handle || '';
         up['v2/userChats/' + Engine.uid + '/' + chatId + '/name'] = peer.name || peer.handle || 'Contact';
         up['v2/userChats/' + Engine.uid + '/' + chatId + '/avatar'] = peer.avatar || global.JCA.pickAvatar(peer.handle || peer.uid);
+        if (peerPub) up['v2/userChats/' + Engine.uid + '/' + chatId + '/peerIdentityPubKey'] = peerPub;
         up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastTs'] = Date.now();
         up['v2/userChats/' + Engine.uid + '/' + chatId + '/unread'] = 0;
 
@@ -1045,8 +1340,12 @@
         up['v2/userChats/' + peer.uid + '/' + chatId + '/handle'] = Engine.me.handle;
         up['v2/userChats/' + peer.uid + '/' + chatId + '/name'] = Engine.me.name || Engine.me.handle;
         up['v2/userChats/' + peer.uid + '/' + chatId + '/avatar'] = Engine.me.avatar || global.JCA.pickAvatar(Engine.me.handle);
+        if (Engine.me.identityPubKey) up['v2/userChats/' + peer.uid + '/' + chatId + '/peerIdentityPubKey'] = Engine.me.identityPubKey;
         up['v2/userChats/' + peer.uid + '/' + chatId + '/lastTs'] = nowTs;
         await Engine.db.ref().update(up);
+      } else if (peerPub && !existing.peerIdentityPubKey) {
+        existing.peerIdentityPubKey = peerPub;
+        Engine.db.ref('v2/userChats/' + Engine.uid + '/' + chatId + '/peerIdentityPubKey').set(peerPub).catch(function () {});
       }
       return chatId;
     },
@@ -1065,14 +1364,16 @@
       var up = {};
       var nowTs = firebase.database.ServerValue.TIMESTAMP;
       var msgId = Engine.db.ref('v2/messages/' + chatId).push().key;
-      up['v2/messages/' + chatId + '/' + msgId] = {
+      var sysText = (Engine.me.name || Engine.me.handle) + ' created "' + gName + '"';
+      var sysMsg = {
         id: msgId,
         from: 'system',
         fromName: 'System',
         kind: 'system',
-        text: (Engine.me.name || Engine.me.handle) + ' created "' + gName + '"',
+        text: sysText,
         ts: nowTs
       };
+      up['v2/messages/' + chatId + '/' + msgId] = sysMsg;
       Object.keys(members).forEach(function (mUid) {
         up['v2/userChats/' + mUid + '/' + chatId] = {
           id: chatId,
@@ -1082,11 +1383,214 @@
           members: members,
           lastText: 'Group created',
           lastTs: nowTs,
+          lastMsgId: msgId,
+          lastFrom: 'system',
           unread: mUid === Engine.uid ? 0 : 1
         };
       });
+      Engine.chats[chatId] = {
+        id: chatId,
+        kind: 'group',
+        name: gName,
+        avatar: '',
+        members: members,
+        lastText: 'Group created',
+        lastTs: Date.now(),
+        lastMsgId: msgId,
+        lastFrom: 'system',
+        unread: 0
+      };
+      if (!Engine.messagesByChat[chatId]) Engine.messagesByChat[chatId] = {};
+      Engine.messagesByChat[chatId][msgId] = Object.assign({}, sysMsg, { ts: Date.now() });
       await Engine.db.ref().update(up);
+      Engine._emit('chats');
+      Engine._emit('messages');
       return chatId;
+    },
+
+    addGroupMember: async function (chatId, member) {
+      if (!Engine.uid || !Engine.me || !chatId || !member || !member.uid) throw new Error('Invalid group member');
+      var chat = Engine.chats[chatId];
+      if (!chat || chat.kind !== 'group') throw new Error('Group not found');
+      var members = Object.assign({}, chat.members || {});
+      if (members[member.uid]) return { ok: true, already: true, members: members };
+      members[member.uid] = {
+        uid: member.uid,
+        name: member.name || member.handle || 'Member',
+        handle: member.handle || '',
+        avatar: member.avatar || '',
+        role: member.role || 'member'
+      };
+      var nowTs = firebase.database.ServerValue.TIMESTAMP;
+      var msgId = Engine.db.ref('v2/messages/' + chatId).push().key;
+      var sysText = (Engine.me.name || Engine.me.handle) + ' added ' + (member.name || member.handle || 'a member');
+      var sysMsg = {
+        id: msgId,
+        from: 'system',
+        fromName: 'System',
+        kind: 'system',
+        text: sysText,
+        ts: nowTs
+      };
+      var up = {};
+      up['v2/messages/' + chatId + '/' + msgId] = sysMsg;
+      Object.keys(members).forEach(function (mUid) {
+        up['v2/userChats/' + mUid + '/' + chatId + '/id'] = chatId;
+        up['v2/userChats/' + mUid + '/' + chatId + '/kind'] = 'group';
+        up['v2/userChats/' + mUid + '/' + chatId + '/name'] = chat.name || 'Group';
+        up['v2/userChats/' + mUid + '/' + chatId + '/members'] = members;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastText'] = sysText;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastTs'] = nowTs;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastMsgId'] = msgId;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastFrom'] = 'system';
+        if (mUid === member.uid) {
+          up['v2/userChats/' + mUid + '/' + chatId + '/avatar'] = chat.avatar || '';
+          up['v2/userChats/' + mUid + '/' + chatId + '/unread'] = 1;
+        }
+      });
+      chat.members = members;
+      chat.lastText = sysText;
+      chat.lastTs = Date.now();
+      chat.lastMsgId = msgId;
+      chat.lastFrom = 'system';
+      if (!Engine.messagesByChat[chatId]) Engine.messagesByChat[chatId] = {};
+      Engine.messagesByChat[chatId][msgId] = Object.assign({}, sysMsg, { ts: Date.now() });
+      try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(Engine.chats)); } catch (e) {}
+      Engine._saveMsgsCache();
+      Engine._emit('chats');
+      Engine._emit('messages');
+      await Engine.db.ref().update(up);
+      return { ok: true, members: members };
+    },
+
+    removeGroupMember: async function (chatId, memberUid) {
+      if (!Engine.uid || !Engine.me || !chatId || !memberUid) throw new Error('Invalid member removal');
+      var chat = Engine.chats[chatId];
+      if (!chat || chat.kind !== 'group') throw new Error('Group not found');
+      var members = Object.assign({}, chat.members || {});
+      var removed = members[memberUid];
+      if (!removed) return { ok: true, missing: true, members: members };
+      delete members[memberUid];
+      var nowTs = firebase.database.ServerValue.TIMESTAMP;
+      var msgId = Engine.db.ref('v2/messages/' + chatId).push().key;
+      var sysText = (Engine.me.name || Engine.me.handle) + ' removed ' + (removed.name || removed.handle || 'a member');
+      var sysMsg = {
+        id: msgId,
+        from: 'system',
+        fromName: 'System',
+        kind: 'system',
+        text: sysText,
+        ts: nowTs
+      };
+      var up = {};
+      up['v2/messages/' + chatId + '/' + msgId] = sysMsg;
+      up['v2/userChats/' + memberUid + '/' + chatId] = null;
+      Object.keys(members).forEach(function (mUid) {
+        up['v2/userChats/' + mUid + '/' + chatId + '/members'] = members;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastText'] = sysText;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastTs'] = nowTs;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastMsgId'] = msgId;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastFrom'] = 'system';
+      });
+      chat.members = members;
+      chat.lastText = sysText;
+      chat.lastTs = Date.now();
+      chat.lastMsgId = msgId;
+      chat.lastFrom = 'system';
+      if (!Engine.messagesByChat[chatId]) Engine.messagesByChat[chatId] = {};
+      Engine.messagesByChat[chatId][msgId] = Object.assign({}, sysMsg, { ts: Date.now() });
+      try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(Engine.chats)); } catch (e) {}
+      Engine._saveMsgsCache();
+      Engine._emit('chats');
+      Engine._emit('messages');
+      await Engine.db.ref().update(up);
+      return { ok: true, members: members };
+    },
+
+    renameGroup: async function (chatId, name) {
+      if (!Engine.uid || !Engine.me || !chatId) throw new Error('Group missing');
+      var gName = String(name || '').trim();
+      if (!gName) throw new Error('Group name cannot be empty');
+      var chat = Engine.chats[chatId];
+      if (!chat || chat.kind !== 'group') throw new Error('Group not found');
+      var members = chat.members || {};
+      var activeUids = Object.keys(members);
+      if (activeUids.indexOf(Engine.uid) === -1) activeUids.push(Engine.uid);
+      var nowTs = firebase.database.ServerValue.TIMESTAMP;
+      var msgId = Engine.db.ref('v2/messages/' + chatId).push().key;
+      var sysText = (Engine.me.name || Engine.me.handle) + ' renamed the group to "' + gName + '"';
+      var sysMsg = {
+        id: msgId,
+        from: 'system',
+        fromName: 'System',
+        kind: 'system',
+        text: sysText,
+        ts: nowTs
+      };
+      var up = {};
+      up['v2/messages/' + chatId + '/' + msgId] = sysMsg;
+      activeUids.forEach(function (mUid) {
+        up['v2/userChats/' + mUid + '/' + chatId + '/name'] = gName;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastText'] = sysText;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastTs'] = nowTs;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastMsgId'] = msgId;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastFrom'] = 'system';
+      });
+      chat.name = gName;
+      chat.lastText = sysText;
+      chat.lastTs = Date.now();
+      chat.lastMsgId = msgId;
+      chat.lastFrom = 'system';
+      if (!Engine.messagesByChat[chatId]) Engine.messagesByChat[chatId] = {};
+      Engine.messagesByChat[chatId][msgId] = Object.assign({}, sysMsg, { ts: Date.now() });
+      try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(Engine.chats)); } catch (e) {}
+      Engine._saveMsgsCache();
+      Engine._emit('chats');
+      Engine._emit('messages');
+      await Engine.db.ref().update(up);
+      return { ok: true, name: gName };
+    },
+
+    leaveGroup: async function (chatId) {
+      if (!Engine.uid || !Engine.me || !chatId) return;
+      var chat = Engine.chats[chatId];
+      if (!chat) return;
+      if (chat.kind !== 'group') {
+        return Engine.deleteChatForMe(chatId);
+      }
+      var members = Object.assign({}, chat.members || {});
+      delete members[Engine.uid];
+      var remUids = Object.keys(members);
+      if (remUids.length && !remUids.some(function (u) { return members[u] && members[u].role === 'admin'; })) {
+        members[remUids[0]] = Object.assign({}, members[remUids[0]], { role: 'admin' });
+      }
+      var nowTs = firebase.database.ServerValue.TIMESTAMP;
+      var msgId = Engine.db.ref('v2/messages/' + chatId).push().key;
+      var sysText = (Engine.me.name || Engine.me.handle) + ' left the group';
+      var sysMsg = {
+        id: msgId,
+        from: 'system',
+        fromName: 'System',
+        kind: 'system',
+        text: sysText,
+        ts: nowTs
+      };
+      var up = {};
+      up['v2/messages/' + chatId + '/' + msgId] = sysMsg;
+      up['v2/userChats/' + Engine.uid + '/' + chatId] = null;
+      remUids.forEach(function (mUid) {
+        up['v2/userChats/' + mUid + '/' + chatId + '/members'] = members;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastText'] = sysText;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastTs'] = nowTs;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastMsgId'] = msgId;
+        up['v2/userChats/' + mUid + '/' + chatId + '/lastFrom'] = 'system';
+      });
+      delete Engine.chats[chatId];
+      if (Engine._activeChatId === chatId) Engine.closeActiveChat();
+      try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(Engine.chats)); } catch (e) {}
+      Engine._emit('chats');
+      await Engine.db.ref().update(up);
+      return { ok: true, members: members };
     },
 
     // --- 4. Active Chat Listener (.limitToLast(80)) & Messaging ---
@@ -1183,7 +1687,11 @@
         Engine._activePeerRef = Engine.db.ref('v2/users/' + meta.peerUid);
         Engine._activePeerRef.on('value', function (snap) {
           if (snap.exists()) {
-            Engine.peerPresence[meta.peerUid] = snap.val();
+            var pVal = snap.val();
+            Engine.peerPresence[meta.peerUid] = pVal;
+            if (pVal && pVal.identityPubKey && Engine.chats[chatId]) {
+              Engine.chats[chatId].peerIdentityPubKey = pVal.identityPubKey;
+            }
             Engine._emit('presence');
           }
         });
@@ -1212,12 +1720,12 @@
     },
 
     setTyping: function (chatId, isTyping) {
-      if (!Engine.uid || !chatId) return;
+      if (!Engine.uid || !chatId || !Engine.db) return;
       var ref = Engine.db.ref('v2/typing/' + chatId + '/' + Engine.uid);
       if (isTyping) {
-        ref.set({ name: (Engine.me && Engine.me.name) || 'Peer', ts: Date.now() }).catch(function () {});
+        if (ref && typeof ref.set === 'function') ref.set({ name: (Engine.me && Engine.me.name) || 'Peer', ts: Date.now() }).catch(function () {});
       } else {
-        ref.remove().catch(function () {});
+        if (ref && typeof ref.remove === 'function') ref.remove().catch(function () {});
       }
     },
 
@@ -1311,6 +1819,8 @@
       if (payload && payload.audioData) {
         e2eePayload.audioData = payload.audioData;
         e2eePayload.audioSec = payload.audioSec || 3;
+        if (payload.waveform) e2eePayload.waveform = payload.waveform;
+        if (payload.audioMime) e2eePayload.audioMime = payload.audioMime;
       }
       if (payload && payload.poll) e2eePayload.poll = payload.poll;
       if (payload && payload.loc) e2eePayload.loc = payload.loc;
@@ -1325,6 +1835,24 @@
         } catch (e) {
           console.warn('[E2EE] Encrypt fallback:', e);
         }
+      }
+
+      // Compact lastCipher <= 2 KB: NEVER write full heavy photo/voice/doc cipher strings to userChats
+      var lastCipher = '';
+      var isHeavyKind = (kind === 'photo' || kind === 'voice' || kind === 'doc');
+      if (!isHeavyKind && cipher && cipher.length <= 2048) {
+        lastCipher = cipher;
+      } else if (global.JCA && global.JCA.encryptMessagePayload) {
+        try {
+          var compactPreview = {
+            kind: kind,
+            text: String(preview || '').slice(0, 200)
+          };
+          var compactCipher = await global.JCA.encryptMessagePayload(compactPreview, chatKey);
+          if (compactCipher && compactCipher.length <= 2048) {
+            lastCipher = compactCipher;
+          }
+        } catch (e) {}
       }
 
       var record = {
@@ -1345,6 +1873,8 @@
       if (payload && payload.audioData) {
         record.audioData = payload.audioData;
         record.audioSec = payload.audioSec || 3;
+        if (payload.waveform) record.waveform = payload.waveform;
+        if (payload.audioMime) record.audioMime = payload.audioMime;
       }
       if (payload && payload.poll) record.poll = payload.poll;
       if (payload && payload.loc) record.loc = payload.loc;
@@ -1381,7 +1911,7 @@
       var up = {};
       up['v2/messages/' + chatId + '/' + msgId] = serverRecord;
       up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastText'] = preview;
-      up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastCipher'] = cipher || '';
+      up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastCipher'] = lastCipher;
       up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastTs'] = firebase.database.ServerValue.TIMESTAMP;
       up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastFrom'] = Engine.uid;
       up['v2/userChats/' + Engine.uid + '/' + chatId + '/lastMsgId'] = msgId;
@@ -1406,9 +1936,12 @@
           up['v2/userChats/' + rUid + '/' + chatId + '/name'] = Engine.me.name || Engine.me.handle;
           up['v2/userChats/' + rUid + '/' + chatId + '/handle'] = Engine.me.handle;
           up['v2/userChats/' + rUid + '/' + chatId + '/avatar'] = Engine.me.avatar || '';
+          if (Engine.me.identityPubKey) {
+            up['v2/userChats/' + rUid + '/' + chatId + '/peerIdentityPubKey'] = Engine.me.identityPubKey;
+          }
         }
         up['v2/userChats/' + rUid + '/' + chatId + '/lastText'] = cipher ? '🔒 Encrypted Message' : preview;
-        up['v2/userChats/' + rUid + '/' + chatId + '/lastCipher'] = cipher || '';
+        up['v2/userChats/' + rUid + '/' + chatId + '/lastCipher'] = lastCipher;
         up['v2/userChats/' + rUid + '/' + chatId + '/lastTs'] = firebase.database.ServerValue.TIMESTAMP;
         up['v2/userChats/' + rUid + '/' + chatId + '/lastFrom'] = Engine.uid;
         up['v2/userChats/' + rUid + '/' + chatId + '/lastMsgId'] = msgId;
@@ -1440,6 +1973,7 @@
         createdAt: now
       };
       saveOutboxMirror(Engine.outboxByMsgId);
+      broadcastSync('outbox_updated', { chatId: chatId, msgId: msgId });
       Engine._emit('sync_state');
       try {
         if (global.AndroidSync && global.AndroidSync.enqueueOutbox) {
@@ -1487,7 +2021,15 @@
       if (!Engine.uid || !chatId || !msgId) return;
       var msg = (Engine.messagesByChat[chatId] || {})[msgId];
       var cur = msg && msg.reactions && msg.reactions[Engine.uid];
-      await Engine.db.ref('v2/messages/' + chatId + '/' + msgId + '/reactions/' + Engine.uid).set(cur === emoji ? null : emoji);
+      var nextVal = (cur === emoji) ? null : emoji;
+      if (msg) {
+        if (!msg.reactions) msg.reactions = {};
+        if (nextVal) msg.reactions[Engine.uid] = nextVal;
+        else delete msg.reactions[Engine.uid];
+        Engine._saveMsgsCache();
+        Engine._emit('messages');
+      }
+      await Engine.db.ref('v2/messages/' + chatId + '/' + msgId + '/reactions/' + Engine.uid).set(nextVal);
     },
 
     votePoll: async function (chatId, msgId, optIdx) {
@@ -2001,7 +2543,7 @@
       var presRef = Engine.db.ref('v2/users/' + uid);
       presRef.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(function () {});
 
-      var _hasLoadedInitialChats = false;
+      Engine._initialChatsLoaded = false;
       Engine._userChatsRef = Engine.db.ref('v2/userChats/' + uid).orderByChild('lastTs');
       Engine._userChatsRef.on('value', function (snap) {
         var oldChats = Engine.chats || {};
@@ -2012,21 +2554,33 @@
           var ch = newChats[cId];
           if (!ch) return;
           var prevChat = oldChats[cId];
-          var isNewMsg = _hasLoadedInitialChats && ch.lastMsgId && (!prevChat || prevChat.lastMsgId !== ch.lastMsgId) && ch.lastFrom && ch.lastFrom !== uid;
+          var isNewMsg = Engine._initialChatsLoaded && ch.lastMsgId && (!prevChat || prevChat.lastMsgId !== ch.lastMsgId) && ch.lastFrom && ch.lastFrom !== uid;
           var localBox = Engine.messagesByChat[cId] || {};
           if (ch.lastMsgId && !localBox[ch.lastMsgId] && Engine._activeChatId !== cId) {
             needCatchup = true;
           }
+          if (ch.peerUid && ch.peerIdentityPubKey) {
+            Engine.peerPresence[ch.peerUid] = Object.assign({}, Engine.peerPresence[ch.peerUid] || {}, { identityPubKey: ch.peerIdentityPubKey });
+          } else if (ch.peerUid && !(Engine.peerPresence[ch.peerUid] && Engine.peerPresence[ch.peerUid].identityPubKey)) {
+            Engine.fetchPeerIdentityKey(ch.peerUid).catch(function () {});
+          }
 
           var notifyWithText = function (bodyText) {
-            if (!isNewMsg || ch.muted) return;
+            if (!isNewMsg || ch.muted || !ch.lastMsgId) return;
+            if (Engine._notifiedMsgIds.has(ch.lastMsgId)) return;
+            Engine._notifiedMsgIds.add(ch.lastMsgId);
             var sName = ch.name || ch.handle || 'New Message';
             var hidePrev = !!(global.JCS && global.JCS.LV && global.JCS.LV.settings && global.JCS.LV.settings.notifHidePreview);
             var sBody = hidePrev ? 'New encrypted message' : (bodyText || 'New encrypted message');
-            if (global.JCSOUND) {
-              global.JCSOUND.sendNotification(sName, sBody);
-              global.JCSOUND.playMsgReceived();
-            }
+            Engine._emit('incoming_msg', {
+              chatId: cId,
+              msgId: ch.lastMsgId,
+              senderName: sName,
+              preview: sBody,
+              avatar: ch.avatar || '',
+              ts: ch.lastTs || Date.now(),
+              muted: !!ch.muted
+            });
           };
 
           if (ch.lastCipher && global.JCA && global.JCA.decryptMessagePayload) {
@@ -2050,7 +2604,7 @@
           }
         });
 
-        _hasLoadedInitialChats = true;
+        Engine._initialChatsLoaded = true;
         Engine.chats = newChats;
         Engine.lastSyncAt = Date.now();
         try { localStorage.setItem('jchatt_cache_chats', JSON.stringify(newChats)); } catch (e) {}
@@ -2106,10 +2660,37 @@
     },
 
     _saveMsgsCache: function () {
-      try {
-        localStorage.setItem('jchatt_cache_msgs', JSON.stringify(Engine.messagesByChat));
-      } catch (e) {}
       idbPut('messages', Engine.messagesByChat).catch(function () {});
+      try {
+        var raw = JSON.stringify(Engine.messagesByChat || {});
+        if (raw.length > 2500000) {
+          var slim = {};
+          Object.keys(Engine.messagesByChat || {}).forEach(function (cid) {
+            var box = Engine.messagesByChat[cid] || {};
+            var slimBox = {};
+            Object.keys(box).forEach(function (mid) {
+              var m = box[mid];
+              if (!m || typeof m !== 'object') return;
+              var copy = Object.assign({}, m);
+              if (typeof copy.imgData === 'string' && copy.imgData.length > 200000) {
+                copy.imgData = '';
+                copy._mediaStrippedFromLs = true;
+              }
+              if (typeof copy.audioData === 'string' && copy.audioData.length > 200000) {
+                copy.audioData = '';
+                copy._mediaStrippedFromLs = true;
+              }
+              if (copy.doc && typeof copy.doc === 'object' && typeof copy.doc.data === 'string' && copy.doc.data.length > 200000) {
+                copy.doc = Object.assign({}, copy.doc, { data: '', _strippedFromLs: true });
+              }
+              slimBox[mid] = copy;
+            });
+            slim[cid] = slimBox;
+          });
+          raw = JSON.stringify(slim);
+        }
+        localStorage.setItem('jchatt_cache_msgs', raw);
+      } catch (e) {}
     },
 
     _resetMirrors: function () {
@@ -2133,6 +2714,8 @@
       Engine.blocked = {};
       Engine.incomingCall = null;
       Engine.activeCall = null;
+      if (Engine._notifiedMsgIds) Engine._notifiedMsgIds.clear();
+      Engine._initialChatsLoaded = false;
     }
   };
 

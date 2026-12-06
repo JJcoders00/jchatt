@@ -43,7 +43,7 @@ if (fs.existsSync(cryptoPath)) {
     'Standard WebCrypto API with hardware-backed AES-GCM and PBKDF2 100,000+ iterations implemented.');
   
   check('security', 'No Insecure Math.random for Key Generation',
-    !content.includes('Math.random().toString(36)') || content.includes('crypto.getRandomValues'),
+    !content.includes('Math.random().toString(36)') && content.includes('crypto.getRandomValues'),
     'Cryptographically secure random values (crypto.getRandomValues) strictly enforced for IV and nonces.');
 } else {
   check('security', 'WebCrypto Implementation File', false, 'File js/crypto-and-assets.js not found');
@@ -74,27 +74,30 @@ const manifestPath = path.join(ROOT, 'jchatt_web_v2', 'android', 'app', 'src', '
 if (fs.existsSync(manifestPath)) {
   const manifest = fs.readFileSync(manifestPath, 'utf8');
   
+  const syncServiceBlock = (manifest.match(/<service[^>]*android:name="\.JChattSyncService"[^>]*\/?>/s) || [''])[0];
+  const notifReceiverBlock = (manifest.match(/<receiver[^>]*android:name="\.NotificationActionReceiver"[\s\S]*?<\/receiver>/) || [''])[0];
+
   check('security', 'Sync Service Not Exported',
-    manifest.includes('android:name=".JChattSyncService"') && manifest.includes('android:exported="false"'),
+    syncServiceBlock.includes('android:exported="false"'),
     'JChattSyncService is protected with android:exported="false", preventing IPC hijack from malicious apps.');
 
   check('security', 'NotificationActionReceiver Not Exported',
-    manifest.includes('android:name=".NotificationActionReceiver"') && manifest.includes('android:exported="false"'),
+    notifReceiverBlock.includes('android:exported="false"'),
     'NotificationActionReceiver is protected with android:exported="false".');
 
   check('security', 'Cleartext Traffic Disabled',
     manifest.includes('android:usesCleartextTraffic="false"'),
     'Cleartext HTTP traffic strictly disabled via Android networkSecurityConfig.');
 
-  check('security', 'Dedicated Background Sync Process',
-    manifest.includes('android:name=".JChattSyncService"') && manifest.includes('android:process=":sync"'),
-    'Sync service isolated in :sync process matching Telegram production design.');
+  check('security', 'Unified-Process Background Sync Service (WAL-Safe)',
+    !!syncServiceBlock && !syncServiceBlock.includes('android:process=":sync"') && syncServiceBlock.includes('android:foregroundServiceType='),
+    'JChattSyncService runs in the unified app process so SQLite WAL state is shared safely without multi-process IPC race.');
 } else {
   check('security', 'AndroidManifest File', false, 'AndroidManifest.xml missing');
 }
 
 // Check 1.4: HTML Cross-Site Scripting (XSS) Sanitization Check
-const htmlFiles = ['index.html', 'honors.html', 'compliance.html', 'privacy.html', 'terms.html', 'whitepaper.html'];
+const htmlFiles = ['index.html', 'web.html', 'honors.html', 'compliance.html', 'privacy.html', 'terms.html', 'whitepaper.html'];
 let totalScriptsChecked = 0;
 let unsafePatternsFound = 0;
 
@@ -262,3 +265,6 @@ report.design.checks.forEach(c => console.log(`[${c.status}] [Design] ${c.name}:
 
 fs.writeFileSync(path.join(ROOT, 'audit_report.json'), JSON.stringify(report, null, 2));
 console.log('\n📄 Complete audit report written to audit_report.json');
+if (totalFailed > 0) {
+  process.exitCode = 1;
+}

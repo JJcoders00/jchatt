@@ -34,7 +34,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --snow: #ffffff;
@@ -135,50 +135,109 @@
     }
     .header-link:hover { color: var(--owl); }
 
-    /* ===== DUOLINGO TACTILE BUTTONS (330x50px, 12px radius, 4px lip) ===== */
+    /* ===== DUOLINGO TACTILE 3D BUTTONS (330x50px, 16px/12px radius, 4px lip) ===== */
     .duo-cta {
+      --lip-color: var(--owl-lip);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       width: 330px;
       max-width: 100%;
+      min-height: 50px;
       height: 50px;
       padding: 0 24px;
-      border-radius: 12px;
+      border-radius: 16px;
       font-family: var(--font-display);
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
       text-align: center;
       user-select: none;
-      transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.14s ease, background 0.14s ease;
+      box-shadow: 0 4px 0 var(--lip-color);
+      transition: filter 0.2s ease, transform 80ms var(--ease-out), box-shadow 80ms var(--ease-out), background 0.14s ease;
     }
     .duo-cta.primary {
       background: var(--owl);
       color: #ffffff;
-      border-bottom: 4px solid var(--owl-lip);
+      --lip-color: var(--owl-lip);
     }
-    .duo-cta.primary:hover { filter: brightness(1.05); }
+    .duo-cta.primary:hover { filter: brightness(1.08); }
     .duo-cta.secondary {
       background: #ffffff;
       color: var(--macaw);
       border: 2px solid var(--swan);
-      border-bottom: 4px solid var(--swan);
+      --lip-color: var(--swan);
     }
     .duo-cta.secondary:hover { background: #fafafa; border-color: #d9d9d9; }
     .duo-cta.cosmos-white {
       background: #ffffff;
       color: var(--cosmos-deep);
-      border-bottom: 4px solid #c3cce6;
+      --lip-color: #c3cce6;
       width: auto;
       min-width: 248px;
     }
     .duo-cta.cosmos-white:hover { filter: brightness(0.98); }
     .duo-cta:active, .duo-cta.is-pressed {
-      transform: translateY(3px);
-      border-bottom-width: 1px;
+      transform: translateY(4px) translateZ(0);
+      box-shadow: none;
+    }
+    .duo-cta:disabled {
+      background: var(--swan);
+      color: var(--hare);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Animated Koda SVG Rig + Particle Burst on Landing */
+    .jc-mascot {
+      position: relative; display: inline-grid; place-items: center; flex: none;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .jc-mascot-aura {
+      position: absolute; inset: 6%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(88, 204, 2, 0.16) 0%, rgba(0, 168, 132, 0.05) 62%, transparent 72%);
+      animation: jcAura 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .koda-rig {
+      position: relative; z-index: 1; width: 100%; height: 100%; display: block;
+      transform-origin: 50% 82%;
+      filter: drop-shadow(0 12px 24px rgba(13, 15, 64, 0.12));
+    }
+    .koda-body { transform-origin: 64px 112px; animation: kodaBreathe 3.2s ease-in-out infinite; }
+    .koda-head { transform-origin: 64px 72px; }
+    .koda-eyelids { transform-origin: 64px 53.5px; transform: scaleY(0); animation: kodaBlink 3.6s ease-in-out infinite; }
+    .koda-pupils { transform-origin: 64px 53.5px; animation: kodaGlance 5.4s ease-in-out infinite; }
+    .koda-paw-r { transform-origin: 94px 82px; }
+    .koda-sparks .sp1 { transform-origin: 18px 28px; animation: jcSparkTwinkle 2.4s ease-in-out infinite; }
+    .koda-sparks .sp2 { transform-origin: 110px 30px; animation: jcSparkTwinkle 2.4s 0.9s ease-in-out infinite; }
+    .koda-sparks .sp3 { transform-origin: 22px 96px; animation: jcSparkTwinkle 2.8s 1.4s ease-in-out infinite; }
+    .jc-mascot.m-wave .koda-head { animation: kodaWaveBob 2.4s ease-in-out infinite; }
+    .jc-mascot.m-wave .koda-paw-r { animation: kodaWavePaw 1.15s ease-in-out infinite; }
+    .jc-mascot.m-think .koda-head { animation: kodaThinkTilt 3.6s ease-in-out infinite; }
+    .jc-mascot.poked .koda-rig { animation: jcPokeSquish .48s var(--ease-duo) !important; }
+    @keyframes jcAura { 0%, 100% { transform: scale(0.92); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes kodaBreathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2.5px) scale(1.02, 0.985); } }
+    @keyframes kodaWaveBob { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3.5deg); } }
+    @keyframes kodaThinkTilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(2deg); } }
+    @keyframes kodaBlink { 0%, 91%, 100% { transform: scaleY(0); } 94%, 97% { transform: scaleY(1); } }
+    @keyframes kodaGlance { 0%, 40%, 100% { transform: translate(0, 0); } 48%, 62% { transform: translate(1.4px, -0.8px); } 70%, 84% { transform: translate(-1.2px, 0); } }
+    @keyframes kodaWavePaw { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+    @keyframes jcSparkTwinkle { 0%, 100% { transform: scale(0.55) rotate(0deg); opacity: .35; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
+    @keyframes jcPokeSquish { 0% { transform: scale(1, 1); } 25% { transform: scale(1.16, 0.84) translateY(3px); } 55% { transform: scale(0.92, 1.09) translateY(-8px); } 80% { transform: scale(1.04, 0.97); } 100% { transform: scale(1, 1); } }
+    .jc-confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+    .jc-conf, .jc-spark { position: fixed; pointer-events: none; animation: jcBurst .88s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .jc-conf { width: 8px; height: 12px; border-radius: 2px; }
+    .jc-spark { width: 7px; height: 7px; border-radius: 50%; }
+    @keyframes jcBurst { 0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(0.9); opacity: 0; } }
+    .demo-onb-head { display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; }
+    .demo-speech-mini {
+      flex: 1; background: #fff; border: 2px solid var(--swan); border-radius: 14px;
+      padding: 8px 11px; font-family: var(--font-display); font-size: 12.5px; font-weight: 800; color: var(--eel);
+      box-shadow: 0 2px 0 var(--swan); text-align: left;
     }
 
     /* ===== HERO (Unboxed 2-col on pure #fff + 74px bottom ticker) ===== */
@@ -601,8 +660,9 @@
     }
     .demo-action-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
 
-    .demo-progress { height: 11px; border-radius: 99px; background: var(--swan); overflow: hidden; }
-    .demo-progress > i { display: block; height: 100%; width: 72%; background: var(--owl); border-radius: 99px; }
+    .demo-progress { height: 16px; border-radius: 999px; background: var(--swan); overflow: hidden; position: relative; }
+    .demo-progress > i { display: block; height: 100%; width: 72%; background: var(--owl); border-radius: 999px; position: relative; transition: width 0.35s var(--ease-out); }
+    .demo-progress > i::after { content: ""; display: block; position: absolute; top: 3px; left: 8px; right: 8px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); }
     .demo-tier {
       width: 100%;
       text-align: left;
@@ -908,6 +968,9 @@
       .sculpted-phone { width: 100%; max-width: 314px; }
       .peeking-bear-corner { right: 0; width: 68px; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -923,7 +986,7 @@
         <a href="./whitepaper.html" class="header-link hide-xs">Whitepaper</a>
         <a href="./honors.html" class="header-link">Honors</a>
         <a href="#demo" class="header-link">Live Demo</a>
-        <a href="./downloads/jchatt-v2.0.apk" class="header-link hide-xs">Android APK</a>
+        <a href="/downloads/jchatt-v2.0.apk" class="header-link hide-xs">Android APK</a>
       </nav>
     </div>
   </header>
@@ -936,17 +999,19 @@
           <div class="hero-speech-float" id="hero-bear-speech" role="status">
             Keys locked locally. Tap Get Started anytime!
           </div>
-          <button type="button" class="hero-bear-trigger" id="hero-bear-btn" aria-label="Tap JChatt Bear Mascot">
-            <img src="./images/landing/hero-cast.png" alt="JChatt polar bear mascot orbited by encrypted chat, shield, key, and stealth tiles" class="hero-cast-img">
-          </button>
+          <div class="hero-bear-trigger" id="hero-bear-btn">
+            <div id="hero-koda-slot" style="display:grid;place-items:center">
+              <img src="./images/landing/hero-cast.png" alt="Koda, JChatt polar guardian mascot" class="hero-cast-img">
+            </div>
+          </div>
         </div>
 
         <div class="hero-copy">
           <h1>The private way to message, call, and vanish.</h1>
           <p class="hero-sub">Zero SIM cards. Client-side AES-256-GCM. Calculator stealth.</p>
           <div class="hero-ctas">
-            <a href="./web.html" class="duo-cta primary">Get started</a>
-            <a href="./downloads/jchatt-v2.0.apk" class="duo-cta secondary">Download Android APK</a>
+            <a href="/web" class="duo-cta primary">Get started</a>
+            <a href="/downloads/jchatt-v2.0.apk" class="duo-cta secondary">Download Android APK</a>
           </div>
         </div>
       </div>
@@ -975,7 +1040,7 @@
           <p>
             Spinning up JChatt takes seconds and never asks for your phone number, email, or SIM card.
             Your 12-word recovery seed is forged locally in your browser or Android keystore, and you can
-            start messaging immediately on the <a href="./web.html" class="inline-link">instant web vault</a>.
+            start messaging immediately on the <a href="/web" class="inline-link">instant web vault</a>.
           </p>
         </div>
         <div class="alt-art">
@@ -1051,8 +1116,11 @@
 
               <div class="demo-pane" data-pane="onboarding">
                 <div>
-                  <div class="demo-progress"><i></i></div>
-                  <p style="font-size:13px;font-weight:800;color:var(--eel);margin:10px 0">Pick identity mode (ascends chime):</p>
+                  <div class="demo-progress"><i id="demo-prog-fill"></i></div>
+                  <div class="demo-onb-head">
+                    <div id="demo-koda-slot"></div>
+                    <div class="demo-speech-mini" id="demo-koda-speech">Pick your privacy mode — Koda keeps keys on-device!</div>
+                  </div>
                   <button type="button" class="demo-tier on"><span>Zero-Phone @ID</span><span>30s</span></button>
                   <button type="button" class="demo-tier"><span>12-Word BIP-39 Seed</span><span>Self-custody</span></button>
                   <button type="button" class="demo-tier"><span>Calculator+ Vault</span><span>314159=</span></button>
@@ -1118,11 +1186,11 @@
         <div class="anywhere-center">
           <h2>chat anywhere,<br>vanish anytime</h2>
           <div class="store-buttons">
-            <a href="./downloads/jchatt-v2.0.apk" class="store-pill">
+            <a href="/downloads/jchatt-v2.0.apk" class="store-pill">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="#58cc02" aria-hidden="true"><path d="M17.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2m-11 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2m11.4-5.1 1.9-3.3a.4.4 0 0 0-.7-.4l-1.9 3.3a11.3 11.3 0 0 0-10.4 0L4.9 5.2a.4.4 0 0 0-.7.4l1.9 3.3A10.7 10.7 0 0 0 1 17.6V19a1 1 0 0 0 1 1h20a1 1 0 0 0 1-1v-1.4a10.7 10.7 0 0 0-5.1-8.7"/></svg>
               <div><small>Download native</small><strong>Android APK</strong></div>
             </a>
-            <a href="./web.html" class="store-pill">
+            <a href="/web" class="store-pill">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1cb0f6" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 20h8M12 18v2"/></svg>
               <div><small>Launch instant</small><strong>Web Vault PWA</strong></div>
             </a>
@@ -1233,7 +1301,7 @@
     <section class="final-band">
       <div class="final-head">
         <h2>own your privacy<br>with jchatt</h2>
-        <a href="./web.html" class="duo-cta primary">Get started</a>
+        <a href="/web" class="duo-cta primary">Get started</a>
       </div>
 
       <div class="final-crest">
@@ -1253,8 +1321,8 @@
         <h4>Product</h4>
         <ul>
           <li><a href="./index.html">Home</a></li>
-          <li><a href="./web.html">Web App</a></li>
-          <li><a href="./downloads/jchatt-v2.0.apk">Android APK</a></li>
+          <li><a href="/web">Web App</a></li>
+          <li><a href="/downloads/jchatt-v2.0.apk">Android APK</a></li>
           <li><a href="#features">Features</a></li>
         </ul>
       </div>
@@ -1284,8 +1352,8 @@
       <div class="footer-col">
         <h4>Sovereignty</h4>
         <ul>
-          <li><a href="./web.html">Create @ID</a></li>
-          <li><a href="./web.html">Pair Linked Device</a></li>
+          <li><a href="/web">Create @ID</a></li>
+          <li><a href="/web">Pair Linked Device</a></li>
         </ul>
       </div>
     </div>
@@ -1295,12 +1363,24 @@
     </div>
   </footer>
 
+  <script src="./js/crypto-and-assets.js"></script>
+  <script src="./js/sound-engine.js"></script>
   <script>
     (function () {
       var topbar = document.getElementById('topbar');
       window.addEventListener('scroll', function () {
         if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 12);
       }, { passive: true });
+
+      // Mount interactive Koda animated SVG mascot in hero & onboarding preview
+      var heroKodaSlot = document.getElementById('hero-koda-slot');
+      if (heroKodaSlot && window.JCA && window.JCA.mascot) {
+        heroKodaSlot.innerHTML = window.JCA.mascot('wave', 280);
+      }
+      var demoKodaSlot = document.getElementById('demo-koda-slot');
+      if (demoKodaSlot && window.JCA && window.JCA.mascot) {
+        demoKodaSlot.innerHTML = window.JCA.mascot('think', 58);
+      }
 
       var actx = null;
       function getCtx() {
@@ -1341,32 +1421,55 @@
         var b = ev.target && ev.target.closest ? ev.target.closest('.duo-cta, .store-pill, .demo-tab, .demo-tier, .demo-ckey, .demo-action-btn') : null;
         if (b) {
           b.classList.add('is-pressed');
-          marimba(240, 0.036, 0.08);
-          try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
+          if (window.JCSOUND && window.JCSOUND.playCtaPress) window.JCSOUND.playCtaPress();
+          else {
+            marimba(240, 0.036, 0.08);
+            try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
+          }
         }
       }, { passive: true });
       function clearPressed() {
         var list = document.querySelectorAll('.is-pressed');
         if (!list.length) return;
         list.forEach(function (el) { el.classList.remove('is-pressed'); });
-        marimba(523.25, 0.055, 0.07);
+        if (window.JCSOUND && window.JCSOUND.playCtaRelease) window.JCSOUND.playCtaRelease();
+        else marimba(523.25, 0.055, 0.07);
       }
       document.addEventListener('pointerup', clearPressed, { passive: true });
       document.addEventListener('pointercancel', clearPressed, { passive: true });
 
       var bearBtn = document.getElementById('hero-bear-btn');
       var bearSpeech = document.getElementById('hero-bear-speech');
-      if (bearBtn) {
-        bearBtn.addEventListener('click', function () {
+      var kodaTips = [
+        'Encrypted locally! Tap Get Started whenever ready.',
+        'Zero phone numbers — your 12-word phrase is your key.',
+        'Koda keeps Double Ratchet keys strictly on your device!'
+      ];
+      var tipIdx = 0;
+      function pokeHeroKoda() {
+        var kodaEl = bearBtn && bearBtn.querySelector('.jc-mascot');
+        if (kodaEl) {
+          kodaEl.classList.remove('poked'); void kodaEl.offsetWidth; kodaEl.classList.add('poked');
+        }
+        if (bearBtn) {
           bearBtn.classList.remove('poked'); void bearBtn.offsetWidth; bearBtn.classList.add('poked');
-          marimba(587.33, 0.14, 0.1);
-          setTimeout(function () { marimba(880, 0.18, 0.1); }, 70);
-          try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) {}
-          if (bearSpeech) {
-            bearSpeech.textContent = 'Encrypted locally! Tap Get Started whenever ready.';
-            bearSpeech.classList.add('visible');
-            clearTimeout(bearBtn._t);
-            bearBtn._t = setTimeout(function () { bearSpeech.classList.remove('visible'); }, 3500);
+        }
+        if (window.JCSOUND && window.JCSOUND.playMascotPurr) window.JCSOUND.playMascotPurr();
+        if (window.JCA && window.JCA.launchSparkBurst) window.JCA.launchSparkBurst(kodaEl || bearBtn);
+        if (bearSpeech) {
+          tipIdx = (tipIdx + 1) % kodaTips.length;
+          bearSpeech.textContent = kodaTips[tipIdx];
+          bearSpeech.classList.add('visible');
+          clearTimeout(bearBtn._t);
+          bearBtn._t = setTimeout(function () { bearSpeech.classList.remove('visible'); }, 3500);
+        }
+      }
+      if (bearBtn) {
+        bearBtn.addEventListener('click', pokeHeroKoda);
+        bearBtn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            pokeHeroKoda();
           }
         });
       }
@@ -1408,12 +1511,24 @@
         });
       }
 
-      var tierNotes = [523.25, 659.25, 783.99];
+      var tierWidths = ['45%', '72%', '100%'];
+      var tierTips = [
+        'Instant @ID in 30s — zero SIM needed!',
+        '12-word BIP-39 phrase forged locally.',
+        'Calculator+ stealth unlocks on 314159=!'
+      ];
       document.querySelectorAll('.demo-tier').forEach(function (btn, idx) {
         btn.addEventListener('click', function () {
           document.querySelectorAll('.demo-tier').forEach(function (b) { b.classList.remove('on'); });
           btn.classList.add('on');
-          marimba(tierNotes[idx % 3], 0.13, 0.1);
+          var pf = document.getElementById('demo-prog-fill');
+          if (pf) pf.style.width = tierWidths[idx % 3];
+          var ds = document.getElementById('demo-koda-speech');
+          if (ds) ds.textContent = tierTips[idx % 3];
+          if (demoKodaSlot && window.JCA && window.JCA.mascot) {
+            demoKodaSlot.innerHTML = window.JCA.mascot(idx === 2 ? 'celebrate' : 'happy', 58);
+          }
+          if (window.JCSOUND && window.JCSOUND.playOnboardingStep) window.JCSOUND.playOnboardingStep(idx * 2);
         });
       });
 
@@ -1431,11 +1546,8 @@
           } else if (k === '=') {
             if (buf === '314159') {
               buf = 'UNLOCKED';
-              marimba(523.25, 0.12, 0.1);
-              setTimeout(function () { marimba(659.25, 0.12, 0.1); }, 70);
-              setTimeout(function () { marimba(783.99, 0.14, 0.1); }, 140);
-              setTimeout(function () { marimba(1046.5, 0.22, 0.11); }, 210);
-              try { if (navigator.vibrate) navigator.vibrate([60, 20, 300]); } catch (e) {}
+              if (window.JCSOUND && window.JCSOUND.playSuccess) window.JCSOUND.playSuccess();
+              if (window.JCA && window.JCA.launchConfetti) window.JCA.launchConfetti(stage);
               if (note) { note.textContent = 'Vault decrypted cleanly — zero traces left.'; note.classList.add('unlocked'); }
             } else {
               try {
@@ -1445,7 +1557,7 @@
                 buf = 'ERR';
                 if (stage) {
                   stage.classList.remove('shake-err'); void stage.offsetWidth; stage.classList.add('shake-err');
-                  marimba(180, 0.16, 0.12);
+                  if (window.JCSOUND && window.JCSOUND.playError) window.JCSOUND.playError();
                 }
               }
             }

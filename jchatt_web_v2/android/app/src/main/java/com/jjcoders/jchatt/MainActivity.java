@@ -13,6 +13,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -22,7 +25,10 @@ import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.FragmentActivity;
+
+import org.json.JSONArray;
 
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.JSObject;
@@ -225,6 +231,79 @@ public class MainActivity extends BridgeActivity {
 
                                 SharedPreferences p = getSharedPreferences("jchatt_prefs", Context.MODE_PRIVATE);
                                 p.edit().putString("disguise_mode", disguise != null ? disguise : "default").commit();
+                            } catch (Exception ignored) {}
+                        });
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    @SuppressWarnings("deprecation")
+                    public void vibrateWaveform(String timingsJson, String amplitudesJson) {
+                        try {
+                            if (timingsJson == null || amplitudesJson == null) {
+                                return;
+                            }
+                            JSONArray tArr = new JSONArray(timingsJson);
+                            JSONArray aArr = new JSONArray(amplitudesJson);
+                            int len = tArr.length();
+                            if (len == 0 || len != aArr.length()) {
+                                return;
+                            }
+
+                            long[] timings = new long[len];
+                            int[] amplitudes = new int[len];
+                            long totalDuration = 0L;
+                            for (int i = 0; i < len; i++) {
+                                long t = Math.max(0L, Math.round(tArr.getDouble(i)));
+                                int a = Math.max(0, Math.min(255, (int) Math.round(aArr.getDouble(i))));
+                                timings[i] = t;
+                                amplitudes[i] = a;
+                                totalDuration += t;
+                            }
+                            if (totalDuration <= 0L) {
+                                return;
+                            }
+
+                            Vibrator vibrator = null;
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                                if (vm != null) {
+                                    vibrator = vm.getDefaultVibrator();
+                                }
+                            } else {
+                                vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                            }
+
+                            if (vibrator == null || !vibrator.hasVibrator()) {
+                                return;
+                            }
+
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                if (vibrator.hasAmplitudeControl()) {
+                                    vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1));
+                                } else {
+                                    vibrator.vibrate(VibrationEffect.createWaveform(timings, -1));
+                                }
+                            } else {
+                                vibrator.vibrate(timings, -1);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+
+                    @android.webkit.JavascriptInterface
+                    public void setSystemBarTheme(boolean isDark) {
+                        runOnUiThread(() -> {
+                            try {
+                                Window window = getWindow();
+                                if (window == null) return;
+                                window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+                                window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                                int barColor = Color.parseColor(isDark ? "#131f24" : "#ffffff");
+                                window.setStatusBarColor(barColor);
+                                window.setNavigationBarColor(barColor);
+                                WindowInsetsControllerCompat controller =
+                                    new WindowInsetsControllerCompat(window, window.getDecorView());
+                                controller.setAppearanceLightStatusBars(!isDark);
+                                controller.setAppearanceLightNavigationBars(!isDark);
                             } catch (Exception ignored) {}
                         });
                     }
