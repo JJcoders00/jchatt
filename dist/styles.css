@@ -314,10 +314,12 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
 /* ===== TACTILE 3D BUTTONS & CARDS (Duolingo 4px Lip) ===== */
 .btn, .duo-cta {
   --lip-color: var(--duo-owl-lip);
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+  width: 100%; max-width: 100%; min-width: 0; height: auto;
   min-height: 50px; padding: 12px 18px; border-radius: 16px; border: 0;
   background: var(--duo-owl); color: #ffffff;
   font-family: var(--font-display); font-size: 15px; font-weight: 800; letter-spacing: 0.4px;
+  white-space: normal; overflow-wrap: anywhere;
   box-shadow: 0 4px 0 var(--lip-color); text-align: center;
   transition: filter .2s ease, transform 80ms var(--ease-apple), box-shadow 80ms var(--ease-apple);
 }
@@ -676,9 +678,25 @@ input, textarea { -webkit-user-select: auto !important; user-select: auto !impor
 
 .comp {
   display: flex; gap: 8px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-  align-items: center; background: #efeae2;
+  align-items: center;
+  background: rgba(239, 234, 226, 0.82);
+  backdrop-filter: blur(18px) saturate(1.45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  border-top: 1px solid rgba(255, 255, 255, 0.52);
 }
-.ui-dark .comp { background: #0b141a; }
+.ui-dark .comp {
+  background: rgba(11, 20, 26, 0.82);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+.b img, .msg img {
+  max-width: min(260px, 68vw);
+  max-height: 300px;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
 .comp .pl { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); display: grid; place-items: center; flex: none; color: var(--text); box-shadow: 0 1px 2px rgba(11, 20, 26, 0.08); }
 .ui-dark .comp .pl { background: #202c33; color: #e9edef; box-shadow: none; }
 .inw { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 22px; padding: 0 12px; color: var(--mute); box-shadow: 0 1px 2px rgba(11, 20, 26, 0.08), 0 0 0 0.5px rgba(11, 20, 26, 0.06); }
@@ -998,6 +1016,34 @@ a, .jc-link { color: var(--duo-macaw-lip); }
 .search-trigger:active { transform: scale(0.985); }
 .ui-dark .search-trigger { background: #131f24; border-color: var(--duo-swan); color: var(--duo-wolf); }
 
+.ui-dark, .ui-dark .row b, .ui-dark .whd b, .ui-dark .ttl, .ui-dark h1, .ui-dark h2, .ui-dark h3, .ui-dark .inw input, .ui-dark textarea {
+  color: #f1f7fb;
+}
+.ui-dark .inw input::placeholder, .ui-dark textarea::placeholder {
+  color: #9cb2be;
+  opacity: 1;
+}
+.ui-dark .pill {
+  color: #dce6ec;
+  background: #202f36;
+  border-color: #37464f;
+}
+.ui-dark .pill.on {
+  color: #ffffff;
+  background: var(--duo-macaw-lip);
+  border-color: var(--duo-macaw);
+}
+.jc-offline-banner {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px; font-size: 13px; font-weight: 700; text-align: center;
+  background: #fff4d6; color: #5c3d00; border-bottom: 1px solid #f0d78c;
+}
+.ui-dark .jc-offline-banner {
+  background: #3a2d0b; color: #ffd970; border-bottom-color: #665016;
+}
+.app-koda-puppet {
+  width: 118px; height: auto; cursor: pointer; display: block;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -1729,8 +1775,16 @@ mark.q-hit { background: rgba(0, 168, 132, 0.22); color: inherit; border-radius:
 .jc-mascot.m-secret .koda-body, .jc-mascot.m-shield .koda-body { animation: jcStealthLean 3.0s ease-in-out infinite; }
 .jc-mascot.m-secret .koda-paw-r { animation: kodaShush 2.8s ease-in-out infinite; }
 .jc-mascot.m-celebrate .koda-body, .jc-mascot.m-laugh .koda-body { animation: jcCelebrateHop 1.75s var(--ease-duo) infinite; }
+.jc-mascot.m-celebrate .koda-paw-l, .jc-mascot.m-laugh .koda-paw-l { transform-origin: 36px 86px; animation: kodaCelebratePawL 0.85s var(--ease-duo) infinite; }
+.jc-mascot.m-celebrate .koda-paw-r, .jc-mascot.m-laugh .koda-paw-r { transform-origin: 92px 86px; animation: kodaCelebratePawR 0.85s var(--ease-duo) infinite; }
 .jc-mascot.m-concerned .koda-head, .jc-mascot.m-shocked .koda-head { animation: kodaConcernTilt 2.2s ease-in-out infinite; }
 .jc-mascot.m-sleep .koda-body { animation: jcIdleBreathe 4.6s ease-in-out infinite; }
+.koda-ear-l { transform-origin: 40px 36px; animation: kodaEarL 4.8s ease-in-out infinite; }
+.koda-ear-r { transform-origin: 88px 36px; animation: kodaEarR 5.3s ease-in-out infinite; }
+.koda-scarf { transform-origin: 64px 86px; animation: kodaScarfSway 3.8s ease-in-out infinite; }
+.jc-mascot:hover .koda-ear-l, .jc-mascot.poked .koda-ear-l { animation: kodaEarPerkL 0.45s var(--ease-duo) 2; }
+.jc-mascot:hover .koda-ear-r, .jc-mascot.poked .koda-ear-r { animation: kodaEarPerkR 0.45s var(--ease-duo) 2; }
+.koda-eyes { transform: translate(var(--koda-px, 0px), var(--koda-py, 0px)); transition: transform 0.14s ease-out; }
 
 .jc-mascot.m-happy .jc-mascot-img { animation: jcIdleBreathe 3.2s ease-in-out infinite; }
 .jc-mascot.m-wave .jc-mascot-img { animation: jcWaveBob 2.4s ease-in-out infinite; }
@@ -1751,6 +1805,13 @@ mark.q-hit { background: rgba(0, 168, 132, 0.22); color: inherit; border-radius:
 @keyframes kodaGlance { 0%, 40%, 100% { transform: translate(0, 0); } 48%, 62% { transform: translate(1.4px, -0.8px); } 70%, 84% { transform: translate(-1.2px, 0); } }
 @keyframes kodaWavePaw { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
 @keyframes kodaShush { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes kodaEarL { 0%, 72%, 100% { transform: rotate(0deg); } 76%, 82% { transform: rotate(-9deg); } 86% { transform: rotate(3deg); } }
+@keyframes kodaEarR { 0%, 64%, 100% { transform: rotate(0deg); } 68%, 74% { transform: rotate(10deg); } 78% { transform: rotate(-3deg); } }
+@keyframes kodaEarPerkL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg) scale(1.04); } }
+@keyframes kodaEarPerkR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg) scale(1.04); } }
+@keyframes kodaScarfSway { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(0.8px); } }
+@keyframes kodaCelebratePawL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-22deg) translateY(-2px); } }
+@keyframes kodaCelebratePawR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(22deg) translateY(-2px); } }
 @keyframes kodaShieldGlow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(88, 204, 2, 0.35)); } 50% { filter: drop-shadow(0 0 8px rgba(0, 205, 156, 0.72)); } }
 @keyframes kodaConcernTilt { 0%, 100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-1.5px) rotate(-2deg); } 75% { transform: translateX(1.5px) rotate(2deg); } }
 @keyframes kodaZzzFloat { 0%, 100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(-5px); opacity: 1; } }
@@ -1769,6 +1830,34 @@ mark.q-hit { background: rgba(0, 168, 132, 0.22); color: inherit; border-radius:
   100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(0.9); opacity: 0; }
 }
 
+.ui-dark, .ui-dark .row b, .ui-dark .whd b, .ui-dark .ttl, .ui-dark h1, .ui-dark h2, .ui-dark h3, .ui-dark .inw input, .ui-dark textarea {
+  color: #f1f7fb;
+}
+.ui-dark .inw input::placeholder, .ui-dark textarea::placeholder {
+  color: #9cb2be;
+  opacity: 1;
+}
+.ui-dark .pill {
+  color: #dce6ec;
+  background: #202f36;
+  border-color: #37464f;
+}
+.ui-dark .pill.on {
+  color: #ffffff;
+  background: var(--duo-macaw-lip);
+  border-color: var(--duo-macaw);
+}
+.jc-offline-banner {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px; font-size: 13px; font-weight: 700; text-align: center;
+  background: #fff4d6; color: #5c3d00; border-bottom: 1px solid #f0d78c;
+}
+.ui-dark .jc-offline-banner {
+  background: #3a2d0b; color: #ffd970; border-bottom-color: #665016;
+}
+.app-koda-puppet {
+  width: 118px; height: auto; cursor: pointer; display: block;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -273,18 +273,71 @@
       align-items: center;
       justify-content: center;
       max-width: 100%;
-      transition: transform 0.42s var(--ease-duo);
+      cursor: pointer;
+      perspective: 780px;
+      transition: transform 0.35s var(--ease-duo);
     }
-    .hero-bear-trigger:hover { transform: scale(1.025); }
-    .hero-bear-trigger.poked { animation: heroPop 0.48s var(--ease-duo); }
-    @keyframes heroPop {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.07) rotate(-2deg); }
-      70% { transform: scale(0.98) rotate(2deg); }
-      100% { transform: scale(1); }
+    .hero-bear-trigger:hover { transform: scale(1.02); }
+    .hero-bear-trigger.poked .koda-live-actor { animation: kodaSquashPop 0.52s var(--ease-duo) !important; }
+    .koda-live-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      transform-style: preserve-3d;
+      transform: perspective(780px) rotateX(var(--bear-rx, 0deg)) rotateY(var(--bear-ry, 0deg)) translate3d(var(--bear-tx, 0px), 0, 0);
+      transition: transform 0.22s ease-out;
+    }
+    .koda-live-actor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 94%;
+      will-change: transform;
+    }
+    .koda-live-img {
+      width: 300px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 14px 22px rgba(10, 34, 48, 0.14));
+      transition: opacity 0.18s ease, transform 0.28s var(--ease-duo);
+    }
+    .koda-live-img.is-switching {
+      opacity: 0.72;
+      transform: scale(1.06, 0.93);
+    }
+    .koda-live-shadow {
+      width: 56%;
+      height: 16px;
+      margin-top: -10px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(10, 34, 48, 0.18) 0%, rgba(10, 34, 48, 0) 72%);
+      transform: translateX(var(--bear-tx, 0px)) scaleX(var(--shadow-sx, 1));
+      animation: kodaShadowBreathe 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes kodaAliveWave {
+      0%, 100% { transform: rotate(-1.8deg) skewX(-0.7deg) scale(1.015, 0.986); }
+      25%      { transform: rotate(1.4deg) skewX(0.6deg) scale(0.988, 1.018) translateY(-4px); }
+      50%      { transform: rotate(2.2deg) skewX(0.8deg) scale(1.018, 0.984); }
+      75%      { transform: rotate(-1.2deg) skewX(-0.5deg) scale(0.99, 1.015) translateY(-3px); }
+    }
+    @keyframes kodaShadowBreathe {
+      0%, 50%, 100% { transform: scaleX(1.04); opacity: 0.85; }
+      25%, 75%      { transform: scaleX(0.92); opacity: 0.62; }
+    }
+    @keyframes kodaSquashPop {
+      0%   { transform: scale(1, 1); }
+      22%  { transform: scale(1.12, 0.86) rotate(-3deg); }
+      52%  { transform: scale(0.93, 1.09) translateY(-14px) rotate(3deg); }
+      78%  { transform: scale(1.03, 0.97) rotate(-1deg); }
+      100% { transform: scale(1, 1) rotate(0deg); }
     }
     .hero-cast-img {
-      width: 416px;
+      width: 310px;
       max-width: 100%;
       height: auto;
       user-select: none;
@@ -473,13 +526,12 @@
       bottom: 2px;
       width: 146px;
       z-index: 4;
+      cursor: pointer;
+      transform-origin: 50% 94%;
       filter: drop-shadow(0 12px 18px rgba(10, 34, 48, 0.16));
-      animation: floatSlow 4.8s ease-in-out infinite;
+      transition: transform 0.25s var(--ease-duo);
     }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
+    .row1-mascot:hover { animation: kodaSquashPop 0.55s var(--ease-duo); }
     .row1-phone {
       width: 274px;
       background: #ffffff;
@@ -590,9 +642,16 @@
       right: -14px;
       width: 88px;
       z-index: 4;
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
+      transform-origin: 70% 90%;
       filter: drop-shadow(0 8px 14px rgba(10, 34, 48, 0.16));
-      animation: floatSlow 5.2s ease-in-out infinite reverse;
+      animation: kodaAlivePeek 4.6s ease-in-out infinite;
+    }
+    @keyframes kodaAlivePeek {
+      0%, 100% { transform: translate(-2px, 2px) rotate(-6deg) scale(1.01, 0.99); }
+      35%      { transform: translate(3px, -3px) rotate(3deg) scale(0.98, 1.03); }
+      65%      { transform: translate(1px, 0px) rotate(-1deg) scale(1.02, 0.98); }
     }
     .sculpted-phone {
       width: 318px;
@@ -906,8 +965,16 @@
       z-index: 3;
       width: 178px;
       margin: 0 auto -64px;
+      cursor: pointer;
+      transform-origin: 50% 92%;
       filter: drop-shadow(0 14px 24px rgba(10, 34, 48, 0.16));
-      animation: floatSlow 4.2s ease-in-out infinite;
+      animation: kodaAliveCelebrate 2.8s var(--ease-duo) infinite;
+    }
+    @keyframes kodaAliveCelebrate {
+      0%, 100% { transform: scale(1.04, 0.95) rotate(-1.5deg); }
+      22%      { transform: translateY(-10px) scale(0.96, 1.05) rotate(3deg); }
+      45%      { transform: scale(1.03, 0.97) rotate(1.5deg); }
+      70%      { transform: translateY(-7px) scale(0.97, 1.04) rotate(-2.5deg); }
     }
     .wave-horizon { display: block; width: 100%; height: auto; }
 
@@ -999,9 +1066,12 @@
           <div class="hero-speech-float" id="hero-bear-speech" role="status">
             Keys locked locally. Tap Get Started anytime!
           </div>
-          <div class="hero-bear-trigger" id="hero-bear-btn">
-            <div id="hero-koda-slot" style="display:grid;place-items:center">
-              <img src="./images/landing/hero-cast.png" alt="Koda, JChatt polar guardian mascot" class="hero-cast-img">
+          <div class="hero-bear-trigger" id="hero-bear-btn" role="button" tabindex="0" aria-label="Koda, JChatt polar guardian mascot">
+            <div id="hero-koda-slot" class="koda-live-stage">
+              <div class="koda-live-actor">
+                <canvas id="hero-koda-canvas" class="koda-live-img" width="408" height="494" aria-label="Koda, JChatt polar guardian mascot"></canvas>
+              </div>
+              <div class="koda-live-shadow" aria-hidden="true"></div>
             </div>
           </div>
         </div>
@@ -1045,7 +1115,7 @@
         </div>
         <div class="alt-art">
           <div class="row1-stage">
-            <img src="./images/stickers/sticker_wave.png" alt="JChatt polar bear waving" class="row1-mascot">
+            <canvas id="row1-koda-canvas" class="row1-mascot" width="408" height="494" aria-label="JChatt polar bear waving"></canvas>
             <div class="row1-phone">
               <div class="row1-island"></div>
               <div class="row1-chat-head">
@@ -1365,6 +1435,7 @@
 
   <script src="./js/crypto-and-assets.js"></script>
   <script src="./js/sound-engine.js"></script>
+  <script src="./js/koda-puppet.js"></script>
   <script>
     (function () {
       var topbar = document.getElementById('topbar');
@@ -1372,14 +1443,10 @@
         if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 12);
       }, { passive: true });
 
-      // Mount interactive Koda animated SVG mascot in hero & onboarding preview
-      var heroKodaSlot = document.getElementById('hero-koda-slot');
-      if (heroKodaSlot && window.JCA && window.JCA.mascot) {
-        heroKodaSlot.innerHTML = window.JCA.mascot('wave', 280);
-      }
+      // Mount real 3D Koda mascot images (no code-drawn SVG replacement)
       var demoKodaSlot = document.getElementById('demo-koda-slot');
-      if (demoKodaSlot && window.JCA && window.JCA.mascot) {
-        demoKodaSlot.innerHTML = window.JCA.mascot('think', 58);
+      if (demoKodaSlot) {
+        demoKodaSlot.innerHTML = '<div class="koda-live-actor" style="width:58px"><img src="./images/stickers/sticker_thinking.png" alt="Koda thinking" class="koda-live-img" style="width:58px;filter:drop-shadow(0 6px 10px rgba(10,34,48,0.14))"></div>';
       }
 
       var actx = null;
@@ -1439,23 +1506,29 @@
       document.addEventListener('pointercancel', clearPressed, { passive: true });
 
       var bearBtn = document.getElementById('hero-bear-btn');
+      var heroKodaCanvas = document.getElementById('hero-koda-canvas');
+      var row1KodaCanvas = document.getElementById('row1-koda-canvas');
+      var heroPuppet = (window.KodaPuppet && heroKodaCanvas) ? window.KodaPuppet.mount(heroKodaCanvas) : null;
+      var row1Puppet = (window.KodaPuppet && row1KodaCanvas) ? window.KodaPuppet.mount(row1KodaCanvas) : null;
       var bearSpeech = document.getElementById('hero-bear-speech');
       var kodaTips = [
         'Encrypted locally! Tap Get Started whenever ready.',
         'Zero phone numbers — your 12-word phrase is your key.',
-        'Koda keeps Double Ratchet keys strictly on your device!'
+        'Koda keeps Double Ratchet keys strictly on your device!',
+        'No servers can read your chats. Try the Decoy Calc!'
       ];
       var tipIdx = 0;
+
       function pokeHeroKoda() {
-        var kodaEl = bearBtn && bearBtn.querySelector('.jc-mascot');
-        if (kodaEl) {
-          kodaEl.classList.remove('poked'); void kodaEl.offsetWidth; kodaEl.classList.add('poked');
-        }
+        if (heroPuppet) heroPuppet.poke();
         if (bearBtn) {
-          bearBtn.classList.remove('poked'); void bearBtn.offsetWidth; bearBtn.classList.add('poked');
+          bearBtn.classList.remove('poked');
+          void bearBtn.offsetWidth;
+          bearBtn.classList.add('poked');
+          setTimeout(function () { bearBtn.classList.remove('poked'); }, 650);
         }
         if (window.JCSOUND && window.JCSOUND.playMascotPurr) window.JCSOUND.playMascotPurr();
-        if (window.JCA && window.JCA.launchSparkBurst) window.JCA.launchSparkBurst(kodaEl || bearBtn);
+        if (window.JCA && window.JCA.launchSparkBurst) window.JCA.launchSparkBurst(bearBtn);
         if (bearSpeech) {
           tipIdx = (tipIdx + 1) % kodaTips.length;
           bearSpeech.textContent = kodaTips[tipIdx];
@@ -1473,6 +1546,33 @@
           }
         });
       }
+      if (row1KodaCanvas && row1Puppet) {
+        row1KodaCanvas.addEventListener('click', function () {
+          row1Puppet.poke();
+          if (window.JCSOUND && window.JCSOUND.playMascotPurr) window.JCSOUND.playMascotPurr();
+          if (window.JCA && window.JCA.launchSparkBurst) window.JCA.launchSparkBurst(row1KodaCanvas);
+        });
+      }
+
+      // Make section mascot stickers reactive on click too
+      [
+        { sel: '.peeking-bear-corner', base: './images/stickers/sticker_secret.png', react: './images/stickers/sticker_shocked.png' },
+        { sel: '.final-mascot-crest', base: './images/stickers/sticker_celebrate.png', react: './images/stickers/sticker_laugh.png' }
+      ].forEach(function (cfg) {
+        var el = document.querySelector(cfg.sel);
+        if (!el) return;
+        el.addEventListener('click', function () {
+          if (window.JCSOUND && window.JCSOUND.playMascotPurr) window.JCSOUND.playMascotPurr();
+          if (window.JCA && window.JCA.launchSparkBurst) window.JCA.launchSparkBurst(el);
+          el.style.animation = 'kodaSquashPop 0.52s var(--ease-duo)';
+          el.src = cfg.react;
+          clearTimeout(el._rt);
+          el._rt = setTimeout(function () {
+            el.src = cfg.base;
+            el.style.animation = '';
+          }, 1600);
+        });
+      });
 
       var tabs = document.querySelectorAll('.demo-tab');
       var panes = document.querySelectorAll('.demo-pane');

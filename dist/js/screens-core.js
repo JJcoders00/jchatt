@@ -927,6 +927,7 @@
         + '</div>'
         + '<div class="duo-foot">'
         + btn(r.busy ? '<span class="btn-spin"></span> Verifying credentials...' : (r.tab === 'phrase' ? 'Restore account' : 'Link this device'), r.busy ? 'is-loading' : '', 'data-act="dorestore"')
+        + btn('Import .jchatt Backup File', 'ink', 'data-act="import_recovery_file"')
         + btn('Create a brand new ID', 'outline', 'data-go="create-id"')
         + '</div></div>';
     },
@@ -1022,6 +1023,7 @@
         + '<p style="font-size:14px;color:var(--mute);max-width:300px;line-height:1.5">Your handle <b style="color:var(--text)">' + E(me.handle || '@user') + '</b> is active with end-to-end encryption.</p>'
         + '</div>'
         + '<div class="duo-foot">'
+        + btn('Save 1-Tap .jchatt Backup File', 'ink', 'data-act="save_recovery_file"')
         + btn('Open my inbox', '', 'data-act="enterapp"')
         + '</div></div>';
     },

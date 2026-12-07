@@ -39,6 +39,45 @@
   var inAppNotifTimer = null;
 
   global.JCHATT_DRAFT = '';
+  var DRAFT_KEY = 'jc_form_drafts_v1';
+  var _appKodaPuppet = null;
+  var _appKodaEl = null;
+
+  function saveFormDrafts() {
+    try {
+      var payload = {
+        chat: global.JCHATT_DRAFT || '',
+        createHandle: (LV.draftCreate && LV.draftCreate.handle) || '',
+        createName: (LV.draftCreate && LV.draftCreate.name) || '',
+        addHandle: (LV.draftAdd && LV.draftAdd.handle) || '',
+        groupName: (LV.draftGroup && LV.draftGroup.name) || '',
+        restoreHandle: (LV.draftRestore && LV.draftRestore.handle) || '',
+        statusText: (LV.draftStatus && LV.draftStatus.text) || '',
+        pollQ: (LV.draftPoll && LV.draftPoll.q) || '',
+        pollOpts: (LV.draftPoll && Array.isArray(LV.draftPoll.opts)) ? LV.draftPoll.opts : []
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function restoreFormDrafts() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+      if (d.chat) global.JCHATT_DRAFT = String(d.chat);
+      if (d.createHandle && LV.draftCreate) LV.draftCreate.handle = String(d.createHandle);
+      if (d.createName && LV.draftCreate) LV.draftCreate.name = String(d.createName);
+      if (d.addHandle && LV.draftAdd) LV.draftAdd.handle = String(d.addHandle);
+      if (d.groupName && LV.draftGroup) LV.draftGroup.name = String(d.groupName);
+      if (d.restoreHandle && LV.draftRestore) LV.draftRestore.handle = String(d.restoreHandle);
+      if (d.statusText && LV.draftStatus) LV.draftStatus.text = String(d.statusText);
+      if (d.pollQ && LV.draftPoll) LV.draftPoll.q = String(d.pollQ);
+      if (Array.isArray(d.pollOpts) && d.pollOpts.length && LV.draftPoll) LV.draftPoll.opts = d.pollOpts.map(String);
+    } catch (e) {}
+  }
+  restoreFormDrafts();
 
   function buildSynthesizedWavDataUri(sec) {
     var durSec = Math.min(5, Math.max(1, Number(sec) || 2));
@@ -430,7 +469,7 @@
         }
       } else {
         mainCol = '<div class="wmain"><div class="wcenter" style="flex:1">'
-          + JCA.mascot('happy', 110)
+          + '<canvas id="app-koda-canvas" class="app-koda-puppet" width="408" height="494" aria-label="Koda, JChatt privacy mascot"></canvas>'
           + '<h2>JChatt Web Workspace</h2>'
           + '<p style="color:var(--mute);max-width:340px">Select any conversation on the left, add a peer by @private-id, or share a one-time invite link.</p>'
           + '<div style="display:flex;gap:10px">'
@@ -579,9 +618,12 @@
 
     var animDir = LV.anim || '';
     var nextHtml = '';
+    var offlineBanner = (typeof navigator !== 'undefined' && navigator.onLine === false)
+      ? '<div class="jc-offline-banner" role="status">Offline mode — cached vault &amp; drafts stay saved locally</div>'
+      : '';
     document.body.classList.remove('is-landing');
     if (isDesktopShellRoute()) {
-      nextHtml = renderDesktopWeb();
+      nextHtml = offlineBanner + renderDesktopWeb();
     } else {
       var sFn = JCS.SCREENS[LV.route] || JCS.SCREENS['splash'];
       var DARK_PHONE_ROUTES = {
@@ -591,6 +633,7 @@
       };
       var phoneBg = DARK_PHONE_ROUTES[LV.route] ? '' : 'paper';
       nextHtml = '<div class="studio"><div class="proto"><div class="phone ' + phoneBg + ' ' + themeCls() + '">'
+        + offlineBanner
         + sFn().replace('class="scr"', 'class="scr ' + (LV.anim || '') + '"')
         + (LV.cmdOpen && JCS.renderCmdPalette ? JCS.renderCmdPalette() : '')
         + '</div></div></div>';
@@ -644,6 +687,18 @@
         }, 120);
       } else if (LV.route !== 'account-ready') {
         lastCelebratedReady = false;
+      }
+
+      var appKodaCanvas = document.getElementById('app-koda-canvas');
+      if (appKodaCanvas && global.KodaPuppet && appKodaCanvas !== _appKodaEl) {
+        if (_appKodaPuppet && _appKodaPuppet.destroy) _appKodaPuppet.destroy();
+        _appKodaEl = appKodaCanvas;
+        _appKodaPuppet = global.KodaPuppet.mount(appKodaCanvas);
+        appKodaCanvas.addEventListener('click', function () {
+          if (_appKodaPuppet) _appKodaPuppet.poke();
+          if (global.JCSOUND && global.JCSOUND.playMascotPurr) global.JCSOUND.playMascotPurr();
+          if (JCA && JCA.launchSparkBurst) JCA.launchSparkBurst(appKodaCanvas);
+        });
       }
     } else {
       LV.anim = '';
@@ -1113,6 +1168,57 @@
       LV.fieldErrs.resCode = '';
       render();
     },
+    save_recovery_file: function () {
+      var me = JFE.me || {};
+      var phrase = me.phrase || (LV.draftCreate && LV.draftCreate.phrase) || '';
+      if (!phrase) {
+        try {
+          var saved = JSON.parse(localStorage.getItem('jchatt_saved_account') || 'null');
+          if (saved && saved.phrase) phrase = saved.phrase;
+        } catch (e) {}
+      }
+      if (!me.handle || !phrase) {
+        toast('Create or unlock an account first');
+        return;
+      }
+      var data = JSON.stringify({ v: 1, app: 'jchatt', handle: me.handle, phrase: phrase, createdAt: Date.now() }, null, 2);
+      var blob = new Blob([data], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'jchatt-recovery-' + String(me.handle).replace(/[^a-z0-9._-]/gi, '') + '.jchatt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      toast('Saved 1-tap .jchatt recovery file!');
+    },
+    import_recovery_file: function () {
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.jchatt,.json,.txt,application/json,text/plain';
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || '{}'));
+            if (!parsed.handle || !parsed.phrase) throw new Error('Invalid');
+            LV.draftRestore.tab = 'phrase';
+            LV.draftRestore.handle = String(parsed.handle);
+            LV.draftRestore.phrase = String(parsed.phrase);
+            LV.draftRestore.error = '';
+            render();
+            ACT.dorestore();
+          } catch (e) {
+            toast('Invalid .jchatt recovery file');
+          }
+        };
+        reader.readAsText(f);
+      };
+      inp.click();
+    },
     dorestore: async function () {
       if (LV.draftRestore.busy) return;
       var r = LV.draftRestore;
@@ -1414,6 +1520,45 @@
       if (!LV.curChatId) return;
       if (inp) inp.value = '';
       global.JCHATT_DRAFT = '';
+  var DRAFT_KEY = 'jc_form_drafts_v1';
+  var _appKodaPuppet = null;
+  var _appKodaEl = null;
+
+  function saveFormDrafts() {
+    try {
+      var payload = {
+        chat: global.JCHATT_DRAFT || '',
+        createHandle: (LV.draftCreate && LV.draftCreate.handle) || '',
+        createName: (LV.draftCreate && LV.draftCreate.name) || '',
+        addHandle: (LV.draftAdd && LV.draftAdd.handle) || '',
+        groupName: (LV.draftGroup && LV.draftGroup.name) || '',
+        restoreHandle: (LV.draftRestore && LV.draftRestore.handle) || '',
+        statusText: (LV.draftStatus && LV.draftStatus.text) || '',
+        pollQ: (LV.draftPoll && LV.draftPoll.q) || '',
+        pollOpts: (LV.draftPoll && Array.isArray(LV.draftPoll.opts)) ? LV.draftPoll.opts : []
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function restoreFormDrafts() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+      if (d.chat) global.JCHATT_DRAFT = String(d.chat);
+      if (d.createHandle && LV.draftCreate) LV.draftCreate.handle = String(d.createHandle);
+      if (d.createName && LV.draftCreate) LV.draftCreate.name = String(d.createName);
+      if (d.addHandle && LV.draftAdd) LV.draftAdd.handle = String(d.addHandle);
+      if (d.groupName && LV.draftGroup) LV.draftGroup.name = String(d.groupName);
+      if (d.restoreHandle && LV.draftRestore) LV.draftRestore.handle = String(d.restoreHandle);
+      if (d.statusText && LV.draftStatus) LV.draftStatus.text = String(d.statusText);
+      if (d.pollQ && LV.draftPoll) LV.draftPoll.q = String(d.pollQ);
+      if (Array.isArray(d.pollOpts) && d.pollOpts.length && LV.draftPoll) LV.draftPoll.opts = d.pollOpts.map(String);
+    } catch (e) {}
+  }
+  restoreFormDrafts();
       var sBtn = document.getElementById('send-btn');
       if (sBtn) { sBtn.classList.remove('lime'); sBtn.innerHTML = I('mic', 20); }
       var replyPayload = LV.replyTo ? {
@@ -2745,6 +2890,12 @@
   document.addEventListener('pointercancel', releasePressed, { passive: true });
 
   // --- Global Delegated Click, Input & File Handlers ---
+  var _actCooldowns = {};
+  var GUARDED_ACTS = {
+    send: 450, docreate: 900, dorestore: 900, lookupid: 600,
+    doadd: 700, dogroup: 700, dostatus: 700, dopoll: 700,
+    pairdev: 800, dologout: 900, delchat: 800
+  };
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-act],[data-go],[data-tab],[data-back]');
     if (!el) return;
@@ -2754,6 +2905,12 @@
     }
     if (el.hasAttribute('data-act')) {
       var a = el.getAttribute('data-act');
+      var cooldown = GUARDED_ACTS[a];
+      if (cooldown) {
+        var nowMs = Date.now();
+        if (_actCooldowns[a] && (nowMs - _actCooldowns[a]) < cooldown) return;
+        _actCooldowns[a] = nowMs;
+      }
       if (ACT[a]) ACT[a](el, ev);
     }
     if (el.hasAttribute('data-tab')) {
@@ -2907,7 +3064,13 @@
         });
       }
     }
+    saveFormDrafts();
   });
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', function () { render(); toast('Back online — syncing relay'); });
+    window.addEventListener('offline', function () { render(); toast('Offline mode — drafts saved locally'); });
+  }
 
   function clearFieldErrDom(inp) {
     if (inp && inp.hasAttribute && inp.hasAttribute('aria-invalid')) {
@@ -2980,6 +3143,32 @@
       else if (LV.route === 'cmd-palette') { go('chats', 'pop'); }
     }
   });
+
+  // Articulated mascot eye-tracking (throttled via rAF, respects reduced motion)
+  (function () {
+    var rafId = 0, lastX = 0, lastY = 0;
+    document.addEventListener('pointermove', function (ev) {
+      if (JCA.isReducedMotion()) return;
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(function () {
+        rafId = 0;
+        var mascots = document.querySelectorAll('.jc-mascot');
+        for (var i = 0; i < mascots.length; i++) {
+          var m = mascots[i];
+          var rect = m.getBoundingClientRect();
+          if (!rect.width || !rect.height) continue;
+          var dx = (lastX - (rect.left + rect.width / 2)) / (window.innerWidth * 0.35);
+          var dy = (lastY - (rect.top + rect.height / 2)) / (window.innerHeight * 0.35);
+          var px = Math.max(-2.2, Math.min(2.2, dx * 2.2));
+          var py = Math.max(-1.8, Math.min(1.8, dy * 1.8));
+          m.style.setProperty('--koda-px', px.toFixed(2) + 'px');
+          m.style.setProperty('--koda-py', py.toFixed(2) + 'px');
+        }
+      });
+    }, { passive: true });
+  })();
 
   // Hidden image & file handlers
   document.addEventListener('change', async function (ev) {

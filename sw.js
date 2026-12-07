@@ -1,5 +1,5 @@
 // JChatt Unified Sovereign Service Worker (Offline App Shell + Push + Background Sync)
-const CACHE_NAME = 'jchatt-v3-shell';
+const CACHE_NAME = 'jchatt-v4-shell';
 const IDB_NAME = 'JChattDB_v2';
 const IDB_STORE = 'kv';
 const FIREBASE_DB_URL = 'https://jjcodersjchatt-default-rtdb.firebaseio.com';
@@ -12,9 +12,23 @@ const PRECACHE_URLS = [
   './favicon.svg',
   './icon-192.png',
   './images/mascot/mascot_hero.png',
+  './images/stickers/sticker_wave.png',
+  './images/stickers/sticker_thinking.png',
+  './images/stickers/sticker_celebrate.png',
+  './images/stickers/sticker_secret.png',
+  './images/koda_rig/body.png',
+  './images/koda_rig/head.png',
+  './images/koda_rig/ear_l.png',
+  './images/koda_rig/ear_r.png',
+  './images/koda_rig/arm_wave.png',
+  './images/koda_rig/wave_lines.png',
+  './images/koda_rig/scarf_tail.png',
+  './images/koda_rig/eyelid_l.png',
+  './images/koda_rig/eyelid_r.png',
   './manifest.json',
   './js/crypto-and-assets.js',
   './js/sound-engine.js',
+  './js/koda-puppet.js',
   './js/firebase-engine.js',
   './js/screens-core.js',
   './js/screens-extra.js',
