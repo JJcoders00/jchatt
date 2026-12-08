@@ -622,11 +622,11 @@
         : '';
 
       var quickHoverHtml = (!m.deleted && m.kind !== 'deleted')
-        ? '<div class="msg-quick-bar" style="display:flex;gap:8px;margin-bottom:2px;opacity:.85">'
+        ? '<div class="msg-quick-bar">'
           + ['❤️', '👍', '😂', '😮'].map(function (em) {
-              return '<button type="button" class="msg-qbtn" style="min-width:44px;min-height:44px;border-radius:999px;font-size:14px;display:grid;place-items:center" data-act="quickreact" data-mid="' + E(m.id) + '" data-v="' + em + '" aria-label="React ' + em + '">' + em + '</button>';
+              return '<button type="button" class="msg-qbtn" data-act="quickreact" data-mid="' + E(m.id) + '" data-v="' + em + '" aria-label="React ' + em + '">' + em + '</button>';
             }).join('')
-          + '<button type="button" class="msg-qbtn" style="min-width:44px;min-height:44px;border-radius:999px;display:grid;place-items:center" data-act="msel" data-id="' + E(m.id) + '" aria-label="More message actions">' + I('more', 14) + '</button>'
+          + '<button type="button" class="msg-qbtn" data-act="msel" data-id="' + E(m.id) + '" aria-label="More message actions">' + I('more', 14) + '</button>'
           + '</div>'
         : '';
 
@@ -634,7 +634,7 @@
 
       if (m.kind === 'sticker') {
         html += '<div class="mr ' + (isMe ? 'me ' : '') + (grouped ? 'g' : '') + matchCls + '" data-msg-id="' + E(m.id) + '">'
-          + '<div class="msg-wrap" style="display:flex;flex-direction:column;align-items:' + (isMe ? 'flex-end' : 'flex-start') + '">'
+          + '<div class="msg-wrap" style="position:relative;display:flex;flex-direction:column;align-items:' + (isMe ? 'flex-end' : 'flex-start') + '">'
           + quickHoverHtml
           + '<div data-act="msel" data-id="' + E(m.id) + '" style="display:flex;flex-direction:column;align-items:' + (isMe ? 'flex-end' : 'flex-start') + '">'
           + body + '<small style="font-size:10px;color:var(--mute);margin-top:2px">' + vanishTag + fmtTime(m.ts) + ' ' + tickHtml + '</small>'
@@ -642,7 +642,7 @@
           + reactHtml + '</div></div>';
       } else {
         html += '<div class="mr ' + (isMe ? 'me ' : '') + (grouped ? 'g' : '') + matchCls + '" data-msg-id="' + E(m.id) + '">'
-          + '<div class="msg-wrap" style="display:flex;flex-direction:column;align-items:' + (isMe ? 'flex-end' : 'flex-start') + ';max-width:85%">'
+          + '<div class="msg-wrap" style="position:relative;display:flex;flex-direction:column;align-items:' + (isMe ? 'flex-end' : 'flex-start') + ';max-width:85%">'
           + quickHoverHtml
           + '<div class="b ' + (isMe ? 'me ' : '') + (grouped ? '' : 'tail') + '" style="max-width:100%" data-act="msel" data-id="' + E(m.id) + '">'
           + (grouped ? '' : global.JCA.bubbleTail(isMe))
