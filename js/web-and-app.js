@@ -1670,6 +1670,38 @@
       if (isDesktopShellRoute()) { LV.wmodal = 'photo-view'; render(); }
       else go('photo-view', 'push');
     },
+    dlphoto: function () {
+      var m = LV.viewingPhoto || {};
+      if (!m.imgData || m.viewOnce) { toast('Cannot save this photo'); return; }
+      var a = document.createElement('a');
+      a.href = m.imgData;
+      a.download = 'jchatt-photo-' + (m.ts || Date.now()) + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('Photo saved');
+    },
+    dlphoto_msg: function () {
+      var msg = ((JFE.messagesByChat[LV.curChatId] || {})[LV.selMsgId]) || {};
+      if (!msg.imgData || msg.viewOnce) { toast('Cannot save this photo'); return; }
+      LV.viewingPhoto = msg;
+      ACT.dlphoto();
+    },
+    mfwd_photo: function () {
+      var m = LV.viewingPhoto || {};
+      if (!m.id) return;
+      LV.selMsgId = m.id;
+      LV.wmodal = null;
+      if (isDesktopShellRoute()) { LV.wmodal = 'forward-picker'; render(); }
+      else go('forward-picker', 'push');
+    },
+    minfo_photo: function () {
+      var m = LV.viewingPhoto || {};
+      if (!m.id) return;
+      LV.selMsgId = m.id;
+      if (isDesktopShellRoute()) { LV.wmodal = 'message-info'; render(); }
+      else go('message-info', 'push');
+    },
     sendloc: async function () {
       LV.wmodal = null;
       await JFE.sendMessage(LV.curChatId, { kind: 'loc', loc: { label: 'Shared Pin', approx: 'Approximate (+/- 500m privacy fuzzy)' } });

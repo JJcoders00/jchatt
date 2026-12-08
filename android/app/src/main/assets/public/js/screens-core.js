@@ -353,8 +353,20 @@
   function emptyP(iconName, title, sub, ctasHtml, mood) {
     var mascotMood = mood || (iconName === 'search' || iconName === 'filter' ? 'think' : (iconName === 'lock' || iconName === 'shield' ? 'secret' : 'wave'));
     var actionHtml = ctasHtml || btn('Back to Chats', 'outline', 'data-go="chats"');
+    var stickerMap = {
+      happy: './images/stickers/sticker_wave.png',
+      wave: './images/stickers/sticker_wave.png',
+      think: './images/stickers/sticker_thinking.png',
+      celebrate: './images/stickers/sticker_celebrate.png',
+      concerned: './images/stickers/sticker_shocked.png',
+      secret: './images/stickers/sticker_secret.png',
+      laugh: './images/stickers/sticker_laugh.png',
+      shocked: './images/stickers/sticker_shocked.png',
+      sleep: './images/stickers/sticker_thinking.png',
+      shield: './images/stickers/sticker_secret.png'
+    };
     return '<div class="empty">'
-      + global.JCA.mascot(mascotMood, 88)
+      + global.JCA.mascot(mascotMood, 88, stickerMap[mascotMood] || './images/stickers/sticker_wave.png')
       + '<h3>' + E(title) + '</h3>'
       + '<p>' + E(sub) + '</p>'
       + '<div class="empty-ctas" style="display:grid;gap:8px;width:min(280px,100%);margin-top:10px">' + actionHtml + '</div>'
@@ -447,7 +459,7 @@
 
     if (!msgs.length && !peerTyping) {
       return '<div class="empty" style="padding:36px 20px">'
-        + global.JCA.mascot('wave', 92)
+        + global.JCA.mascot('wave', 92, './images/stickers/sticker_wave.png')
         + '<h3>Say hello privately</h3>'
         + '<p>End-to-end encrypted thread. Messages sync directly across devices with zero spam or bots.</p>'
         + '<div class="empty-ctas" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px">'
@@ -740,7 +752,7 @@
   var SCREENS = {
     'splash': function () {
       return '<div class="scr center" style="background:var(--ink);color:#fff">'
-        + global.JCA.mascot('happy', 112)
+        + global.JCA.mascot('happy', 112, './images/stickers/sticker_wave.png')
         + '<div class="wordmark">jchatt</div>'
         + '<p class="mute">Private by architecture</p>'
         + '<div class="load"><i></i></div></div>';
@@ -767,7 +779,7 @@
         + duoTop(14, '', '<button type="button" style="color:' + peacockInk() + ';font-weight:700;font-size:14px;min-height:44px;min-width:44px;padding:0 10px" data-go="restore-account">Sign in</button>')
         + '<div class="duo-body" style="align-items:center;text-align:center">'
         + (reconnectCard ? '<div style="width:100%;margin-bottom:18px;text-align:left">' + reconnectCard + '</div>' : '')
-        + '<div class="duo-bear" style="margin-bottom:16px">' + global.JCA.mascot('wave', 148) + '</div>'
+        + '<div class="duo-bear" style="margin-bottom:16px">' + global.JCA.mascot('wave', 148, './images/stickers/sticker_wave.png') + '</div>'
         + '<h1 style="font-size:26px;font-weight:800;letter-spacing:-0.025em;line-height:1.18;margin-bottom:10px;max-width:300px">Private chats. Zero phone numbers.</h1>'
         + '<p style="font-size:14.5px;line-height:1.5;color:var(--mute);max-width:296px;margin-bottom:20px">End-to-end encrypted messaging with local keys, vanishing threads, and discreet lock.</p>'
         + '<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:var(--mute)">'
@@ -794,7 +806,7 @@
         + duoTop(28, 'welcome-1', '<button type="button" style="color:' + peacockInk() + ';font-weight:700;font-size:14px;min-height:44px;min-width:44px;padding:0 10px" data-go="restore-account">Sign in</button>')
         + '<div class="duo-body">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('think', 80) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('think', 80, './images/stickers/sticker_thinking.png') + '</div>'
         + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Choose privacy preset</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">You can customize every option anytime in Settings.</p></div>'
         + '</div>'
         + '<div class="duo-list">'
@@ -817,7 +829,7 @@
         + duoTop(42, 'welcome-2', '')
         + '<div class="duo-body">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('secret', 80) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('secret', 80, './images/stickers/sticker_secret.png') + '</div>'
         + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Identity without a SIM</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">Secured by a 12-word recovery phrase created only on your device.</p></div>'
         + '</div>'
         + '<div class="duo-facts">'
@@ -862,7 +874,7 @@
         + '<div class="duo-body" style="justify-content:flex-start">'
         + invBanner
         + '<div class="duo-hero" style="margin-top:4px">'
-        + '<div class="duo-bear">' + global.JCA.mascot('happy', 72) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('happy', 72, './images/stickers/sticker_wave.png') + '</div>'
         + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Pick your private @ID</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">Only an @handle is needed to start. No phone number or email required.</p></div>'
         + '</div>'
         + '<div class="sec" style="padding-left:0">Private Handle</div>'
@@ -942,7 +954,7 @@
         + duoTop(70, 'create-id', '<button type="button" style="color:' + peacockInk() + ';font-weight:700;font-size:14px;min-height:44px;min-width:44px;padding:0 10px" data-go="recovery-phrase">Skip</button>')
         + '<div class="duo-body" style="justify-content:flex-start">'
         + '<div class="duo-hero" style="margin-top:4px">'
-        + '<div class="duo-bear">' + global.JCA.mascot('shield', 72) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('shield', 72, './images/stickers/sticker_secret.png') + '</div>'
         + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.025em;margin-bottom:4px">Lock this device</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">Protect your messages when your phone is unlocked.</p></div>'
         + '</div>'
         + '<div class="ios-grp" style="margin:0 0 14px">' + togSq('fingerprint', 'green', 'Fingerprint / Face Unlock', 'Touch sensor to open', s.biometric, 'biometric') + togSq('lock', 'blue', 'Require 4-digit PIN', 'Prompt on every launch', s.appLock, 'appLock') + '</div>'
@@ -967,7 +979,7 @@
         + duoTop(84, 'secure-device', '')
         + '<div class="duo-body" style="justify-content:flex-start">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot(doneCount === 2 ? 'celebrate' : 'secret', 76) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot(doneCount === 2 ? 'celebrate' : 'secret', 76, doneCount === 2 ? './images/stickers/sticker_celebrate.png' : './images/stickers/sticker_secret.png') + '</div>'
         + '<div class="duo-speech"><h2 style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px">' + (doneCount === 2 ? 'Recovery key confirmed' : 'Save your 12 recovery words') + '</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">' + (doneCount === 2 ? 'Keep this written offline in a safe place.' : 'Write these words down offline. Only you can restore your @ID.') + '</p></div>'
         + '</div>'
         + '<div class="seed-grid">'
@@ -1000,7 +1012,7 @@
         + duoTop(94, 'recovery-phrase', '')
         + '<div class="duo-body">'
         + '<div class="duo-hero">'
-        + '<div class="duo-bear">' + global.JCA.mascot('happy', 78) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('happy', 78, './images/stickers/sticker_wave.png') + '</div>'
         + '<div class="duo-speech"><h2 style="font-size:21px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px">Notifications &amp; Audio</h2><p style="font-size:13px;font-weight:400;color:var(--mute)">Optional permissions so alerts and calls work reliably.</p></div>'
         + '</div>'
         + '<div class="duo-list">'
@@ -1017,7 +1029,7 @@
       return '<div class="scr ob-duo">'
         + duoTop(100, 'permissions', '')
         + '<div style="flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:12px 0">'
-        + '<div class="duo-bear">' + global.JCA.mascot('celebrate', 136) + '</div>'
+        + '<div class="duo-bear">' + global.JCA.mascot('celebrate', 136, './images/stickers/sticker_celebrate.png') + '</div>'
         + '<span class="pill on row-shine" style="font-weight:700">' + I('check', 13) + ' Encrypted Vault Ready</span>'
         + '<h2 style="font-size:26px;font-weight:800;letter-spacing:-.03em">You are live on JChatt</h2>'
         + '<p style="font-size:14px;color:var(--mute);max-width:300px;line-height:1.5">Your handle <b style="color:var(--text)">' + E(me.handle || '@user') + '</b> is active with end-to-end encryption.</p>'
@@ -1400,7 +1412,15 @@
         + hdr('Photo', m.viewOnce ? 'View-once protected' : fmtTime(m.ts), isDesk ? '<button type="button" class="rb" data-act="wclose" aria-label="Close">' + I('close', 18) + '</button>' : backBtn('chat'), '')
         + '<div style="flex:1;display:grid;place-items:center;padding:16px;min-height:0">'
         + (m.imgData ? '<img src="' + E(m.imgData) + '" alt="Shared photo" style="max-width:100%;max-height:100%;border-radius:16px;object-fit:contain"/>' : '<p>No image</p>')
-        + '</div></div>';
+        + '</div>'
+        + (m.imgData && !m.viewOnce
+          ? '<div class="photo-bar">'
+            + '<button type="button" data-act="dlphoto" aria-label="Save photo">' + I('download', 17) + '<span>Save</span></button>'
+            + '<button type="button" data-act="mfwd_photo" aria-label="Forward photo">' + I('forward', 17) + '<span>Forward</span></button>'
+            + '<button type="button" data-act="minfo_photo" aria-label="Photo info">' + I('info', 17) + '<span>Info</span></button>'
+            + '</div>'
+          : '')
+        + '</div>';
     },
 
     'msg-actions': function (opts) {
@@ -1415,6 +1435,7 @@
         + '</div>'
         + row(ico('reply', 'lime'), 'Reply', '', '', 'data-act="mreply"')
         + row(ico('forward', 'ink'), 'Forward to chat', '', '', 'data-act="mfwd"')
+        + (msg.imgData && !msg.viewOnce ? row(ico('download', 'lime'), 'Save / Download photo', 'Save image to device', '', 'data-act="dlphoto_msg"') : '')
         + row(ico('star', 'ink'), LV.settings.starredIds[msg.id] ? 'Unstar message' : 'Star message', '', '', 'data-act="mstar"')
         + row(ico('copy', 'ink'), 'Copy text', '', '', 'data-act="mcopy"')
         + row(ico('info', 'ink'), 'Message info', 'Delivered &amp; read receipts', '', 'data-go="message-info"')
@@ -1435,10 +1456,11 @@
         + '</div>', 'chat', opts);
     },
 
-    'forward-picker': function () {
+    'forward-picker': function (opts) {
       var list = sortedChats(true);
+      var isDesk = isDesktopModalRender(opts);
       return '<div class="scr">'
-        + hdr('Forward to', 'Select destination', backBtn('chat'), '')
+        + hdr('Forward to', 'Select destination', isDesk ? '<button type="button" class="rb" data-act="wclose" aria-label="Close">' + I('close', 18) + '</button>' : backBtn('chat'), '')
         + '<div class="body nonav">'
         + (list.length ? list.map(function (c) {
           return row(av(c.name || c.handle, 42, c.avatar), E(c.name || c.handle), E(c.handle || 'Group'), I('send', 16), 'data-act="fwdto" data-id="' + E(c.id) + '"');
@@ -1957,7 +1979,7 @@
         + hdr('jchatt', 'Private by architecture', backBtn(''), rb('chats', 'data-act="openweb" aria-label="Open web messenger"'))
         + '<div class="body pad nonav" style="padding-left:0;padding-right:0">'
         + '<div class="ios-grp" style="padding:20px 16px;text-align:center;display:grid;justify-items:center;gap:10px">'
-        + global.JCA.mascot('wave', 96)
+        + global.JCA.mascot('wave', 96, './images/stickers/sticker_wave.png')
         + '<h1 style="font-size:24px;font-weight:800;letter-spacing:-0.025em;line-height:1.18">Private chats. Zero phone numbers.</h1>'
         + '<p style="font-size:13.5px;color:var(--mute);max-width:300px;line-height:1.45">End-to-end encrypted messaging, voice notes, WebRTC calls, vanishing threads, and stealth disguise.</p>'
         + '</div>'

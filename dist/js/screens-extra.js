@@ -43,7 +43,7 @@
       return '<div class="scr" style="background:var(--ink);color:#fff">'
         + hdr(title, sub, backTo ? backBtn(backTo) : '', '')
         + '<div style="flex:1;display:grid;place-content:center;gap:14px;padding:18px;text-align:center">'
-        + JCA.mascot('secret', 76)
+        + JCA.mascot('secret', 76, './images/stickers/sticker_secret.png')
         + '<div class="pin">' + dots + '</div>'
         + (LV.pinError ? '<div class="err-inline">' + E(LV.pinError) + '</div>' : '<p class="mute" style="font-size:12px">Enter 4 digits or use fingerprint</p>')
         + '<div class="keys">'
