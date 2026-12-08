@@ -2928,6 +2928,70 @@
     doadd: 700, dogroup: 700, dostatus: 700, dopoll: 700,
     pairdev: 800, dologout: 900, delchat: 800
   };
+  document.addEventListener('contextmenu', function (ev) {
+    var msgRow = ev.target && ev.target.closest ? ev.target.closest('[data-msg-id]') : null;
+    if (!msgRow) return;
+    var mid = msgRow.getAttribute('data-msg-id');
+    if (!mid) return;
+    ev.preventDefault();
+    LV.selMsgId = mid;
+    if (isDesktopShellRoute()) { LV.wmodal = 'msg-actions'; render(); }
+    else go('msg-actions', 'push');
+  });
+
+  // Mobile WhatsApp/Telegram gestures: Long-Press (460ms) -> Actions, Swipe Right (>52px) -> Reply
+  (function () {
+    var lpTimer = 0, startX = 0, startY = 0, activeRow = null, swiping = false;
+    document.addEventListener('touchstart', function (ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      var msgRow = ev.target && ev.target.closest ? ev.target.closest('[data-msg-id]') : null;
+      if (!msgRow) return;
+      activeRow = msgRow;
+      startX = ev.touches[0].clientX;
+      startY = ev.touches[0].clientY;
+      swiping = false;
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(function () {
+        if (!activeRow || swiping) return;
+        var mid = activeRow.getAttribute('data-msg-id');
+        if (!mid) return;
+        if (global.JCSOUND && global.JCSOUND.haptic) global.JCSOUND.haptic('tap');
+        LV.selMsgId = mid;
+        if (isDesktopShellRoute()) { LV.wmodal = 'msg-actions'; render(); }
+        else go('msg-actions', 'push');
+        activeRow = null;
+      }, 460);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (ev) {
+      if (!activeRow || !ev.touches || ev.touches.length !== 1) return;
+      var dx = ev.touches[0].clientX - startX;
+      var dy = ev.touches[0].clientY - startY;
+      if (Math.abs(dy) > 16 || Math.abs(dx) > 12) clearTimeout(lpTimer);
+      if (dx > 14 && Math.abs(dy) < 28) {
+        swiping = true;
+        activeRow.style.transform = 'translateX(' + Math.min(64, dx) + 'px)';
+      }
+    }, { passive: true });
+    function endTouch(ev) {
+      clearTimeout(lpTimer);
+      if (!activeRow) return;
+      var rowEl = activeRow;
+      activeRow = null;
+      var dx = (ev.changedTouches && ev.changedTouches[0]) ? (ev.changedTouches[0].clientX - startX) : 0;
+      rowEl.style.transform = '';
+      if (swiping && dx > 52) {
+        var mid = rowEl.getAttribute('data-msg-id');
+        if (mid && ACT.mreply) {
+          LV.selMsgId = mid;
+          if (global.JCSOUND && global.JCSOUND.haptic) global.JCSOUND.haptic('tap');
+          ACT.mreply();
+        }
+      }
+    }
+    document.addEventListener('touchend', endTouch, { passive: true });
+    document.addEventListener('touchcancel', endTouch, { passive: true });
+  })();
+
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-act],[data-go],[data-tab],[data-back]');
     if (!el) return;

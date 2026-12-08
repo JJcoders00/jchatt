@@ -593,7 +593,9 @@
             body = E(txt);
           }
         } else {
-          body = E(txt);
+          body = E(txt).replace(/(https?:\/\/[^\s<>"']+)/g, function (u) {
+            return '<a class="b-link" href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+          });
         }
       }
 
