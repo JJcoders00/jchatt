@@ -1233,6 +1233,110 @@ a, .jc-link { color: var(--duo-macaw-lip); }
 .app-koda-puppet {
   width: 118px; height: auto; cursor: pointer; display: block;
 }
+/* ===== APPLE LIQUID GLASS + DUOLINGO 3D TACTILE OVERHAUL ===== */
+.web {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(88, 204, 2, 0.10), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(28, 176, 246, 0.11), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(0, 168, 132, 0.09), transparent 44%),
+    var(--grouped);
+}
+.web.ui-dark {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(0, 205, 156, 0.13), transparent 40%),
+    radial-gradient(circle at 88% 15%, rgba(73, 192, 248, 0.12), transparent 42%),
+    radial-gradient(circle at 52% 90%, rgba(147, 211, 51, 0.08), transparent 46%),
+    #081015;
+}
+.wmain > .top, .web .wlist .whd {
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(30px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(10, 34, 48, 0.06);
+}
+.ui-dark .wmain > .top, .ui-dark .web .wlist .whd {
+  background: rgba(16, 26, 33, 0.66) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.comp {
+  margin: 0 12px 10px;
+  border-radius: 26px;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 28px rgba(10, 34, 48, 0.10);
+}
+.ui-dark .comp {
+  background: rgba(18, 29, 36, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+.pill, .chip {
+  border-bottom-width: 3px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(10, 34, 48, 0.06);
+}
+.pill.on, .chip.on {
+  background: linear-gradient(180deg, var(--duo-owl-bright), var(--duo-owl)) !important;
+  color: #ffffff !important;
+  border-color: var(--duo-owl-lip) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(88, 204, 2, 0.28);
+}
+.pill:active, .chip:active {
+  transform: translateY(2px) scale(0.97) !important;
+  border-bottom-width: 1.5px !important;
+}
+.b {
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 3px 10px rgba(10, 34, 48, 0.06);
+}
+.b.me {
+  background: linear-gradient(145deg, #dcfce7, #c8f7d6) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(0, 168, 132, 0.10);
+}
+.ui-dark .b {
+  background: rgba(30, 44, 53, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+.ui-dark .b.me {
+  background: linear-gradient(145deg, rgba(0, 148, 114, 0.88), rgba(0, 98, 78, 0.92)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 168, 132, 0.22);
+}
+.wlogo {
+  transition: transform .25s var(--ease-duo);
+}
+.wlogo:hover { transform: scale(1.12) rotate(-6deg); }
+.rb {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 8px rgba(10, 34, 48, 0.08);
+}
+.ui-dark .rb {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 10px rgba(0, 0, 0, 0.26);
+}
+.snd {
+  background: linear-gradient(145deg, var(--duo-owl-bright), var(--duo-owl)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--duo-owl-lip), 0 6px 16px rgba(88, 204, 2, 0.30) !important;
+}
+.snd:active {
+  transform: translateY(3px) scale(0.95) !important;
+  box-shadow: 0 1px 0 var(--duo-owl-lip) !important;
+}
+.wrow.on {
+  background: linear-gradient(90deg, rgba(88, 204, 2, 0.14), rgba(28, 176, 246, 0.08)) !important;
+  border: 1px solid rgba(88, 204, 2, 0.25);
+}
+.ui-dark .wrow.on {
+  background: linear-gradient(90deg, rgba(0, 205, 156, 0.20), rgba(73, 192, 248, 0.10)) !important;
+  border: 1px solid rgba(0, 205, 156, 0.28);
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -2051,6 +2155,110 @@ mark.q-hit { background: rgba(0, 168, 132, 0.22); color: inherit; border-radius:
 }
 .app-koda-puppet {
   width: 118px; height: auto; cursor: pointer; display: block;
+}
+/* ===== APPLE LIQUID GLASS + DUOLINGO 3D TACTILE OVERHAUL ===== */
+.web {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(88, 204, 2, 0.10), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(28, 176, 246, 0.11), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(0, 168, 132, 0.09), transparent 44%),
+    var(--grouped);
+}
+.web.ui-dark {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(0, 205, 156, 0.13), transparent 40%),
+    radial-gradient(circle at 88% 15%, rgba(73, 192, 248, 0.12), transparent 42%),
+    radial-gradient(circle at 52% 90%, rgba(147, 211, 51, 0.08), transparent 46%),
+    #081015;
+}
+.wmain > .top, .web .wlist .whd {
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(30px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(10, 34, 48, 0.06);
+}
+.ui-dark .wmain > .top, .ui-dark .web .wlist .whd {
+  background: rgba(16, 26, 33, 0.66) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.comp {
+  margin: 0 12px 10px;
+  border-radius: 26px;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 28px rgba(10, 34, 48, 0.10);
+}
+.ui-dark .comp {
+  background: rgba(18, 29, 36, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+.pill, .chip {
+  border-bottom-width: 3px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(10, 34, 48, 0.06);
+}
+.pill.on, .chip.on {
+  background: linear-gradient(180deg, var(--duo-owl-bright), var(--duo-owl)) !important;
+  color: #ffffff !important;
+  border-color: var(--duo-owl-lip) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(88, 204, 2, 0.28);
+}
+.pill:active, .chip:active {
+  transform: translateY(2px) scale(0.97) !important;
+  border-bottom-width: 1.5px !important;
+}
+.b {
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 3px 10px rgba(10, 34, 48, 0.06);
+}
+.b.me {
+  background: linear-gradient(145deg, #dcfce7, #c8f7d6) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(0, 168, 132, 0.10);
+}
+.ui-dark .b {
+  background: rgba(30, 44, 53, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+.ui-dark .b.me {
+  background: linear-gradient(145deg, rgba(0, 148, 114, 0.88), rgba(0, 98, 78, 0.92)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 168, 132, 0.22);
+}
+.wlogo {
+  transition: transform .25s var(--ease-duo);
+}
+.wlogo:hover { transform: scale(1.12) rotate(-6deg); }
+.rb {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 8px rgba(10, 34, 48, 0.08);
+}
+.ui-dark .rb {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 10px rgba(0, 0, 0, 0.26);
+}
+.snd {
+  background: linear-gradient(145deg, var(--duo-owl-bright), var(--duo-owl)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--duo-owl-lip), 0 6px 16px rgba(88, 204, 2, 0.30) !important;
+}
+.snd:active {
+  transform: translateY(3px) scale(0.95) !important;
+  box-shadow: 0 1px 0 var(--duo-owl-lip) !important;
+}
+.wrow.on {
+  background: linear-gradient(90deg, rgba(88, 204, 2, 0.14), rgba(28, 176, 246, 0.08)) !important;
+  border: 1px solid rgba(88, 204, 2, 0.25);
+}
+.ui-dark .wrow.on {
+  background: linear-gradient(90deg, rgba(0, 205, 156, 0.20), rgba(73, 192, 248, 0.10)) !important;
+  border: 1px solid rgba(0, 205, 156, 0.28);
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
