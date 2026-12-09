@@ -55,7 +55,7 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
-            android:theme="@style/AppTheme.NoActionBarLaunch" />
+            android:theme="@style/AppTheme.IncomingCall" />
 
         <!-- Disguise 1: Calculator Launcher Alias -->
         <activity-alias

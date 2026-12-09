@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "source": "functions"
+  },
   "hosting": {
     "site": "jjcodersjchatt",
     "public": "jchatt_web_v2/dist",

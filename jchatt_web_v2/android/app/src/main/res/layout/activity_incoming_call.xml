@@ -44,9 +44,11 @@
 
         <ImageView
             android:id="@+id/iv_caller_avatar"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:background="@drawable/ic_launcher"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:background="@drawable/bg_btn_answer"
+            android:padding="28dp"
+            android:src="@drawable/ic_call_answer"
             android:contentDescription="Caller Avatar" />
 
         <TextView
