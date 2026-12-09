@@ -1233,6 +1233,50 @@ a, .jc-link { color: var(--duo-macaw-lip); }
 .app-koda-puppet {
   width: 118px; height: auto; cursor: pointer; display: block;
 }
+/* ===== GOOGLE STITCH 'OBSIDIAN LIQUID TACTILE' + NANO BANANA DESIGN SYSTEM ===== */
+.web.ui-dark {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(88, 204, 2, 0.12), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(28, 176, 246, 0.14), transparent 40%),
+    radial-gradient(circle at 52% 88%, rgba(124, 58, 237, 0.12), transparent 44%),
+    #090d16 !important;
+}
+.wmain > .top {
+  margin: 10px 14px 4px;
+  border-radius: 9999px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+.ui-dark .wmain > .top {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(15, 23, 42, 0.58) !important;
+}
+.ui-dark .wlist, .ui-dark .winfo, .ui-dark .wrail {
+  background: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+.ios-grp, .card, .adv-sec {
+  border-bottom-width: 3px !important;
+  box-shadow: 0 4px 0 rgba(10, 34, 48, 0.08), 0 10px 26px rgba(10, 34, 48, 0.06);
+}
+.ui-dark .ios-grp, .ui-dark .card, .ui-dark .adv-sec {
+  background: rgba(24, 27, 37, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: 3px solid rgba(0, 0, 0, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 10px 28px rgba(0, 0, 0, 0.30);
+}
+.wrow {
+  border: 1px solid transparent;
+  transition: transform .18s var(--ease-duo), background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.wrow:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.wrow:active {
+  transform: translateY(2px) scale(0.985);
+}
 /* ===== APPLE LIQUID GLASS + DUOLINGO 3D TACTILE OVERHAUL ===== */
 .web {
   background:
@@ -2155,6 +2199,50 @@ mark.q-hit { background: rgba(0, 168, 132, 0.22); color: inherit; border-radius:
 }
 .app-koda-puppet {
   width: 118px; height: auto; cursor: pointer; display: block;
+}
+/* ===== GOOGLE STITCH 'OBSIDIAN LIQUID TACTILE' + NANO BANANA DESIGN SYSTEM ===== */
+.web.ui-dark {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(88, 204, 2, 0.12), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(28, 176, 246, 0.14), transparent 40%),
+    radial-gradient(circle at 52% 88%, rgba(124, 58, 237, 0.12), transparent 44%),
+    #090d16 !important;
+}
+.wmain > .top {
+  margin: 10px 14px 4px;
+  border-radius: 9999px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+.ui-dark .wmain > .top {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(15, 23, 42, 0.58) !important;
+}
+.ui-dark .wlist, .ui-dark .winfo, .ui-dark .wrail {
+  background: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+.ios-grp, .card, .adv-sec {
+  border-bottom-width: 3px !important;
+  box-shadow: 0 4px 0 rgba(10, 34, 48, 0.08), 0 10px 26px rgba(10, 34, 48, 0.06);
+}
+.ui-dark .ios-grp, .ui-dark .card, .ui-dark .adv-sec {
+  background: rgba(24, 27, 37, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: 3px solid rgba(0, 0, 0, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 10px 28px rgba(0, 0, 0, 0.30);
+}
+.wrow {
+  border: 1px solid transparent;
+  transition: transform .18s var(--ease-duo), background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.wrow:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.wrow:active {
+  transform: translateY(2px) scale(0.985);
 }
 /* ===== APPLE LIQUID GLASS + DUOLINGO 3D TACTILE OVERHAUL ===== */
 .web {
