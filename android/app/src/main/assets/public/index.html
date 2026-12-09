@@ -1625,8 +1625,9 @@
           if (pf) pf.style.width = tierWidths[idx % 3];
           var ds = document.getElementById('demo-koda-speech');
           if (ds) ds.textContent = tierTips[idx % 3];
-          if (demoKodaSlot && window.JCA && window.JCA.mascot) {
-            demoKodaSlot.innerHTML = window.JCA.mascot(idx === 2 ? 'celebrate' : 'happy', 58);
+          if (demoKodaSlot) {
+            var dImg = idx === 2 ? './images/stickers/sticker_celebrate.png' : './images/stickers/sticker_wave.png';
+            demoKodaSlot.innerHTML = '<div class="koda-live-actor" style="width:58px"><img src="' + dImg + '" alt="Koda mascot" class="koda-live-img" style="width:58px;filter:drop-shadow(0 6px 10px rgba(10,34,48,0.14))"></div>';
           }
           if (window.JCSOUND && window.JCSOUND.playOnboardingStep) window.JCSOUND.playOnboardingStep(idx * 2);
         });

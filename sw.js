@@ -1,5 +1,5 @@
 // JChatt Unified Sovereign Service Worker (Offline App Shell + Push + Background Sync)
-const CACHE_NAME = 'jchatt-v6-obsidian-liquid';
+const CACHE_NAME = 'jchatt-v8-obsidian';
 const IDB_NAME = 'JChattDB_v2';
 const IDB_STORE = 'kv';
 const FIREBASE_DB_URL = 'https://jjcodersjchatt-default-rtdb.firebaseio.com';

@@ -599,7 +599,7 @@
         + hdr('JChatt Core', 'Free & open to everyone', backBtn('settings'), '')
         + '<div class="body pad nonav">'
         + '<div class="card" style="margin:0">'
-        + JCA.mascot('celebrate', 88)
+        + JCA.mascot('celebrate', 88, './images/stickers/sticker_celebrate.png')
         + '<b>100% Free Worldwide</b>'
         + '<p style="font-size:13px;color:var(--mute);margin-top:6px">Every security tool, calculator disguise, duress PIN, and real Firebase message sync is unlocked for everyone with zero paywalls.</p>'
         + '</div></div></div>';
@@ -639,7 +639,7 @@
       return '<div class="scr">'
         + hdr('About JChatt', 'Build 2.1.0 Production', backBtn('settings-more'), '')
         + '<div class="body pad nonav"><div class="card" style="margin:0;text-align:center">'
-        + JCA.mascot('happy', 88)
+        + JCA.mascot('happy', 88, './images/stickers/sticker_wave.png')
         + '<h3>JChatt v2</h3>'
         + '<p style="font-size:12px;color:var(--mute);margin-top:6px">Real-time phone-to-phone messenger · Zero dummy contacts · Scannable QR · Stealth calculator & duress PIN.</p>'
         + '</div></div></div>';

@@ -1347,6 +1347,7 @@
       } else {
         toast('Notification configured');
       }
+      initFcmPush(true);
     },
     testnotif: function () {
       if (global.JCSOUND) {
@@ -3163,9 +3164,50 @@
     saveFormDrafts();
   });
 
+  var _fcmInited = false;
+  function initFcmPush(promptUser) {
+    try {
+      var Cap = global.Capacitor;
+      var Plugins = (Cap && Cap.Plugins) || global.Plugins;
+      var Push = Plugins && Plugins.PushNotifications;
+      if (!Push || !JFE || !JFE.db || !JFE.uid) return;
+      if (!_fcmInited) {
+        _fcmInited = true;
+        Push.addListener('registration', function (tok) {
+          if (!tok || !tok.value || !JFE.uid || !JFE.db) return;
+          var key = String(tok.value).replace(/[^a-zA-Z0-9_-]/g, '').slice(-32) || 'dev';
+          JFE.db.ref('v2/fcmTokens/' + JFE.uid + '/' + key).set({
+            token: tok.value,
+            platform: 'android',
+            updatedAt: Date.now()
+          }).catch(function () {});
+        });
+        Push.addListener('pushNotificationActionPerformed', function (ev) {
+          var cid = ev && ev.notification && ev.notification.data && ev.notification.data.chatId;
+          if (cid && JFE.chats && JFE.chats[cid]) {
+            LV.curChatId = cid;
+            if (isDesktopShellRoute()) { LV.wtab = 'chats'; render(true); }
+            else go('chat', 'push');
+          }
+        });
+      }
+      if (Push.checkPermissions) {
+        Push.checkPermissions().then(function (st) {
+          if (st && st.receive === 'granted') Push.register();
+          else if (promptUser && Push.requestPermissions) {
+            Push.requestPermissions().then(function (res) {
+              if (res && res.receive === 'granted') Push.register();
+            }).catch(function () {});
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   if (typeof window !== 'undefined') {
     window.addEventListener('online', function () { render(); toast('Back online — syncing relay'); });
     window.addEventListener('offline', function () { render(); toast('Offline mode — drafts saved locally'); });
+    setTimeout(function () { initFcmPush(false); }, 3500);
   }
 
   function clearFieldErrDom(inp) {
